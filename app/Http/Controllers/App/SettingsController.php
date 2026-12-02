@@ -68,12 +68,23 @@ class SettingsController extends Controller
             'workspace_id' => ['required', 'integer', 'exists:workspaces,id'],
         ]);
 
+        $baseUrl = $data['environment'] === 'production'
+            ? config('qcomos.blinkit.production_base')
+            : config('qcomos.blinkit.sandbox_base');
+
+        if (! $baseUrl) {
+            return back()->withErrors([
+                'api_key' => 'Live Blinkit access is not configured yet. Please contact support with the production connection details provided during Blinkit onboarding.',
+            ]);
+        }
+
         $connection = PlatformConnection::updateOrCreate(
             ['workspace_id' => $data['workspace_id'], 'platform' => 'blinkit'],
             [
                 'organization_id' => app('currentOrganization')->id,
                 'driver' => config('qcomos.platforms.blinkit.driver', 'blinkit_api'),
                 'environment' => $data['environment'],
+                'base_url' => rtrim($baseUrl, '/'),
                 'status' => 'pending',
                 'created_by' => auth()->id(),
             ]
