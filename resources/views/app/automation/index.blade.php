@@ -103,7 +103,7 @@
                 <div>
                     <label class="fl">When metric</label>
                     <select class="input" name="conditions[0][metric]">
-                        <option value="roas">ROAS</option>
+                        <option value="roas">Return on ad spend (ROAS)</option>
                         <option value="spend">Spend</option>
                         <option value="sales">Sales</option>
                         <option value="budget_utilisation">Budget utilisation %</option>

@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
 @section('title', 'Reports')
-@section('crumb', 'Exports · CSV downloads')
+@section('crumb', 'Reports · spreadsheet downloads')
 
 @section('content')
 <div class="card">
-    <div class="card-head"><h2>Download reports</h2><span class="sub">Generated live from your workspace data</span></div>
+    <div class="card-head"><h2>Download reports</h2><span class="sub">Up-to-date summaries from your workspace</span></div>
     <div class="table-wrap">
         <table class="tbl">
             <thead><tr><th>Report</th><th>Contents</th><th></th></tr></thead>
@@ -15,7 +15,7 @@
                     <td class="strong">{{ $report['name'] }}</td>
                     <td class="dim">{{ $report['desc'] }}</td>
                     <td style="text-align:right">
-                        <a class="btn sm" href="{{ route('app.reports.download', $report['slug']) }}">⬇ CSV</a>
+                        <a class="btn sm" href="{{ route('app.reports.download', $report['slug']) }}">⬇ Download spreadsheet</a>
                     </td>
                 </tr>
             @endforeach

@@ -46,7 +46,7 @@
                     <td><x-status-badge :value="$exception->status" /></td>
                     <td>
                         @if($exception->claim_id)
-                            <span class="badge blue">Claim #{{ $exception->claim_id }}</span>
+                            <span class="badge blue">Claim raised</span>
                         @else
                             <span class="dim">—</span>
                         @endif

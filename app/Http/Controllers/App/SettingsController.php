@@ -85,8 +85,8 @@ class SettingsController extends Controller
             $validation = $client->validateKey();
 
             if (! $validation['valid']) {
-                $connection->markError('API key validation failed.');
-                return back()->withErrors(['api_key' => 'Blinkit rejected this API key.']);
+                $connection->markError('Blinkit access key could not be validated.');
+                return back()->withErrors(['api_key' => 'Blinkit could not verify this access key. Check it in your Blinkit Brands account and try again.']);
             }
 
             $connection->forceFill([
@@ -105,8 +105,9 @@ class SettingsController extends Controller
 
             return back()->with('status', 'Blinkit connected ('.$validation['campaign_count'].' campaigns found).');
         } catch (\Throwable $e) {
-            $connection->markError($e->getMessage());
-            return back()->withErrors(['api_key' => 'Could not reach Blinkit: '.$e->getMessage()]);
+            report($e);
+            $connection->markError('Blinkit account connection needs attention.');
+            return back()->withErrors(['api_key' => 'We could not connect to Blinkit right now. Please try again in a few minutes or contact support.']);
         }
     }
 

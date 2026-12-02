@@ -42,12 +42,12 @@
                 <span class="badge brand" style="position:absolute;top:14px;right:14px">Current</span>
             @endif
             <h3>{{ $p['name'] }}</h3>
-            <div class="price">₹{{ number_format($p['price']) }}<span style="font-size:13px;font-weight:500;color:var(--muted)">/mo</span></div>
+            <div class="price">{{ $code === 'enterprise' ? 'Custom' : ($p['price'] > 0 ? '₹'.number_format($p['price']) : 'Free') }}@if($code !== 'enterprise' && $p['price'] > 0)<span style="font-size:13px;font-weight:500;color:var(--muted)">/mo</span>@endif</div>
             <ul>
-                <li>{{ $p['platforms'] }} platform{{ $p['platforms'] > 1 ? 's' : '' }} · {{ $p['workspaces'] }} workspace{{ $p['workspaces'] > 1 ? 's' : '' }}</li>
-                <li>{{ $p['seats'] ?? 5 }} seats included</li>
-                <li>{{ implode(', ', array_map(fn ($x) => ucwords(str_replace('_', ' ', $x)), array_slice($p['products'], 0, 3))) }}</li>
-                @if(! empty($p['recon_orders_limit']))<li>{{ number_format($p['recon_orders_limit']) }} recon orders/mo</li>@endif
+                <li>{{ $p['platforms'] >= 99 ? 'Unlimited' : $p['platforms'] }} selling platform{{ $p['platforms'] === 1 ? '' : 's' }} · {{ $p['workspaces'] >= 99 ? 'Unlimited' : $p['workspaces'] }} brand workspace{{ $p['workspaces'] === 1 ? '' : 's' }}</li>
+                <li>{{ ($p['seats'] ?? 5) >= 999 ? 'Unlimited' : ($p['seats'] ?? 5) }} team members included</li>
+                <li>{{ implode(', ', array_map(fn ($product) => config('qcomos.products.'.$product, ucfirst($product)), array_slice($p['products'], 0, 3))) }}</li>
+                @if(($p['recon_orders'] ?? 0) > 0)<li>{{ $p['recon_orders'] >= PHP_INT_MAX ? 'Unlimited' : number_format($p['recon_orders']) }} reconciled orders/mo</li>@endif
             </ul>
             @if($organization->plan_code !== $code)
                 <form method="POST" action="{{ route('app.billing.plan') }}">

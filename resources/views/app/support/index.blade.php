@@ -45,7 +45,7 @@
                         <select class="input" name="category">
                             <option value="general">General</option>
                             <option value="billing">Billing</option>
-                            <option value="technical">Technical</option>
+                            <option value="technical">Product help</option>
                             <option value="onboarding">Onboarding</option>
                             <option value="reconciliation">Reconciliation</option>
                         </select>

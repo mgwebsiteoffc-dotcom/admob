@@ -40,6 +40,17 @@ class ReconciliationController extends Controller
         ]);
     }
 
+
+    public function downloadTemplate(): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        return response()->streamDownload(function () {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Order reference', 'Product code', 'Expected payout', 'Amount received', 'Fees charged', 'Advertising spend', 'Note']);
+            fputcsv($out, ['ORDER-1001', 'SKU-001', '1000.00', '950.00', '30.00', '20.00', 'Example short payment']);
+            fclose($out);
+        }, 'qcomos-settlement-template.csv', ['Content-Type' => 'text/csv']);
+    }
+
     public function import(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -51,28 +62,58 @@ class ReconciliationController extends Controller
             'workspace_id' => ['nullable', 'integer'],
         ]);
 
-        $path = $request->file('file')->store('imports');
         $handle = fopen($request->file('file')->getRealPath(), 'r');
-        $header = array_map('strtolower', fgetcsv($handle));
+        if ($handle === false) {
+            return back()->withErrors(['file' => 'We could not read that file. Please download a fresh template and try again.']);
+        }
+
+        $rawHeader = fgetcsv($handle);
+        if (! is_array($rawHeader) || $rawHeader === []) {
+            fclose($handle);
+            return back()->withErrors(['file' => 'That file is empty. Please add your settlement rows and try again.']);
+        }
+
+        $aliases = [
+            'order_reference' => 'order_ref', 'order_id' => 'order_ref',
+            'product_code' => 'sku', 'expected_payout' => 'expected', 'expected_amount' => 'expected',
+            'amount_expected' => 'expected', 'amount_received' => 'actual', 'actual_amount' => 'actual',
+            'fees_charged' => 'fees', 'advertising_spend' => 'ad_spend', 'note' => 'reason', 'notes' => 'reason',
+        ];
+        $header = array_map(function ($column) use ($aliases) {
+            $name = strtolower(trim((string) $column, "\xEF\xBB\xBF \t\n\r\0\x0B"));
+            $name = preg_replace('/[^a-z0-9]+/', '_', $name);
+            return $aliases[$name] ?? $name;
+        }, $rawHeader);
+
+        if (! in_array('expected', $header, true) || ! in_array('actual', $header, true)) {
+            fclose($handle);
+            return back()->withErrors(['file' => 'The file needs “Expected payout” and “Amount received” columns. Use the ready-to-fill template below.']);
+        }
+
         $rows = [];
-
+        $rowNumber = 1;
         while (($line = fgetcsv($handle)) !== false) {
-            $row = array_combine($header, $line);
-            if (! $row) continue;
+            $rowNumber++;
+            if (count(array_filter($line, fn ($value) => trim((string) $value) !== '')) === 0) continue;
+            if (count($line) !== count($header)) {
+                fclose($handle);
+                return back()->withErrors(['file' => "Row {$rowNumber} has a different number of columns. Please check the template and try again."]);
+            }
 
-            $expected = (float) ($row['expected'] ?? $row['expected_amount'] ?? 0);
-            $actual = (float) ($row['actual'] ?? $row['actual_amount'] ?? 0);
+            $row = array_combine($header, $line);
+            $expected = (float) ($row['expected'] ?? 0);
+            $actual = (float) ($row['actual'] ?? 0);
             $variance = $actual - $expected;
 
             $rows[] = [
                 'organization_id' => app('currentOrganization')->id,
                 'workspace_id' => $data['workspace_id'] ?? null,
                 'platform' => $data['platform'],
-                'order_ref' => $row['order_ref'] ?? $row['order_id'] ?? null,
+                'order_ref' => $row['order_ref'] ?? $row['order_reference'] ?? null,
                 'sku' => $row['sku'] ?? null,
                 'expected_amount' => $expected,
                 'actual_amount' => $actual,
-                'fees_charged' => (float) ($row['fees'] ?? $row['fees_charged'] ?? 0),
+                'fees_charged' => (float) ($row['fees'] ?? 0),
                 'ad_spend' => (float) ($row['ad_spend'] ?? 0),
                 'variance' => $variance,
                 'match_status' => abs($variance) < 0.01 ? 'matched' : 'exception',
@@ -82,6 +123,12 @@ class ReconciliationController extends Controller
             ];
         }
         fclose($handle);
+
+        if ($rows === []) {
+            return back()->withErrors(['file' => 'No settlement rows were found. Add at least one order and try again.']);
+        }
+
+        $path = $request->file('file')->store('imports');
 
         $settlement = Settlement::create([
             'organization_id' => app('currentOrganization')->id,

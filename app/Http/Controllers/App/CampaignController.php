@@ -45,7 +45,7 @@ class CampaignController extends Controller
         $connection = PlatformConnection::where('platform', 'blinkit')->where('status', 'connected')->first();
 
         if (! $connection) {
-            return back()->withErrors(['sync' => 'Connect a Blinkit API key first.']);
+            return back()->withErrors(['sync' => 'Connect your Blinkit account first.']);
         }
 
         try {
@@ -92,10 +92,11 @@ class CampaignController extends Controller
             $connection->markSynced();
             AuditLog::record('campaign.sync', ['outcome' => 'success', 'response_summary' => ['imported' => $imported]]);
 
-            return back()->with('status', "Synced {$imported} campaigns from Blinkit.");
+            return back()->with('status', "Campaigns refreshed. {$imported} campaigns are up to date.");
         } catch (\Throwable $e) {
-            $connection->markError($e->getMessage());
-            return back()->withErrors(['sync' => 'Blinkit sync failed: '.$e->getMessage()]);
+            report($e);
+            $connection->markError('Campaign refresh failed.');
+            return back()->withErrors(['sync' => 'We could not refresh campaigns right now. Please try again in a few minutes or contact support.']);
         }
     }
 
@@ -110,7 +111,7 @@ class CampaignController extends Controller
             ->whereIn('status', ['ACTIVE', 'ON_HOLD', 'SCHEDULED'])->get();
 
         if ($stoppable->isEmpty()) {
-            return back()->withErrors(['stop' => 'No selected campaigns can be stopped. UNDER_REVIEW and DRAFT cannot be stopped.']);
+            return back()->withErrors(['stop' => 'None of the selected campaigns can be stopped right now. Campaigns under review or still in draft cannot be stopped.']);
         }
 
         $connection = $stoppable->first()->platformConnection;
@@ -130,7 +131,7 @@ class CampaignController extends Controller
             return back()->with('status', $stoppable->count().' campaign(s) stopped.');
         } catch (BlinkitWriteException $e) {
             AuditLog::record('campaign.stop', ['outcome' => 'failed', 'response_summary' => ['error' => $e->getMessage()]]);
-            return back()->withErrors(['stop' => $e->getMessage()]);
+            return back()->withErrors(['stop' => 'We could not stop those campaigns right now. Please check their status or contact support.']);
         }
     }
 
@@ -149,7 +150,7 @@ class CampaignController extends Controller
             ->values();
 
         if ($cityIds->isEmpty() || $cityIds->count() > 10) {
-            return back()->withErrors(['repeat' => 'Provide 1–10 city ids (Blinkit write batch limit).']);
+            return back()->withErrors(['repeat' => 'Enter 1–10 valid Blinkit city codes, or use -1 for All India.']);
         }
 
         $data['city_ids'] = $cityIds->all();
@@ -157,7 +158,7 @@ class CampaignController extends Controller
         $connection = $source->platformConnection;
 
         if (! $connection) {
-            return back()->withErrors(['repeat' => 'Source campaign has no platform connection.']);
+            return back()->withErrors(['repeat' => 'This campaign is no longer connected to Blinkit. Please reconnect the account.']);
         }
 
         try {
@@ -197,10 +198,10 @@ class CampaignController extends Controller
             ]);
 
             return redirect()->route('app.campaigns.index')
-                ->with('status', "Created {$created} campaigns. IDs: ".implode(', ', $ids));
+                ->with('status', "Created {$created} campaign copies.");
         } catch (BlinkitWriteException $e) {
             $saved = $e->savedCampaignIds ? ' Saved ids: '.implode(', ', $e->savedCampaignIds).'.' : '';
-            return back()->withErrors(['repeat' => $e->getMessage().$saved.' Verify state before re-creating.']);
+            return back()->withErrors(['repeat' => 'We could not complete all copies. Check your campaign list before trying again.']);
         }
     }
 

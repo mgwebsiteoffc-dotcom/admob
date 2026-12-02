@@ -9,26 +9,35 @@ use App\Http\Controllers\App\SettingsController;
 use App\Http\Controllers\App\SupportController;
 use App\Http\Controllers\App\TeamController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SuperAdmin\ClientController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\OperationsController;
+use App\Http\Controllers\SuperAdmin\LeadController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Public / guest
+| Public marketing site (SEO/AEO)
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-    if (auth()->check()) {
-        return auth()->user()->is_superadmin
-            ? redirect()->route('superadmin.dashboard')
-            : redirect()->route('app.dashboard');
-    }
+Route::get('/', [SiteController::class, 'home'])->name('site.home');
+Route::get('pricing', [SiteController::class, 'pricing'])->name('site.pricing');
+Route::get('features/{product}', [SiteController::class, 'feature'])->name('site.feature');
+Route::get('faq', [SiteController::class, 'faq'])->name('site.faq');
+Route::get('contact', [SiteController::class, 'contact'])->name('site.contact');
+Route::post('contact', [SiteController::class, 'submitContact'])->middleware('throttle:5,1')->name('site.contact.submit');
+Route::get('blog', [SiteController::class, 'blogIndex'])->name('site.blog');
+Route::get('blog/{slug}', [SiteController::class, 'blogPost'])->name('site.blog.post');
+Route::get('sitemap.xml', [SiteController::class, 'sitemap'])->name('site.sitemap');
+Route::get('robots.txt', [SiteController::class, 'robots'])->name('site.robots');
 
-    return redirect()->route('login');
-});
+/*
+|--------------------------------------------------------------------------
+| Auth
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
@@ -79,6 +88,7 @@ Route::prefix('app')->name('app.')->middleware(['auth', 'tenant'])->group(functi
         // Reconciliation (ReconPilot)
         Route::get('reconciliation/settlements', [ReconciliationController::class, 'settlements'])->name('reconciliation.settlements');
         Route::post('reconciliation/settlements/import', [ReconciliationController::class, 'import'])->name('reconciliation.import');
+        Route::get('reconciliation/settlements/template', [ReconciliationController::class, 'downloadTemplate'])->name('reconciliation.template');
         Route::get('reconciliation/exceptions', [ReconciliationController::class, 'exceptions'])->name('reconciliation.exceptions');
         Route::post('reconciliation/exceptions/{exception}/claim', [ReconciliationController::class, 'raiseClaim'])->name('reconciliation.exceptions.claim');
         Route::get('reconciliation/claims', [ReconciliationController::class, 'claims'])->name('reconciliation.claims');
@@ -124,6 +134,10 @@ Route::prefix('superadmin')->name('superadmin.')->middleware(['auth', 'superadmi
 
     Route::get('/', fn () => redirect()->route('superadmin.dashboard'));
     Route::get('dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
+
+    // Public-site enquiries
+    Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
+    Route::patch('leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
 
     // Client lifecycle
     Route::get('clients', [ClientController::class, 'index'])->name('clients.index');

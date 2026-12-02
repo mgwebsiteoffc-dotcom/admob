@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Managed reconciliation')
-@section('crumb', 'Nakad-style service · we run reconciliation for you')
+@section('crumb', 'We run reconciliation for you')
 
 @section('content')
 <div class="card">
@@ -26,7 +26,7 @@
     <div class="card-head"><h2>Your engagement</h2><x-status-badge value="active" /></div>
     <div class="card-body">
         <dl class="kv">
-            <dt>Plan</dt><dd>{{ ucwords(str_replace('_', ' ', $activePlan->plan_code)) }}</dd>
+            <dt>Plan</dt><dd>{{ config('qcomos.plans.'.$activePlan->plan_code.'.name', 'Managed reconciliation') }}</dd>
             <dt>Ops lead</dt><dd>{{ $activePlan->ops_lead ?? 'Assigning…' }}</dd>
             <dt>Reviewer</dt><dd>{{ $activePlan->reviewer ?? 'Assigning…' }}</dd>
             <dt>Monthly fee</dt><dd>₹{{ number_format($activePlan->monthly_fee) }} + {{ $activePlan->recovery_fee_pct }}% of recoveries</dd>
@@ -60,7 +60,7 @@
         <h3>Enterprise</h3>
         <div class="price">Custom</div>
         <ul>
-            <li>All platforms + ledger sync</li>
+            <li>All selling platforms and accounting records kept in step</li>
             <li>Unlimited orders</li>
             <li>Dedicated pod (lead, analyst, reviewer)</li>
             <li>Custom SLAs & on-call escalation</li>
@@ -88,7 +88,7 @@
             <tbody>
             @foreach($engagements as $engagement)
                 <tr>
-                    <td class="strong">{{ ucwords(str_replace('_', ' ', $engagement->plan_code)) }}</td>
+                    <td class="strong">{{ config('qcomos.plans.'.$engagement->plan_code.'.name', 'Managed reconciliation') }}</td>
                     <td class="dim">{{ $engagement->started_on?->format('d M Y') ?? '—' }}</td>
                     <td class="dim">{{ $engagement->renews_on?->format('d M Y') ?? '—' }}</td>
                     <td class="num">₹{{ number_format($engagement->monthly_fee) }}</td>

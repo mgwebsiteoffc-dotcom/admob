@@ -27,6 +27,17 @@ return [
             'BRAND_BOOSTER', 'BANNER_DIY', 'SHELF_DIY', 'STORY_DIY',
             'BRAND_SPOTLIGHT_DIY', 'BANNER_LISTING',
         ],
+        'campaign_type_labels' => [
+            'PRODUCT_LISTING' => 'Sponsored product listing',
+            'PRODUCT_RECOMMENDATION' => 'Product recommendation ad',
+            'PRODUCT_INJECTION_DIY' => 'Product discovery ad',
+            'BRAND_BOOSTER' => 'Brand Booster',
+            'BANNER_DIY' => 'Banner ad',
+            'SHELF_DIY' => 'Category shelf ad',
+            'STORY_DIY' => 'Story ad',
+            'BRAND_SPOTLIGHT_DIY' => 'Brand spotlight',
+            'BANNER_LISTING' => 'Banner listing',
+        ],
         'performance_types' => [
             'PRODUCT_LISTING', 'PRODUCT_RECOMMENDATION', 'PRODUCT_INJECTION_DIY', 'BRAND_BOOSTER',
         ],

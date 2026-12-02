@@ -136,6 +136,43 @@ class BlinkitClient
         ], fn ($v) => $v !== null));
     }
 
+    /**
+     * POST /targeting/suggestions/categories — suggested categories for the
+     * given products, paged 10 per page (SuggestedTargetingRequest shape).
+     */
+    public function categorySuggestions(array $productIds, array $cityIds = [], int $page = 1): array
+    {
+        $productIds = array_values(array_unique(array_map('intval', $productIds)));
+        if (count($productIds) < 1 || count($productIds) > 50) {
+            throw new BlinkitApiException('product_ids must contain 1–50 ids.', 400);
+        }
+
+        return $this->post('/targeting/suggestions/categories', array_filter([
+            'product_ids' => $productIds,
+            'city_ids' => $cityIds ?: null,
+            'campaign_type' => 'PRODUCT_LISTING',
+            'page_number' => max(1, $page),
+        ], fn ($v) => $v !== null));
+    }
+
+    /**
+     * GET /targeting/suggestions/categories — bid ranges, search volume and
+     * names for up to 10 category ids you choose. No pagination.
+     */
+    public function categoryBidRanges(array $categoryIds, array $cityIds = [], string $campaignType = 'PRODUCT_LISTING'): array
+    {
+        $categoryIds = array_slice(array_values(array_unique(array_map('intval', $categoryIds))), 0, 10);
+        if (! $categoryIds) {
+            throw new BlinkitApiException('At least one category id is required.', 400);
+        }
+
+        return $this->get('/targeting/suggestions/categories', array_filter([
+            'category_ids' => implode(',', $categoryIds),
+            'campaign_type' => $campaignType,
+            'city_ids' => $cityIds ? implode(',', $cityIds) : null,
+        ], fn ($v) => $v !== null));
+    }
+
     public function visualAttributes(string $campaignType, array $query = []): array
     {
         return $this->get('/targeting/visual/attributes', array_merge(['campaign_type' => $campaignType], $query), rawEnvelope: true);

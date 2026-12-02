@@ -6,7 +6,7 @@
 @section('topbar-actions')
     <form method="POST" action="{{ route('app.campaigns.sync') }}">
         @csrf
-        <button class="btn" type="submit">⟳ Sync Blinkit</button>
+        <button class="btn" type="submit">⟳ Refresh Blinkit campaigns</button>
     </form>
 @endsection
 
@@ -20,17 +20,17 @@
     <div class="stat">
         <div class="label">Ad sales (30d)</div>
         <div class="value">₹{{ number_format($kpis['sales']) }}</div>
-        <div class="hint"><span class="delta up">ROAS {{ $kpis['roas'] }}×</span></div>
+        <div class="hint"><span class="delta up">Return on ad spend {{ $kpis['roas'] }}×</span></div>
     </div>
     <div class="stat">
-        <div class="label">Open leakage</div>
+        <div class="label">Potential settlement shortfall</div>
         <div class="value" style="color:var(--red)">₹{{ number_format($kpis['open_variance']) }}</div>
-        <div class="hint">{{ number_format($kpis['open_exceptions']) }} open exceptions</div>
+        <div class="hint">{{ number_format($kpis['open_exceptions']) }} items to review</div>
     </div>
     <div class="stat">
         <div class="label">Recovered</div>
         <div class="value" style="color:var(--green)">₹{{ number_format($kpis['recovered']) }}</div>
-        <div class="hint">{{ number_format($kpis['open_claims']) }} claims in flight</div>
+        <div class="hint">{{ number_format($kpis['open_claims']) }} claims being followed up</div>
     </div>
 </div>
 
@@ -59,7 +59,7 @@
         </div>
         <div class="table-wrap">
             <table class="tbl">
-                <thead><tr><th>Campaign</th><th>Status</th><th class="num">Spend</th><th class="num">Sales</th><th class="num">ROAS</th></tr></thead>
+                <thead><tr><th>Campaign</th><th>Status</th><th class="num">Spend</th><th class="num">Sales</th><th class="num">Return on ad spend</th></tr></thead>
                 <tbody>
                 @forelse($topCampaigns as $campaign)
                     <tr>
@@ -70,7 +70,7 @@
                         <td class="num strong">{{ $campaign->roas() }}×</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="empty"><div class="big">No campaigns yet</div>Connect Blinkit and sync to see performance.</td></tr>
+                    <tr><td colspan="5" class="empty"><div class="big">No campaigns yet</div>Connect your Blinkit account to see campaign performance here.</td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -95,7 +95,7 @@
                         <td><x-status-badge :value="$settlement->status" /></td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="empty"><div class="big">No settlements imported</div>Import a settlement CSV to start reconciling.</td></tr>
+                    <tr><td colspan="5" class="empty"><div class="big">No settlements imported</div>Upload your first settlement report to begin matching payouts.</td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -135,7 +135,7 @@
                 @forelse($activity as $event)
                     <div class="tl-item">
                         <div style="font-size:13px;font-weight:600">{{ $event->action }}</div>
-                        <div style="font-size:12px;color:var(--muted)">{{ $event->actor_name ?? 'system' }} · {{ $event->created_at->diffForHumans() }}</div>
+                        <div style="font-size:12px;color:var(--muted)">{{ $event->actor_name ?? 'QcomOS' }} · {{ $event->created_at->diffForHumans() }}</div>
                     </div>
                 @empty
                     <div class="empty"><div class="big">No activity yet</div>Actions across your workspace appear here.</div>

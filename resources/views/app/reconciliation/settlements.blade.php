@@ -12,8 +12,9 @@
 </div>
 
 <div class="card mt-lg">
-    <div class="card-head"><h2>Import settlement</h2><span class="sub">CSV columns: order_ref, sku, expected, actual, fees, ad_spend, reason</span></div>
+    <div class="card-head"><h2>Upload settlement report</h2><a class="btn sm" href="{{ route('app.reconciliation.template') }}">⬇ Download spreadsheet template</a></div>
     <div class="card-body">
+        <p class="form-hint" style="margin-bottom:14px">Use the template to prepare your settlement lines, then upload the completed spreadsheet. Save as CSV and enter amounts as numbers without currency signs or commas.</p>
         <form method="POST" action="{{ route('app.reconciliation.import') }}" enctype="multipart/form-data">
             @csrf
             <div class="form-row cols-3">
@@ -30,7 +31,7 @@
                     <input class="input" name="reference" required maxlength="80" placeholder="e.g. BLK-NOV-W2">
                 </div>
                 <div>
-                    <label class="fl">CSV file</label>
+                    <label class="fl">Settlement report</label>
                     <input class="input" type="file" name="file" accept=".csv,.txt" required>
                 </div>
             </div>
@@ -84,7 +85,7 @@
                     <td><x-status-badge :value="$s->status" /></td>
                 </tr>
             @empty
-                <tr><td colspan="9" class="empty"><div class="big">No settlements yet</div>Import your first settlement CSV above.</td></tr>
+                <tr><td colspan="9" class="empty"><div class="big">No settlements yet</div>Upload your first settlement report above.</td></tr>
             @endforelse
             </tbody>
         </table>

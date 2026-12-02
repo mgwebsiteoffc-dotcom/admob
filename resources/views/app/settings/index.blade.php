@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Settings')
-@section('crumb', 'Organization, workspaces & platform connections')
+@section('crumb', 'Organization, workspaces & account connections')
 
 @section('content')
 <div class="tabs">
@@ -54,7 +54,7 @@
                     <span class="avatar" style="border-radius:9px">{{ $workspace->initials }}</span>
                     <div>
                         <div class="strong">{{ $workspace->name }}</div>
-                        <div class="dim" style="font-size:11.5px">{{ ucfirst($workspace->settings['kind'] ?? 'brand') }} · {{ $workspace->sku_count }} SKUs</div>
+                        <div class="dim" style="font-size:11.5px">{{ ucfirst($workspace->settings['kind'] ?? 'brand') }} · {{ $workspace->sku_count }} products</div>
                     </div>
                     <span class="badge {{ $workspace->is_active ? 'green' : 'gray' }}" style="margin-left:auto">{{ $workspace->is_active ? 'Active' : 'Inactive' }}</span>
                 </div>
@@ -82,25 +82,25 @@
 </div>
 
 <div class="card mt-lg" id="connections">
-    <div class="card-head"><h2>Platform connections</h2><span class="sub">API keys are encrypted at rest; only the last 4 characters are stored in plain text</span></div>
+    <div class="card-head"><h2>Connected accounts</h2><span class="sub">Your Blinkit access key is stored securely and never shown again.</span></div>
     <div class="card-body" style="display:grid;gap:12px">
         @forelse($connections as $connection)
             <div style="display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:10px;padding:14px 16px">
                 <div>
                     <div class="strong">{{ $platforms[$connection->platform]['name'] ?? ucfirst($connection->platform) }}</div>
                     <div class="dim" style="font-size:12px">
-                        {{ $connection->workspace?->name }} · {{ ucfirst($connection->environment) }}
-                        · key ••••{{ $connection->api_key_last4 }}
-                        @if($connection->last_synced_at) · synced {{ $connection->last_synced_at->diffForHumans() }} @endif
+                        {{ $connection->workspace?->name }} · {{ $connection->environment === 'sandbox' ? 'Test account' : 'Live account' }}
+
+                        @if($connection->last_synced_at) · last checked {{ $connection->last_synced_at->diffForHumans() }} @endif
                     </div>
                     @if($connection->last_error)
-                        <div style="color:var(--red);font-size:12px">{{ $connection->last_error }}</div>
+                        <div style="color:var(--red);font-size:12px">Your connection needs attention. Please reconnect Blinkit or contact support.</div>
                     @endif
                 </div>
                 <div class="btn-row" style="margin-left:auto">
                     <x-status-badge :value="$connection->status" />
                     @can('manage-tenant')
-                        <form method="POST" action="{{ route('app.settings.connections.destroy', $connection) }}" onsubmit="return confirm('Disconnect {{ $connection->platform }}? Sync and writes will stop.')">
+                        <form method="POST" action="{{ route('app.settings.connections.destroy', $connection) }}" onsubmit="return confirm('Disconnect {{ $connection->platform }}? Campaign updates will stop.')">
                             @csrf @method('DELETE')
                             <button class="btn sm danger" type="submit">Disconnect</button>
                         </form>
@@ -125,18 +125,18 @@
                         </select>
                     </div>
                     <div>
-                        <label class="fl">Environment</label>
+                        <label class="fl">Account type</label>
                         <select class="input" name="environment">
-                            <option value="sandbox">Sandbox</option>
-                            <option value="production">Production</option>
+                            <option value="sandbox">Test account</option>
+                            <option value="production">Live account</option>
                         </select>
                     </div>
                     <div>
-                        <label class="fl">API key</label>
-                        <input class="input" name="api_key" required minlength="8" placeholder="From the Blinkit brands portal">
+                        <label class="fl">Blinkit access key</label>
+                        <input class="input" name="api_key" required minlength="8" placeholder="Find this in your Blinkit Brands account">
                     </div>
                 </div>
-                <button class="btn primary" type="submit">Validate & connect</button>
+                <button class="btn primary" type="submit">Connect Blinkit</button>
             </form>
         @endcan
     </div>

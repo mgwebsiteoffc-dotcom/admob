@@ -15,6 +15,7 @@ A multi-tenant SaaS for Indian D2C / consumer brands selling on quick-commerce �
 
 ```bash
 composer install
+composer dump-autoload --optimize
 cp .env.example .env
 php artisan key:generate
 # configure DB_* for MySQL in .env
@@ -32,6 +33,21 @@ Seeded logins:
 - Tenant app: `/app` — dashboard, campaigns, automation, reconciliation, reports, team, settings/billing, support.
 - Superadmin: `/superadmin` — all-client management.
 - API: `/api/v1/campaigns` (Sanctum token, Scale plan+).
+
+## Shared-host deployment notes
+
+- Set the domain's document root to this project's **`public/` directory**, not the repository root. The public marketing homepage is `/`; `/login` is only the sign-in page.
+- Deploy the current application files (including `routes/web.php`, `app/Http/Controllers/SiteController.php`, and `resources/views/site/`). After deploying, refresh Composer's generated class map and Laravel's cached routes/config:
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan optimize:clear
+php artisan route:list --path=/
+```
+
+- If `/` still redirects to `/login`, the hosting account is serving an older release or a different checkout. Confirm its `routes/web.php` maps `/` to `SiteController::home`, and that the domain's document root points to that release's `public/` folder.
+- `Database\\Seeders\\DatabaseSeeder` is explicitly registered in Composer's production autoload map. Run `composer dump-autoload --optimize` after pulling this change if the server already has a generated `vendor/composer` map.
+- `php artisan migrate --seed` runs the demo seeder as well as creating records; on a real customer database, review `DatabaseSeeder` and `QCOMOS_SUPERADMIN_PASSWORD` before seeding. The normal production migration command is `php artisan migrate --force`.
 
 ## Operations
 

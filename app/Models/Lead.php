@@ -1,0 +1,12 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Lead extends Model
+{
+    protected $guarded = ['id'];
+
+    public function isNew(): bool { return $this->status === 'new'; }
+}

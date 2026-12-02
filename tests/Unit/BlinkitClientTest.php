@@ -131,4 +131,36 @@ class BlinkitClientTest extends TestCase
         $this->expectException(BlinkitApiException::class);
         $client->createBrandPage(['product_ids' => [1], 'filters' => [['brand' => 'x']]]);
     }
+
+    public function test_category_suggestions_enforces_product_limits(): void
+    {
+        Http::fake();
+        $client = BlinkitClient::for($this->connection());
+
+        $this->expectException(BlinkitApiException::class);
+        $client->categorySuggestions([]);
+    }
+
+    public function test_category_bid_ranges_sends_ids_and_campaign_type(): void
+    {
+        Http::fake(['*' => Http::response(['data' => ['categories' => [['category_id' => 1014]]]], 200)]);
+
+        $result = BlinkitClient::for($this->connection())->categoryBidRanges([1014, 1001], [1, 3]);
+
+        $this->assertSame(1014, $result['categories'][0]['category_id']);
+        Http::assertSent(fn ($request) =>
+            str_contains($request->url(), 'category_ids=1014%2C1001')
+            && str_contains($request->url(), 'campaign_type=PRODUCT_LISTING')
+            && str_contains($request->url(), 'city_ids=1%2C3')
+        );
+    }
+
+    public function test_category_bid_ranges_capped_at_ten_ids(): void
+    {
+        Http::fake(['*' => Http::response(['data' => ['categories' => []]], 200)]);
+
+        BlinkitClient::for($this->connection())->categoryBidRanges(range(1, 15));
+
+        Http::assertSent(fn ($request) => substr_count($request->url(), '%2C') === 9);
+    }
 }
