@@ -67,6 +67,33 @@ class SuperAdminTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'owner@newbrand.in', 'role' => 'owner']);
     }
 
+    public function test_superadmin_can_open_a_brand_account_and_return_to_control_panel(): void
+    {
+        [$org, $owner] = $this->client();
+        $admin = $this->superadmin();
+
+        $this->actingAs($admin)
+            ->get(route('superadmin.clients.show', $org))
+            ->assertOk()
+            ->assertSee('Open brand account');
+
+        $this->actingAs($admin)
+            ->post(route('superadmin.clients.impersonate', $org))
+            ->assertRedirect(route('app.dashboard'));
+        $this->assertAuthenticatedAs($owner);
+        $this->assertSame($admin->id, session('impersonator_id'));
+
+        $this->get(route('app.dashboard'))
+            ->assertOk()
+            ->assertSee('Superadmin support access is active')
+            ->assertSee('Return to superadmin');
+
+        $this->post(route('impersonation.stop'))
+            ->assertRedirect(route('superadmin.clients.show', $org));
+        $this->assertAuthenticatedAs($admin);
+        $this->assertNull(session('impersonator_id'));
+    }
+
     public function test_superadmin_suspend_locks_out_tenant(): void
     {
         [$org, $owner] = $this->client();

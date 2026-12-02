@@ -51,7 +51,7 @@
     <div class="main">
         @if(session('impersonator_id'))
             <div class="banner impersonate">
-                <strong>Impersonation active</strong> — you are viewing {{ $org?->name }} as {{ auth()->user()->email }}. Every action is audited.
+                <strong>Superadmin support access is active</strong> — you are viewing {{ $org?->name }} as {{ auth()->user()->email }}. Your actions are recorded.
                 <form method="POST" action="{{ route('impersonation.stop') }}">@csrf<button class="btn sm" type="submit">Return to superadmin</button></form>
             </div>
         @endif

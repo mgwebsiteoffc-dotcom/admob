@@ -15,8 +15,8 @@
                 <button class="btn warn" type="submit">Suspend</button>
             </form>
         @endif
-        <form method="POST" action="{{ route('superadmin.clients.impersonate', $client) }}" onsubmit="return confirm('Impersonate the workspace owner? All actions are audited.')">@csrf
-            <button class="btn" type="submit">👤 Impersonate</button>
+        <form method="POST" action="{{ route('superadmin.clients.impersonate', $client) }}" onsubmit="return confirm('Open this brand account as its owner? Your support access and actions will be recorded.')">@csrf
+            <button class="btn primary" type="submit">👤 Open brand account</button>
         </form>
     </div>
 @endsection
