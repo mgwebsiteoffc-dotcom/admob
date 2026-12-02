@@ -39,7 +39,7 @@ return [
         ],
         'blinkit-roas-automation' => [
             'title' => 'ROAS on Blinkit: how to set a brand-specific target and review campaigns',
-            'description' => 'A practical guide to setting Blinkit campaign targets using margin, stock and reporting context, and reviewing supported changes without relying on universal ROAS benchmarks.'
+            'description' => 'A practical guide to setting Blinkit campaign targets using margin, stock and reporting context, and reviewing supported changes without relying on universal ROAS benchmarks.',
             'author' => 'QcomOS team',
             'published_at' => '2026-11-27',
             'updated_at' => '2026-12-01',
