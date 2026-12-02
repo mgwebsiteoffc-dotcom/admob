@@ -633,3 +633,132 @@ textarea.input { resize: vertical; min-height: 90px; }
 .vision-error-map { display:grid;grid-template-columns:.78fr 1.22fr;gap:48px;padding:70px max(24px,calc((100vw - 1230px)/2));border-top:1px solid #E3E3E8;border-bottom:1px solid #E3E3E8;background:#EEEFEA; }.error-map-heading h2 { max-width:410px;margin-top:18px;font-size:clamp(28px,3.4vw,42px);line-height:1.08;letter-spacing:-.05em; }.error-map-heading>p { max-width:380px;margin-top:12px;color:#747887;font-size:9px;line-height:1.7; }.error-map-grid { display:grid;grid-template-columns:1fr 1fr;gap:9px; }.error-map-grid article { min-height:148px;padding:15px;border:1px solid #D9DBDC;border-radius:6px;background:#F8F8F4; }.error-map-grid article>span { color:#7E78C2;font-size:6px;font-weight:800;letter-spacing:.12em; }.error-map-grid h3 { margin-top:11px;font-size:12px;letter-spacing:-.02em; }.error-map-grid p { min-height:42px;margin-top:6px;color:#717686;font-size:7.5px;line-height:1.7; }.error-map-grid a { display:inline-block;margin-top:9px;color:#6458CF;font-size:7px;font-weight:800; }.error-map-grid a b { padding-left:3px; }
 @media(max-width:800px) { .vision-error-map { grid-template-columns:1fr;gap:23px; }.error-map-heading h2 { max-width:620px; } }
 @media(max-width:560px) { .vision-error-map { padding:55px 17px; }.error-map-grid { grid-template-columns:1fr; }.error-map-grid article { min-height:0; }.error-map-grid p { min-height:0; } }
+
+/* Readability and homepage-to-footer color continuity refinements. */
+.qcom-vision-site .vision-lede { font-size:16px;line-height:1.8; }
+.qcom-vision-site .vision-proofline { font-size:10px; }
+.qcom-vision-site .vision-proofline b { font-size:10px; }
+.qcom-vision-site .vision-sourcebar-item b { font-size:11px; }
+.qcom-vision-site .vision-sourcebar-item small { font-size:10px; }
+.qcom-vision-site .tiny-kicker { font-size:9px; }
+.qcom-vision-site .vision-section-index { font-size:10px; }
+.qcom-vision-site .vision-section-heading>p,.qcom-vision-site .future-top>p,.qcom-vision-site .model-header>p { font-size:15px;line-height:1.75; }
+.qcom-vision-site .friction-topline { font-size:9px; }
+.qcom-vision-site .friction-card h3 { font-size:20px; }
+.qcom-vision-site .friction-card>p { min-height:0;font-size:13px;line-height:1.75; }
+.qcom-vision-site .friction-card>a { font-size:11px; }
+.qcom-vision-site .future-axes h3 { font-size:20px; }
+.qcom-vision-site .future-axes p { font-size:13px;line-height:1.75; }
+.qcom-vision-site .axis-coordinate,.qcom-vision-site .axis-bottom { font-size:9px; }
+.qcom-vision-site .future-disclaimer p { font-size:11px;line-height:1.7; }
+.qcom-vision-site .product-live-tag,.qcom-vision-site .product-file-tag,.qcom-vision-site .product-category { font-size:9px; }
+.qcom-vision-site .vision-product-copy h3 { font-size:27px; }
+.qcom-vision-site .vision-product-copy>p:not(.product-caveat) { min-height:0;font-size:13px;line-height:1.75; }
+.qcom-vision-site .vision-product-copy ul { gap:8px;font-size:11px; }
+.qcom-vision-site .product-caveat { min-height:0;font-size:10px;line-height:1.65; }
+.qcom-vision-site .vision-product-copy>a { font-size:11px; }
+.qcom-vision-site .model-label { font-size:9px; }
+.qcom-vision-site .model-flow h3 { font-size:18px; }
+.qcom-vision-site .model-flow p { font-size:13px;line-height:1.75; }
+.qcom-vision-site .trust-vision-copy>p { font-size:14px;line-height:1.8; }
+.qcom-vision-site .trust-vision-copy>a { font-size:11px; }
+.qcom-vision-site .trust-ledger-head,.qcom-vision-site .trust-ledger-foot { font-size:9px; }
+.qcom-vision-site .trust-ledger article strong { font-size:11px; }
+.qcom-vision-site .trust-ledger article small { font-size:10px; }
+.qcom-vision-site .vision-insight-card h3 { font-size:18px; }
+.qcom-vision-site .vision-insight-card>p { margin-bottom:32px;font-size:12px;line-height:1.75; }
+.qcom-vision-site .insight-meta { font-size:9px; }
+.qcom-vision-site .insights-heading>a,.qcom-vision-site .vision-insight-card .insight-arrow { font-size:11px; }
+.qcom-vision-site .faq-vision-heading>a { font-size:11px; }
+.qcom-vision-site .faq-vision-list summary { min-height:60px; }
+.qcom-vision-site .faq-vision-list summary>span { font-size:9px; }
+.qcom-vision-site .faq-vision-list summary>b { font-size:13px; }
+.qcom-vision-site .faq-vision-list summary>i { font-size:18px; }
+.qcom-vision-site .faq-vision-list details>p { padding-bottom:18px;font-size:12px;line-height:1.8; }
+.qcom-vision-site .vision-final-cta { background:linear-gradient(120deg,#C9C0FF 0%,#B6AEF4 55%,#B8E7D3 100%);color:#171723; }
+.qcom-vision-site .vision-final-cta h2 { color:#171723; }
+.qcom-vision-site .vision-final-cta h2 em { color:#49429A; }
+.qcom-vision-site .vision-final-cta>.vision-section-index { color:#514B96; }
+.qcom-vision-site .vision-final-cta>p { color:#3E4053;font-size:15px;line-height:1.75; }
+.qcom-vision-site .vision-final-cta .vision-primary { border-color:#181824!important;background:#181824!important;color:#F8F7FF!important;box-shadow:0 9px 28px #29244A35; }
+.qcom-vision-site .vision-final-cta .vision-primary:hover { background:#302D46!important; }
+.qcom-vision-site .vision-final-cta .vision-text-link { color:#26263A; }
+.qcom-vision-site .final-cta-grid { opacity:.18;background-image:linear-gradient(#28234413 1px,transparent 1px),linear-gradient(90deg,#28234413 1px,transparent 1px); }
+.site-footer.vision-footer { margin-top:0; }
+.site-footer.vision-footer .site-footer-inner { padding-top:43px; }
+@media(max-width:800px) {
+  .qcom-vision-site .future-axes p { font-size:12px; }
+  .qcom-vision-site .vision-section-heading>p,.qcom-vision-site .future-top>p,.qcom-vision-site .model-header>p { font-size:14px; }
+}
+@media(max-width:560px) {
+  .qcom-vision-site .vision-lede { font-size:14px;line-height:1.75; }
+  .qcom-vision-site .vision-sourcebar-item b { font-size:10px; }
+  .qcom-vision-site .vision-sourcebar-item small { font-size:9px; }
+  .qcom-vision-site .vision-section-index { font-size:9px; }
+  .qcom-vision-site .vision-section-heading>p,.qcom-vision-site .future-top>p,.qcom-vision-site .model-header>p { font-size:13px; }
+  .qcom-vision-site .friction-card>p { font-size:12px; }
+  .qcom-vision-site .future-axes p { font-size:12px; }
+  .qcom-vision-site .future-disclaimer p { font-size:10px; }
+  .qcom-vision-site .vision-product-copy>p:not(.product-caveat) { font-size:12px; }
+  .qcom-vision-site .vision-product-copy ul { font-size:10px; }
+  .qcom-vision-site .product-caveat { font-size:9px; }
+  .qcom-vision-site .model-flow p { font-size:12px; }
+  .qcom-vision-site .trust-vision-copy>p { font-size:13px; }
+  .qcom-vision-site .trust-ledger article strong { font-size:10px; }
+  .qcom-vision-site .trust-ledger article small { font-size:9px; }
+  .qcom-vision-site .vision-insight-card>p { font-size:11px; }
+  .qcom-vision-site .faq-vision-list summary>b { font-size:12px; }
+  .qcom-vision-site .faq-vision-list details>p { font-size:11px; }
+  .qcom-vision-site .vision-final-cta>p { font-size:13px; }
+}
+/* Raise typography on product, solution and trust detail pages too. */
+.site-main .detail-hero-copy>p { font-size:16px;line-height:1.8; }
+.site-main .detail-hero-aside p { font-size:13px;line-height:1.75; }
+.site-main .detail-hero-aside>a { font-size:12px; }
+.site-main .aside-label { font-size:10px; }
+.site-main .aside-flow span { font-size:13px; }
+.site-main .solution-problem-block h2,.site-main .solution-capability-block>div:first-child h2 { font-size:clamp(27px,3vw,34px); }
+.site-main .solution-problem-block>p { font-size:16px;line-height:1.8; }
+.site-main .solution-workflow-block .section-head h2,.site-main .solution-faq-block .section-head h2 { font-size:clamp(30px,3.5vw,38px); }
+.site-main .solution-workflow-block .section-head p { font-size:15px;line-height:1.75; }
+.site-main .solution-workflow-grid article { min-height:225px;padding:22px; }
+.site-main .workflow-step-number { font-size:12px; }
+.site-main .solution-workflow-grid h3 { font-size:17px; }
+.site-main .solution-workflow-grid p { font-size:13px;line-height:1.75; }
+.site-main .solution-capability-block>div:first-child p { font-size:14px;line-height:1.75; }
+.site-main .capability-columns article { padding:20px; }
+.site-main .capability-columns h3 { font-size:15px; }
+.site-main .capability-columns ul { gap:11px;font-size:13px;line-height:1.7; }
+.site-main .solution-faq-grid article { padding:21px; }
+.site-main .solution-faq-grid h3 { font-size:15px;line-height:1.4; }
+.site-main .solution-faq-grid p { font-size:13px;line-height:1.75; }
+.site-main .solution-bottom-cta h2 { font-size:clamp(23px,3vw,30px); }
+.site-main .solution-bottom-cta p { font-size:14px;line-height:1.75; }
+.site-main .solution-bottom-cta .btn { font-size:12px; }
+.site-main .solution-related { font-size:12px; }
+.site-main .solution-list-card .section-kicker { font-size:9px; }
+.site-main .solution-list-card h2 { font-size:21px; }
+.site-main .solution-list-card p { min-height:0;font-size:14px;line-height:1.75; }
+.site-main .solution-list-card .text-link { font-size:12px; }
+.site-main .trust-detail-grid article { padding:23px; }
+.site-main .trust-detail-grid article>span { font-size:12px; }
+.site-main .trust-detail-grid h2 { font-size:19px; }
+.site-main .trust-detail-grid p { font-size:14px;line-height:1.75; }
+.site-main .trust-documentation p { font-size:13px;line-height:1.75; }
+.site-main .trust-documentation .btn { font-size:12px; }
+@media(max-width:650px) {
+  .site-main .detail-hero-copy>p { font-size:14px; }
+  .site-main .detail-hero-aside p { font-size:12px; }
+  .site-main .solution-problem-block>p { font-size:14px; }
+  .site-main .solution-workflow-block .section-head p { font-size:13px; }
+  .site-main .solution-workflow-grid article { min-height:0;padding:18px; }
+  .site-main .solution-workflow-grid h3 { font-size:16px; }
+  .site-main .solution-workflow-grid p { font-size:12px; }
+  .site-main .capability-columns ul { font-size:12px; }
+  .site-main .solution-faq-grid h3 { font-size:14px; }
+  .site-main .solution-faq-grid p { font-size:12px; }
+  .site-main .solution-bottom-cta p { font-size:12px; }
+  .site-main .solution-related { font-size:11px; }
+  .site-main .trust-detail-grid h2 { font-size:17px; }
+  .site-main .trust-detail-grid p,.site-main .trust-documentation p { font-size:12px; }
+}

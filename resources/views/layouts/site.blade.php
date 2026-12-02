@@ -160,7 +160,7 @@
     @yield('content')
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer @if(request()->routeIs('site.home')) vision-footer @endif">
     <div class="site-footer-inner">
         <div class="footer-grid">
             <div class="footer-col">
