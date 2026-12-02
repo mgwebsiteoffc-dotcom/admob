@@ -7,7 +7,7 @@
     <title>@yield('title', 'Dashboard') · QcomOS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/qcomos.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/qcomos.css') }}?v={{ filemtime(public_path('css/qcomos.css')) }}">
 </head>
 <body>
 @php($org = app('currentOrganization'))
@@ -16,6 +16,8 @@
         <div class="logo"><span class="logo-mark">Q</span> QcomOS</div>
 
         @php
+            $activeProduct = null;
+            $activeModule = null;
             $activeProduct = request()->routeIs('app.sales.*') ? 'salespilot'
                 : (request()->routeIs('app.reconciliation.*') ? 'reconpilot'
                 : (request()->routeIs('app.campaigns.*', 'app.automation.*', 'app.reports.*', 'app.dashboard') ? 'adpilot'
@@ -24,17 +26,17 @@
         @endphp
         <a class="nav-item product-hub-link {{ request()->routeIs('app.products.*') ? 'active' : '' }}" href="{{ route('app.products.index') }}"><span class="ico">▦</span> All products <span class="nav-chevron">↗</span></a>
 
-        @if($activeProduct === 'adpilot' && auth()->user()->canAccessProduct('adpilot'))
+        @if(($activeProduct ?? null) === 'adpilot' && auth()->user()->canAccessProduct('adpilot'))
             <div class="nav-section">AdPilot · Advertising</div>
             <a class="nav-item {{ request()->routeIs('app.dashboard') ? 'active' : '' }}" href="{{ route('app.dashboard') }}"><span class="ico">◧</span> Overview</a>
             <a class="nav-item {{ request()->routeIs('app.campaigns.*') ? 'active' : '' }}" href="{{ route('app.campaigns.index') }}"><span class="ico">▣</span> Campaigns</a>
             <a class="nav-item {{ request()->routeIs('app.automation.*') ? 'active' : '' }}" href="{{ route('app.automation.index') }}"><span class="ico">⚡</span> Automation</a>
             <a class="nav-item {{ request()->routeIs('app.reports.*') ? 'active' : '' }}" href="{{ route('app.reports.index') }}"><span class="ico">◫</span> Reports</a>
-        @elseif($activeProduct === 'salespilot' && auth()->user()->canAccessProduct('salespilot'))
+        @elseif(($activeProduct ?? null) === 'salespilot' && auth()->user()->canAccessProduct('salespilot'))
             <div class="nav-section">SalesPilot · Insights</div>
             <a class="nav-item {{ request()->routeIs('app.sales.dashboard') ? 'active' : '' }}" href="{{ route('app.sales.dashboard') }}"><span class="ico">◩</span> Sales overview</a>
             <a class="nav-item" href="{{ route('app.sales.dashboard') }}#sales-import"><span class="ico">↑</span> Import sales</a>
-        @elseif($activeProduct === 'reconpilot' && auth()->user()->canAccessProduct('reconpilot'))
+        @elseif(($activeProduct ?? null) === 'reconpilot' && auth()->user()->canAccessProduct('reconpilot'))
             <div class="nav-section">ReconPilot · Finance</div>
             <a class="nav-item {{ request()->routeIs('app.reconciliation.settlements') ? 'active' : '' }}" href="{{ route('app.reconciliation.settlements') }}"><span class="ico">⇄</span> Settlements</a>
             <a class="nav-item {{ request()->routeIs('app.reconciliation.exceptions*') ? 'active' : '' }}" href="{{ route('app.reconciliation.exceptions') }}"><span class="ico">⚠</span> Exceptions</a>
@@ -89,12 +91,12 @@
                 <div class="crumb">@yield('crumb', $org?->name)</div>
             </div>
             <div class="topbar-right">
-                @if($activeModule)
+                @if($activeModule ?? false)
                     <label class="product-switcher-label" for="product-switcher">Product</label>
                     <select id="product-switcher" class="product-switcher" aria-label="Switch product" onchange="if(this.value) window.location.href=this.value">
                         @foreach(config('qcomos.product_modules') as $productCode => $productModule)
                             @if(auth()->user()->canAccessProduct($productCode))
-                                <option value="{{ route('app.products.open', $productCode) }}" {{ $activeProduct === $productCode ? 'selected' : '' }}>{{ $productModule['name'] }}</option>
+                                <option value="{{ route('app.products.open', $productCode) }}" {{ ($activeProduct ?? null) === $productCode ? 'selected' : '' }}>{{ $productModule['name'] }}</option>
                             @endif
                         @endforeach
                     </select>
