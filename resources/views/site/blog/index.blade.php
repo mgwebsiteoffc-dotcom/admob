@@ -1,14 +1,14 @@
 @extends('layouts.site')
 
-@section('title', 'Quick-commerce growth playbook — QcomOS blog')
-@section('meta_description', 'Practical guides for Indian D2C brands on Blinkit advertising, quick-commerce settlement reconciliation, ROAS, recovery and profitable growth.')
+@section('title', 'QcomOS Field Notes | Quick-Commerce Campaigns, Sales & Settlements')
+@section('meta_description', 'Practical guides for quick-commerce teams on Blinkit campaign decisions, CSV-based sales reporting, payout reconciliation and operational controls.')
 
 @section('content')
 <section class="section">
     <div class="section-head">
         <span class="pill">QcomOS field notes</span>
-        <h1 style="font-size:36px;font-weight:800;letter-spacing:-.02em">The quick-commerce growth playbook</h1>
-        <p>Practical, operator-written guides to grow your Blinkit ads and recover every settlement rupee.</p>
+        <h1 style="font-size:36px;font-weight:800;letter-spacing:-.02em">Operating notes for a faster commerce era.</h1>
+        <p>Clear, practical guidance on campaign decisions, sales-report context and settlement follow-up—without universal benchmarks or promised outcomes.</p>
     </div>
 
     <div class="blog-grid">

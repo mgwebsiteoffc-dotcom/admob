@@ -6,7 +6,7 @@
 @section('content')
 <section class="section">
     <div class="section-head">
-        <h1 style="font-size:36px;font-weight:800;letter-spacing:-.02em">Simple pricing, serious outcomes</h1>
+        <h1 style="font-size:36px;font-weight:800;letter-spacing:-.02em">Clear plans for the work you need to do.</h1>
         <p>Compare product access and workspace limits below. Confirm current billing, trial availability and plan terms before purchase.</p>
     </div>
 
