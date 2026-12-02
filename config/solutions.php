@@ -1,0 +1,107 @@
+<?php
+
+return [
+    'pages' => [
+        'blinkit-campaign-management' => [
+            'title' => 'Blinkit campaign management for quick-commerce brands',
+            'seo_title' => 'Blinkit Campaign Management Software for Brands | QcomOS',
+            'description' => 'Manage supported Blinkit campaigns, keyword targeting, bid guidance and creative assets from QcomOS AdPilot. Availability depends on your advertiser account.',
+            'eyebrow' => 'Solution · Blinkit advertising',
+            'answer' => 'QcomOS AdPilot gives brand teams one workspace to review Blinkit campaign performance and manage supported campaign actions. It also includes keyword suggestions, a watchlist and creative uploads for supported formats.',
+            'problem' => 'Campaign work is fragmented: teams jump between campaign reports, bid notes, product IDs and creative files. That makes it hard to see what changed, keep a consistent process and act with confidence.',
+            'workflow' => [
+                ['title' => 'Connect the advertiser account', 'body' => 'A brand administrator supplies the Blinkit Brands API key and the advertiser-specific endpoint. QcomOS validates the connection before it is used.'],
+                ['title' => 'Bring campaign and catalogue context together', 'body' => 'Refresh campaigns and the advertiser catalogue, then review campaign status, budget, spend and sales in the QcomOS workspace.'],
+                ['title' => 'Work with keywords and creative', 'body' => 'Request Blinkit keyword suggestions, save terms to a watchlist, refresh bid ranges, and upload assets for supported campaign workflows.'],
+                ['title' => 'Make a supported change and verify it', 'body' => 'Create or adjust campaign actions where the API and advertiser account allow them. Review Blinkit validation messages and refresh campaign status after a write.'],
+            ],
+            'capabilities' => [
+                'Campaign reporting and refresh from Blinkit.',
+                'Campaign creation workflows for PRODUCT_LISTING and BANNER_LISTING when enabled by Blinkit for the advertiser.',
+                'Keyword suggestions, manual watchlists, bid-range refresh and keyword targeting changes for supported listing campaigns.',
+                'Creative image upload and use with the supported BANNER_LISTING workflow.',
+                'Explicit write outcomes: validation errors, saved IDs and uncertain results are shown so teams can verify before retrying.',
+            ],
+            'boundaries' => [
+                'Blinkit controls which campaign types and cities are enabled for each advertiser; QcomOS checks the live account configuration.',
+                'This page does not promise campaign approval, delivery, sales lift or a particular ROAS.',
+                'Other creative formats have different layout requirements and are not represented as create-ready in this workflow.',
+                'Campaign results depend on Blinkit reporting and may not update instantly.',
+            ],
+            'faqs' => [
+                ['q' => 'Which Blinkit campaigns can I create in QcomOS?', 'a' => 'The current creation workflows cover PRODUCT_LISTING and BANNER_LISTING. A type is available only when Blinkit enables it for your advertiser account.'],
+                ['q' => 'Can QcomOS suggest and track Blinkit keywords?', 'a' => 'Yes. AdPilot can request keyword suggestions and bid ranges from Blinkit, save terms to a workspace watchlist and send keyword targeting changes for supported listing campaigns.'],
+                ['q' => 'Does QcomOS guarantee better Blinkit ROAS?', 'a' => 'No. QcomOS provides campaign context and supported management actions; performance depends on your products, inventory, bids, creative, campaign settings and marketplace demand.'],
+            ],
+            'feature' => 'adpilot',
+            'feature_label' => 'Explore AdPilot',
+        ],
+        'quick-commerce-sales-analytics' => [
+            'title' => 'Quick-commerce sales analytics by product, city and date',
+            'seo_title' => 'Quick-Commerce Sales Analytics by Product & City | QcomOS',
+            'description' => 'Turn sales CSV exports into product, city, category and date views with QcomOS SalesPilot. Compare periods and export grouped results.',
+            'eyebrow' => 'Solution · Sales reporting',
+            'answer' => 'QcomOS SalesPilot helps quick-commerce teams explore uploaded sales reports by product, city, category and date. Teams can compare periods, filter the data and export grouped results.',
+            'problem' => 'Marketplace exports often arrive in different spreadsheets, and a total sales number does not explain which products or cities changed. Rebuilding the same pivots every week costs time and creates inconsistent answers.',
+            'workflow' => [
+                ['title' => 'Start with the source export', 'body' => 'Upload a CSV containing product, city, category, date, units and sales value. Use the in-app template to align column names.'],
+                ['title' => 'Choose how to refresh the data', 'body' => 'Select the import behaviour for the report: replace saved data, append rows or refresh matching dates. Review the selected period before import.'],
+                ['title' => 'Ask a focused question', 'body' => 'Filter by product, city, category and date range, then compare the selected window with the previous period.'],
+                ['title' => 'Share a reusable view', 'body' => 'Group the filtered data by date, month, product, city or category and download a CSV for your operating review.'],
+            ],
+            'capabilities' => [
+                'Sales value and unit reporting from user-uploaded CSV files.',
+                'Product, city, category and date filters.',
+                'Period comparison and daily trend views.',
+                'Downloadable grouped CSV reports.',
+                'Workspace-based access for the brand team.',
+            ],
+            'boundaries' => [
+                'SalesPilot uses the data your team uploads; it is not described as a live marketplace sales feed.',
+                'Report accuracy depends on the source export, column mapping, date range and sales-value definition.',
+                'Check duplicate rows and currency/value conventions before comparing periods.',
+            ],
+            'faqs' => [
+                ['q' => 'Does SalesPilot connect directly to every quick-commerce platform?', 'a' => 'SalesPilot currently starts with sales CSV files uploaded by your team. It does not claim a live sales API connection to every marketplace.'],
+                ['q' => 'What columns should a sales CSV contain?', 'a' => 'Use product or item name, city, category, date, quantity sold and sales value. Download the SalesPilot template in the app for the accepted format.'],
+                ['q' => 'Can I compare cities and products over time?', 'a' => 'Yes. Filter the uploaded report by city, product, category and dates, compare periods, then export a grouped CSV.'],
+            ],
+            'feature' => 'salespilot',
+            'feature_label' => 'Explore SalesPilot',
+        ],
+        'quick-commerce-settlement-reconciliation' => [
+            'title' => 'Quick-commerce settlement reconciliation and exception tracking',
+            'seo_title' => 'Quick-Commerce Settlement Reconciliation | QcomOS',
+            'description' => 'Compare expected and received payout lines from settlement CSVs, review variances and track exceptions with QcomOS ReconPilot.',
+            'eyebrow' => 'Solution · Finance operations',
+            'answer' => 'QcomOS ReconPilot imports settlement CSV data, compares expected payout with the amount received, and turns variances into exceptions your team can review and track.',
+            'problem' => 'A payout total can look plausible while individual orders have short payments, unexplained fees or missing credits. When the evidence is spread across files and email threads, exceptions are easy to miss and difficult to follow up.',
+            'workflow' => [
+                ['title' => 'Import a settlement export', 'body' => 'Upload a CSV with expected payout and amount received, plus order reference, SKU, fees or notes where available.'],
+                ['title' => 'Review line-level variances', 'body' => 'ReconPilot calculates the difference between expected and received amounts and creates an exception for non-matching lines.'],
+                ['title' => 'Record the next step', 'body' => 'Review the underlying line, add claim context, assign status and track follow-up progress in the workspace.'],
+                ['title' => 'Close the loop against evidence', 'body' => 'Record responses and recoveries against the original issue. For managed operations, discuss the file sources, platform portals and scope with the QcomOS team first.'],
+            ],
+            'capabilities' => [
+                'CSV settlement imports with expected and actual payout values.',
+                'Line-level variance calculations and exception records.',
+                'Claim status, ownership and follow-up tracking.',
+                'Settlement and exception views for finance and operations.',
+                'An optional managed service that can be scoped around your source files and portal process.',
+            ],
+            'boundaries' => [
+                'ReconPilot starts from files supplied by your team; do not assume a direct settlement API connection.',
+                'A variance is a review item, not proof that a platform owes money. Confirm it against contracts, policies and source records.',
+                'Submitting a claim to a marketplace portal is not an automatic software action; managed-service responsibilities are confirmed in the engagement scope.',
+                'QcomOS does not guarantee that a platform will accept a claim or issue a recovery.',
+            ],
+            'faqs' => [
+                ['q' => 'What does settlement reconciliation compare?', 'a' => 'ReconPilot compares expected payout with the amount received for each imported row and flags rows with a variance for review.'],
+                ['q' => 'Does a variance mean the platform owes us money?', 'a' => 'Not necessarily. A variance is a signal to investigate against order records, fees, returns, policy and contract terms before raising a claim.'],
+                ['q' => 'Does QcomOS file marketplace claims automatically?', 'a' => 'The software records exceptions and claim progress. Marketplace portal filing is not an automatic software action; any managed-service filing is agreed as part of a scoped engagement.'],
+            ],
+            'feature' => 'reconpilot',
+            'feature_label' => 'Explore ReconPilot',
+        ],
+    ],
+];

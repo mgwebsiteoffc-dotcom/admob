@@ -23,6 +23,24 @@ class SiteController extends Controller
         return view('site.pricing', ['plans' => config('qcomos.plans')]);
     }
 
+    public function solutions(): View
+    {
+        return view('site.solutions.index', ['solutions' => config('solutions.pages')]);
+    }
+
+    public function solution(string $slug): View
+    {
+        $solution = config('solutions.pages.'.$slug);
+        abort_unless($solution, 404);
+
+        return view('site.solutions.show', ['solution' => $solution, 'slug' => $slug]);
+    }
+
+    public function trust(): View
+    {
+        return view('site.trust');
+    }
+
     public function feature(string $product): View
     {
         abort_unless(in_array($product, ['adpilot', 'salespilot', 'reconpilot', 'managed-reconciliation'], true), 404);
@@ -111,6 +129,11 @@ class SiteController extends Controller
         $urls = [
             ['loc' => route('site.home'), 'priority' => '1.0'],
             ['loc' => route('site.pricing'), 'priority' => '0.9'],
+            ['loc' => route('site.solutions.index'), 'priority' => '0.9'],
+            ['loc' => route('site.solutions.show', 'blinkit-campaign-management'), 'priority' => '0.8'],
+            ['loc' => route('site.solutions.show', 'quick-commerce-sales-analytics'), 'priority' => '0.8'],
+            ['loc' => route('site.solutions.show', 'quick-commerce-settlement-reconciliation'), 'priority' => '0.8'],
+            ['loc' => route('site.trust'), 'priority' => '0.7'],
             ['loc' => route('site.feature', 'adpilot'), 'priority' => '0.8'],
             ['loc' => route('site.feature', 'salespilot'), 'priority' => '0.8'],
             ['loc' => route('site.feature', 'reconpilot'), 'priority' => '0.8'],
@@ -137,20 +160,26 @@ class SiteController extends Controller
     public function faqs(): array
     {
         return [
-            ['q' => 'What is QcomOS?', 'a' => 'QcomOS is a quick-commerce growth platform for brands. It brings sales reporting, Blinkit ads automation, settlement reconciliation and an optional managed reconciliation service together, so teams can understand performance, take action and follow money owed.'],
-            ['q' => 'Which quick-commerce platforms does QcomOS support?', 'a' => 'Blinkit campaign management is connected today. Settlement reconciliation supports reports from Blinkit, Zepto and Swiggy Instamart. SalesPilot can analyse sales reports uploaded by your team. Contact us to confirm the right workflow for your platform.'],
+            ['q' => 'What is QcomOS?', 'a' => 'QcomOS provides workflow tools for quick-commerce brand teams: supported Blinkit campaign management, sales reporting from uploaded CSVs, settlement variance review from uploaded files, and managed reconciliation engagements scoped separately.'],
+            ['q' => 'Which quick-commerce platforms does QcomOS support?', 'a' => 'AdPilot connects to the Blinkit advertiser API for supported campaign workflows. SalesPilot and ReconPilot currently work from files uploaded by your team; the platform name selected for a settlement file does not imply a live marketplace connection. Contact us to confirm the workflow for your exports.'],
             ['q' => 'What does SalesPilot do?', 'a' => 'SalesPilot turns your uploaded sales CSV into a dashboard of sales value and units by product, city, category and date. You can filter results, compare periods and download grouped reports.'],
             ['q' => 'How do I schedule a call with QcomOS?', 'a' => 'Use the enquiry form to choose a preferred date and time window in India Standard Time. Our team will confirm availability by email within one business day; the requested slot is not booked until confirmed.'],
-            ['q' => 'What do I need to connect my Blinkit account?', 'a' => 'You will need the access key from your Blinkit Brands account. Paste it once in QcomOS; the key is stored securely and is never shown again.'],
+            ['q' => 'What do I need to connect my Blinkit account?', 'a' => 'An authorized user needs the Blinkit Brands API key and advertiser-specific endpoint. QcomOS validates the connection and stores the key encrypted; it is not shown again in the application UI.'],
 
-            ['q' => 'How does Blinkit ads automation work?', 'a' => 'Connect your Blinkit account once. QcomOS brings your campaigns into one dashboard, lets you pause or repeat campaigns in a few clicks, and follows the spending limits you set for automated changes.'],
-            ['q' => 'What is managed reconciliation?', 'a' => 'A done-for-you service: our operations team imports your settlements, matches every order line to payouts, investigates mismatches, files claims on brand portals and follows up until the money is recovered. You get an audit-ready evidence pack each period.'],
-            ['q' => 'How much money can reconciliation recover?', 'a' => 'Brands typically find 2–7% of quick-commerce revenue leaking through short settlements, commission overcharges and missed returns. Most recoveries land within 15–45 days of filing.'],
-            ['q' => 'Is my Blinkit access key safe with QcomOS?', 'a' => 'Yes. Your access key is encrypted, never displayed after setup, and used only for the campaign actions and automation you enable.'],
-            ['q' => 'Can my brand team use QcomOS without specialist help?', 'a' => 'Yes. Setup takes a few minutes, the dashboards use plain business language, and our team is here to help you get started. There is nothing to install.'],
-            ['q' => 'What does QcomOS cost?', 'a' => 'Plans start free for early brands and scale from ₹24,999/month for growing brands. Managed reconciliation is priced separately with a monthly fee plus a small percentage of recovered amounts — you only pay a success fee when we recover money.'],
-            ['q' => 'Can agencies use QcomOS for multiple brands?', 'a' => 'Yes. The Agency plan supports up to 25 brand workspaces under one login, with per-brand permissions, consolidated reporting and white-label options.'],
-            ['q' => 'How do I get started?', 'a' => 'Start a free 14-day trial, connect your Blinkit key, and your campaigns appear in under a minute. For managed reconciliation, book a call and we will scope your first settlement period within one business day.'],
+            ['q' => 'How does Blinkit campaign management work?', 'a' => 'Connect a Blinkit advertiser account, refresh campaign and catalogue data, review supported campaign workflows, and make account-enabled changes from AdPilot. Campaign types and approval are controlled by Blinkit; QcomOS does not guarantee delivery or performance.'],
+            ['q' => 'What is managed reconciliation?', 'a' => 'A managed engagement may help with reconciliation operations, but the scope is agreed separately. Confirm source files, covered platforms, claim responsibilities, reporting, fees and exclusions in writing before work begins.'],
+            ['q' => 'How much money can reconciliation recover?', 'a' => 'There is no reliable recovery percentage that applies to every brand. Recoverable amounts depend on the source files, contract terms, order history, platform policy and claim decisions. QcomOS does not guarantee acceptance or recovery.'],
+            ['q' => 'Is my Blinkit access key safe with QcomOS?', 'a' => 'The Blinkit access key is encrypted when saved and hidden from the application UI after setup. It is used by supported Blinkit advertiser workflows; QcomOS automation rules do not currently apply actions to campaigns automatically.'],
+            ['q' => 'Does QcomOS require a direct connection to every marketplace?', 'a' => 'No. Blinkit campaign actions use the Blinkit advertiser API when the account supports them. Sales and settlement workflows currently start with files your team uploads. The source and freshness of each dataset should be checked before making decisions.'],
+            ['q' => 'Does QcomOS guarantee higher ROAS or recovered money?', 'a' => 'No. QcomOS helps teams organize campaign actions and investigate settlement differences. Sales, campaign delivery and claim recovery depend on marketplace decisions, source data, inventory, margins and business execution.'],
+            ['q' => 'What security information does QcomOS publish?', 'a' => 'QcomOS encrypts saved Blinkit access keys and applies organization and workspace access controls. Contact the team for current security and deployment documentation; do not infer a third-party certification unless it is explicitly documented.'],
+            ['q' => 'Can my brand team use QcomOS without specialist help?', 'a' => 'QcomOS is designed for brand, media and finance teams. The contact form can route questions to a product walkthrough, pricing discussion or managed-service scoping call.'],
+
+            ['q' => 'What does QcomOS cost?', 'a' => 'The pricing page lists configured QcomOS plans, including Incubator, AdPilot Growth and Scale, Agency, ReconPilot Starter and ReconPilot Managed. Check the current plan card for price, workspace, seat and product limits, and confirm billing terms before purchase.'],
+            ['q' => 'How is the managed reconciliation service priced?', 'a' => 'The managed service is scoped after reviewing your platform mix, file sources and volume. Contact QcomOS for a written scope and commercial terms; do not assume a recovery amount or fee before that agreement.'],
+
+            ['q' => 'Can agencies use QcomOS for multiple brands?', 'a' => 'The Agency plan is configured for up to 25 brand workspaces. See the current pricing card for included products and limits; contact QcomOS to confirm fit for your operating model.'],
+            ['q' => 'How do I get started?', 'a' => 'Create an account to explore the QcomOS workspace, or request a walkthrough for a specific product. AdPilot requires a Blinkit advertiser connection for supported API workflows; SalesPilot and ReconPilot use files uploaded by your team. Managed-service availability and scope are discussed separately.'],
         ];
     }
 }

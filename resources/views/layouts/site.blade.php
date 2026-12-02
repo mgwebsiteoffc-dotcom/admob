@@ -5,21 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'QcomOS — Growth OS for quick-commerce brands')</title>
-    <meta name="description" content="@yield('meta_description', 'Blinkit ads automation and managed reconciliation for Indian D2C brands. Grow quick-commerce sales and recover every rupee of settlement leakage.')">
+    <title>@yield('title', 'QcomOS — Operating tools for quick-commerce brands')</title>
+    <meta name="description" content="@yield('meta_description', 'QcomOS helps quick-commerce teams review supported Blinkit campaign workflows, explore uploaded sales reports and track settlement exceptions.')">
     <link rel="canonical" href="@yield('canonical', url()->current())">
     <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large')">
 
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:site_name" content="QcomOS">
-    <meta property="og:title" content="@yield('title', 'QcomOS — Growth OS for quick-commerce brands')">
-    <meta property="og:description" content="@yield('meta_description', 'Blinkit ads automation and managed reconciliation for Indian D2C brands.')">
+    <meta property="og:title" content="@yield('title', 'QcomOS — Operating tools for quick-commerce brands')">
+    <meta property="og:description" content="@yield('meta_description', 'QcomOS helps quick-commerce teams review supported Blinkit campaign workflows, explore uploaded sales reports and track settlement exceptions.')">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="{{ asset('img/og-cover.svg') }}">
     <meta property="og:locale" content="en_IN">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('title', 'QcomOS — Growth OS for quick-commerce brands')">
-    <meta name="twitter:description" content="@yield('meta_description', 'Blinkit ads automation and managed reconciliation for Indian D2C brands.')">
+    <meta name="twitter:title" content="@yield('title', 'QcomOS — Operating tools for quick-commerce brands')">
+    <meta name="twitter:description" content="@yield('meta_description', 'QcomOS helps quick-commerce teams review supported Blinkit campaign workflows, explore uploaded sales reports and track settlement exceptions.')">
     <meta name="twitter:image" content="{{ asset('img/og-cover.svg') }}">
 
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%235B54E8'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>Q</text></svg>">
@@ -121,13 +121,14 @@
                     <a href="{{ route('site.feature', 'reconpilot') }}"><strong>ReconPilot</strong><small>Settlement matching and claims</small></a>
                 </div>
             </details>
-            <a class="nav-link" href="{{ route('site.feature', 'managed-reconciliation') }}">Managed service</a>
+            <a class="nav-link" href="{{ route('site.solutions.index') }}">Solutions</a>
             <a class="nav-link" href="{{ route('site.pricing') }}">Pricing</a>
             <details class="site-nav-dropdown">
                 <summary>Resources <span aria-hidden="true">⌄</span></summary>
                 <div class="site-nav-menu resources-menu">
                     <a href="{{ route('site.blog') }}"><strong>Insights</strong><small>Guides for quick-commerce teams</small></a>
                     <a href="{{ route('site.faq') }}"><strong>FAQs</strong><small>Answers about QcomOS</small></a>
+                    <a href="{{ route('site.trust') }}"><strong>Trust &amp; security</strong><small>Controls, data sources and boundaries</small></a>
                     <a href="{{ route('site.contact') }}"><strong>Contact</strong><small>Talk with our team</small></a>
                 </div>
             </details>
@@ -164,7 +165,7 @@
         <div class="footer-grid">
             <div class="footer-col">
                 <div style="display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:16px;margin-bottom:12px"><span class="logo-mark">Q</span> QcomOS</div>
-                <p style="font-size:13px;max-width:300px;line-height:1.6">Growth OS for quick-commerce brands. Sales insights, Blinkit ads automation, settlement reconciliation and managed recovery — built for Indian D2C.</p>
+                <p style="font-size:13px;max-width:300px;line-height:1.6">Operating tools for quick-commerce brand teams: supported Blinkit campaign workflows, uploaded sales reporting and settlement exception tracking.</p>
             </div>
             <div class="footer-col">
                 <h4>Product</h4>
@@ -172,12 +173,14 @@
                 <a href="{{ route('site.feature', 'salespilot') }}">SalesPilot — sales insights</a>
                 <a href="{{ route('site.feature', 'reconpilot') }}">ReconPilot — reconciliation</a>
                 <a href="{{ route('site.feature', 'managed-reconciliation') }}">Managed reconciliation</a>
+                <a href="{{ route('site.solutions.index') }}">Solutions</a>
                 <a href="{{ route('site.pricing') }}">Pricing</a>
             </div>
             <div class="footer-col">
                 <h4>Resources</h4>
                 <a href="{{ route('site.blog') }}">Blog</a>
                 <a href="{{ route('site.faq') }}">FAQ</a>
+                <a href="{{ route('site.trust') }}">Trust &amp; security</a>
                 <a href="{{ route('site.contact') }}">Contact us</a>
                 <a href="{{ route('site.sitemap') }}">Sitemap</a>
             </div>
@@ -189,8 +192,8 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <span>© {{ date('Y') }} QcomOS. Made in India for quick-commerce brands.</span>
-            <span>Blinkit-first · Zepto &amp; Instamart reconciliation</span>
+            <span>© {{ date('Y') }} QcomOS. Operating tools for quick-commerce brands.</span>
+            <span>Blinkit campaign workflows · Sales and settlement file reporting</span>
         </div>
     </div>
 </footer>

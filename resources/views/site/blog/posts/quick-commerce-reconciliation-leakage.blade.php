@@ -25,7 +25,7 @@
     <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--muted);margin-bottom:20px"><a href="{{ route('site.blog') }}">Blog</a> / Settlement reconciliation</nav>
     <div>@foreach($meta['tags'] as $tag)<span class="tag">{{ $tag }}</span>@endforeach</div>
     <h1>{{ $meta['title'] }}</h1>
-    <p style="color:var(--muted);font-size:16px;line-height:1.6">A settlement total can look right while individual orders, deductions and credits do not. Here is a repeatable way for finance and operations teams to find mismatches and pursue them with the right evidence.</p>
+    <p style="color:var(--muted);font-size:16px;line-height:1.6">A settlement total can look plausible while individual orders, deductions and credits still need review. Here is a repeatable way for finance and operations teams to investigate payout differences, organize evidence and track the outcome—without assuming every variance is an error or recoverable amount.</p>
     <div class="byline"><span>By {{ $meta['author'] }}</span><span>·</span><time datetime="{{ $meta['published_at'] }}">{{ \Illuminate\Support\Carbon::parse($meta['published_at'])->format('F j, Y') }}</time><span>·</span><span>{{ $meta['reading_minutes'] }} min read</span></div>
 
     <h2>Why settlement totals are not enough</h2>
@@ -57,7 +57,7 @@
     <p>Track the value under review, amount claimed, amount accepted, amount received, age of open cases and time spent on each close. Those measures show whether the process is working and where repeated errors deserve attention. Never count a submitted claim as money recovered.</p>
 
     <h2>When to bring in help</h2>
-    <p>If closes are delayed, exceptions repeat, or claims remain untracked across several platforms, a dedicated process can pay for itself in time saved and better evidence. QcomOS ReconPilot organizes matching and claims; our managed team can also run the work end to end.</p>
+    <p>If closes are delayed, exceptions repeat, or claims remain untracked, a more consistent process may help. QcomOS ReconPilot organizes uploaded settlement lines and exception follow-up. A managed engagement, if appropriate, is scoped separately with responsibilities and commercial terms confirmed in writing.</p>
     <p><a href="{{ route('site.feature', 'reconpilot') }}">See ReconPilot</a> · <a href="{{ route('site.feature', 'managed-reconciliation') }}">Explore managed reconciliation</a></p>
 </article>
 @endsection

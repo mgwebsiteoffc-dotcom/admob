@@ -22,7 +22,8 @@
     "mainEntity": [
         {"@@type": "Question", "name": "What does SalesPilot show?", "acceptedAnswer": {"@@type": "Answer", "text": "SalesPilot reports sales value and units by product, city, category and date, with daily trends, period comparisons and downloadable breakdowns."}},
         {"@@type": "Question", "name": "How do I add sales data to SalesPilot?", "acceptedAnswer": {"@@type": "Answer", "text": "Upload a CSV with item name, city, category, date, quantity sold and sales value. You can refresh dates, append rows or replace the saved report."}},
-        {"@@type": "Question", "name": "Can I compare sales across cities and periods?", "acceptedAnswer": {"@@type": "Answer", "text": "Yes. Filter by city, product, category or date, compare the selected period with the prior period, and export the grouped results."}}
+        {"@@type": "Question", "name": "Can I compare sales across cities and periods?", "acceptedAnswer": {"@@type": "Answer", "text": "Yes. Filter by city, product, category or date, compare the selected period with the prior period, and export the grouped results."}},
+        {"@@type": "Question", "name": "Does SalesPilot connect directly to marketplaces?", "acceptedAnswer": {"@@type": "Answer", "text": "SalesPilot currently uses sales CSV reports uploaded by your team. The report reflects the source file and the column definitions used for import."}}
     ]
 }
 </script>
@@ -65,7 +66,17 @@
         <article class="feature-card"><h3>2. Refresh the dates you need</h3><p>Upload a CSV and choose whether to refresh matching dates, add rows, or replace the saved sales report.</p></article>
         <article class="feature-card"><h3>3. Explore and share</h3><p>Filter the dashboard, compare periods and export a grouped view for your team.</p></article>
     </div>
-    <p style="max-width:760px;margin:20px auto 0;color:var(--muted);font-size:12px;text-align:center">Sales value is read from the sales value column in your file. Your team controls the report dates and contents when uploading.</p>
+    <p style="max-width:760px;margin:20px auto 0;color:var(--muted);font-size:12px;text-align:center">Sales value is read from the sales value column in your file. Your team controls the report dates and contents when uploading; SalesPilot does not claim a live sales API connection to each marketplace.</p>
+</section>
+
+<section class="section" aria-labelledby="salespilot-faq">
+    <div class="section-head"><span class="section-kicker">SalesPilot FAQs</span><h2 id="salespilot-faq">Answers about your sales exports.</h2></div>
+    <div class="solution-faq-grid">
+        <article><h3>Does SalesPilot connect directly to marketplaces?</h3><p>SalesPilot currently uses sales CSV reports uploaded by your team. The report reflects the source file and the column definitions used for import.</p></article>
+        <article><h3>Which data can I explore?</h3><p>Review sales value and units by product, city, category and date, filter results, compare periods and export grouped reports.</p></article>
+        <article><h3>How do I avoid inaccurate comparisons?</h3><p>Use equivalent reporting windows, review duplicates and confirm the sales value and date definitions in each source export before comparing.</p></article>
+        <article><h3>Can I refresh existing report data?</h3><p>Yes. During upload, choose the available import behavior—refresh matching dates, append rows or replace the saved report—and review the selected period.</p></article>
+    </div>
 </section>
 
 <section class="section">

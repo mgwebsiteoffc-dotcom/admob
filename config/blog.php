@@ -20,8 +20,8 @@ return [
             'tags' => ['Blinkit', 'Quick commerce ads', 'D2C'],
         ],
         'quick-commerce-reconciliation-leakage' => [
-            'title' => 'Quick-commerce reconciliation: where the money leaks (and how to get it back)',
-            'description' => 'Short settlements, commission overcharges and missing returns quietly cost brands 2–7% of quick-commerce revenue. Here is how to find and recover it.',
+            'title' => 'Quick-commerce settlement reconciliation: how to review payout differences',
+            'description' => 'Learn how to compare expected and received payout lines, investigate settlement variances and organize evidence without assuming every difference is recoverable.',
             'author' => 'QcomOS team',
             'published_at' => '2026-11-22',
             'updated_at' => '2026-11-30',
@@ -38,8 +38,8 @@ return [
             'tags' => ['Sales reporting', 'Quick commerce', 'D2C analytics'],
         ],
         'blinkit-roas-automation' => [
-            'title' => 'ROAS on Blinkit: what good looks like, and how automation keeps you there',
-            'description' => 'Benchmarks for Blinkit ad ROAS by category, why manual bid management fails at scale, and how guardrailed automation protects spend.',
+            'title' => 'ROAS on Blinkit: how to set a brand-specific target and review campaigns',
+            'description' => 'A practical guide to setting Blinkit campaign targets using margin, stock and reporting context, and reviewing supported changes without relying on universal ROAS benchmarks.'
             'author' => 'QcomOS team',
             'published_at' => '2026-11-27',
             'updated_at' => '2026-12-01',

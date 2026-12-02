@@ -26,6 +26,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [SiteController::class, 'home'])->name('site.home');
 Route::get('pricing', [SiteController::class, 'pricing'])->name('site.pricing');
+Route::get('solutions', [SiteController::class, 'solutions'])->name('site.solutions.index');
+Route::get('solutions/{slug}', [SiteController::class, 'solution'])->name('site.solutions.show');
+Route::get('trust-and-security', [SiteController::class, 'trust'])->name('site.trust');
 Route::get('features/{product}', [SiteController::class, 'feature'])->name('site.feature');
 Route::get('faq', [SiteController::class, 'faq'])->name('site.faq');
 Route::get('contact', [SiteController::class, 'contact'])->name('site.contact');

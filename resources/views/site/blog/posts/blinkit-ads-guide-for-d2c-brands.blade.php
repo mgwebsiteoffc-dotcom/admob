@@ -56,7 +56,7 @@
 
     <h2>Automate repetition, not judgement</h2>
     <p>Automation helps when the rule is explicit and bounded: for example, increase a budget by a small percentage when a campaign meets a return target, but never exceed a daily cap. Add pause conditions for low stock, runaway spend or a sustained fall in performance. Keep a change history and review the outcomes regularly.</p>
-    <p>Start with recommendations or manual approvals. Once the rules behave as expected, allow trusted actions to run automatically within the same caps.</p>
+    <p>Use recommendations or manual approvals as a review process. Before enabling any third-party automatic write, verify exactly what it changes, which safeguards apply and how the platform confirms the result. QcomOS AdPilot automation rules currently do not apply actions to Blinkit campaigns automatically.</p>
 
     <h2>A practical weekly checklist</h2>
     <ul>

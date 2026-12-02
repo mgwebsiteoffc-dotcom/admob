@@ -25,7 +25,7 @@
     <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--muted);margin-bottom:20px"><a href="{{ route('site.blog') }}">Blog</a> / ROAS and automation</nav>
     <div>@foreach($meta['tags'] as $tag)<span class="tag">{{ $tag }}</span>@endforeach</div>
     <h1>{{ $meta['title'] }}</h1>
-    <p style="color:var(--muted);font-size:16px;line-height:1.6">There is no universal ROAS number that makes a Blinkit campaign good. Category margin, repeat purchase, discounts, inventory and attribution all change the answer. The goal is a reliable decision system — and automation that cannot spend beyond it.</p>
+    <p style="color:var(--muted);font-size:16px;line-height:1.6">There is no universal ROAS number that makes a Blinkit campaign good. Category margin, repeat purchase, discounts, inventory and attribution all change the answer. Build a reliable review process, and verify exactly which campaign actions your tools execute rather than assuming an automation rule changed the marketplace account.</p>
     <div class="byline"><span>By {{ $meta['author'] }}</span><span>·</span><time datetime="{{ $meta['published_at'] }}">{{ \Illuminate\Support\Carbon::parse($meta['published_at'])->format('F j, Y') }}</time><span>·</span><span>{{ $meta['reading_minutes'] }} min read</span></div>
 
     <h2>Set a brand-specific target, not a borrowed benchmark</h2>
@@ -42,7 +42,7 @@
     </ul>
 
     <h2>Make automation a bounded assistant</h2>
-    <p>A useful rule is clear enough to explain in one sentence and has a maximum impact. For example: “If the last three complete days are above our target and stock cover is healthy, recommend a 10% daily budget increase, capped at ₹X.” Start with an approval step. Only make the action automatic after the team has reviewed its recommendations.</p>
+    <p>A useful rule is clear enough to explain in one sentence and has a maximum impact. For example: “If the last three complete days are above our target and stock cover is healthy, recommend a 10% daily budget increase, capped at ₹X.” Keep the recommendation separate from the actual marketplace write unless you have verified that the connected tool performs and confirms that action.</p>
     <p>Good rules include a lookback window, a minimum amount of data, a maximum bid or budget, stock conditions, a cooldown period and a clear stop condition. Without those, an automation rule can react to noise or keep spending after the business conditions have changed.</p>
 
     <h2>Protect against noisy results</h2>
@@ -52,7 +52,7 @@
     <p>Each month, ask whether the rule made the action you expected, whether the business outcome improved, and whether any exception should have stopped it. Keep a record of the original values and the change. A rule is not “set and forget”; it is a business policy that should evolve with margins, category competition and stock plans.</p>
 
     <h2>From manual checks to safe scale</h2>
-    <p>Begin with a small number of campaigns and a conservative budget. Review frequently. Once the process is predictable, expand to more products and cities. QcomOS AdPilot keeps Blinkit campaign performance and guardrailed actions in one place, with limits your team sets.</p>
+    <p>Begin with a small number of campaigns and a conservative budget. Review frequently. Once the process is predictable, expand to more products and cities. QcomOS AdPilot helps teams review Blinkit campaign and keyword context and use supported campaign workflows. Its automation rules can be evaluated and logged, but do not currently execute their actions against Blinkit campaigns automatically.</p>
     <p><a href="{{ route('site.feature', 'adpilot') }}">Explore AdPilot</a> or <a href="{{ route('site.contact') }}">book a product walkthrough</a>.</p>
 </article>
 @endsection

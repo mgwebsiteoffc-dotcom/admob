@@ -1,13 +1,13 @@
 @extends('layouts.site')
 
-@section('title', 'Pricing — QcomOS plans for every stage of quick-commerce growth')
-@section('meta_description', 'Transparent pricing for Blinkit ads automation and quick-commerce reconciliation. Free plan for early brands, growth plans from ₹24,999/month, agency and enterprise options.')
+@section('title', 'QcomOS Pricing | Plans for Quick-Commerce Brand Teams')
+@section('meta_description', 'Compare QcomOS plan prices and included products for Blinkit campaign workflows, sales reporting and settlement reconciliation. Contact the team to confirm current plan terms and managed-service scope.')
 
 @section('content')
 <section class="section">
     <div class="section-head">
         <h1 style="font-size:36px;font-weight:800;letter-spacing:-.02em">Simple pricing, serious outcomes</h1>
-        <p>Start free. Upgrade when you scale. Every plan includes a 14-day trial and in-app support.</p>
+        <p>Compare product access and workspace limits below. Confirm current billing, trial availability and plan terms before purchase.</p>
     </div>
 
     <div class="pricing-grid">
@@ -39,7 +39,7 @@
     <div class="card mt-lg" style="max-width:760px;margin:32px auto 0">
         <div class="card-body" style="text-align:center">
             <h2 style="font-size:18px;font-weight:700;margin-bottom:8px">Managed reconciliation service</h2>
-            <p style="color:var(--muted);font-size:14px">Monthly fee + a small percentage of what we recover. If we recover nothing, you pay no success fee.</p>
+            <p style="color:var(--muted);font-size:14px">Managed reconciliation is scoped separately. Confirm covered platforms, responsibilities, service cadence and all commercial terms in a written proposal.</p>
             <div class="btn-row" style="justify-content:center;margin-top:14px">
                 <a class="btn" href="{{ route('site.feature', 'managed-reconciliation') }}">See how it works →</a>
                 <a class="btn primary" href="{{ route('site.contact', ['interest' => 'pricing']) }}">Schedule a pricing call</a>

@@ -1,74 +1,24 @@
 @extends('layouts.site')
 
-@section('title', 'ReconPilot — quick-commerce settlement reconciliation | QcomOS')
-@section('meta_description', 'Reconcile Blinkit, Zepto and Instamart settlements line by line. Detect short payments and overcharges, file claims with evidence, and recover what you are owed.')
+@section('title', 'Settlement Reconciliation Software for Quick-Commerce | QcomOS ReconPilot')
+@section('meta_description', 'Import settlement CSVs, compare expected and received payouts, review line-level variances and track follow-up with QcomOS ReconPilot.')
 
 @push('jsonld')
 <script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "QcomOS ReconPilot",
-    "applicationCategory": "FinanceApplication",
-    "operatingSystem": "Web",
-    "description": "Quick-commerce settlement reconciliation: line-level matching, exception triage, claims lifecycle and audit-ready evidence packs."
-}
+{"@@context":"https://schema.org","@@type":"SoftwareApplication","name":"QcomOS ReconPilot","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"CSV-based settlement variance review and exception tracking for quick-commerce finance operations.","url":"{{ route('site.feature', 'reconpilot') }}","provider":{"@@type":"Organization","name":"QcomOS"}}
 </script>
 <script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "Product",
-    "name": "QcomOS ReconPilot",
-    "brand": {"@@type": "Brand", "name": "QcomOS"},
-    "category": "Quick-commerce settlement reconciliation",
-    "description": "Line-level settlement matching, exception review, claims tracking and audit-ready evidence packs.",
-    "url": "{{ route('site.feature', 'reconpilot') }}"
-}
+{"@@context":"https://schema.org","@@type":"FAQPage","mainEntity":[{"@@type":"Question","name":"What does ReconPilot compare?","acceptedAnswer":{"@@type":"Answer","text":"ReconPilot compares expected payout and amount received for each row in a settlement CSV, then flags rows with a variance for review."}},{"@@type":"Question","name":"Does ReconPilot connect directly to Blinkit, Zepto and Instamart settlements?","acceptedAnswer":{"@@type":"Answer","text":"ReconPilot currently starts with settlement files uploaded by the team. Selecting a platform when importing does not mean there is a live settlement API connection."}},{"@@type":"Question","name":"Does a flagged variance mean a platform owes us money?","acceptedAnswer":{"@@type":"Answer","text":"No. A variance is a review signal. Validate it against source records, contracts and platform policies before raising a claim."}}]}
 </script>
 @endpush
 
 @section('content')
-<header class="hero" style="padding-bottom:30px">
-    <span class="pill">🔍 ReconPilot</span>
-    <h1>Every order matched. Every rupee accounted for.</h1>
-    <p class="sub">Settlement files hide short payments, commission overcharges and missing returns. ReconPilot finds them line by line — and tracks every claim until the money is back.</p>
-    <div class="btn-row">
-        <a class="btn primary" href="{{ route('register') }}">Start free trial</a>
-        <a class="btn" href="{{ route('site.contact', ['interest' => 'reconpilot']) }}">Request a ReconPilot walkthrough</a>
-    </div>
-</header>
-
-<section class="section" aria-labelledby="recon-features">
-    <div class="section-head">
-        <h2 id="recon-features">From settlement file to recovered cash</h2>
-    </div>
-    <div class="feature-grid">
-        <div class="feature-card"><div class="ico">📥</div><h3>Import in seconds</h3><p>Upload a settlement spreadsheet from your selling platform. Expected vs received is matched instantly, line by line.</p></div>
-        <div class="feature-card"><div class="ico">⚠️</div><h3>Exceptions, not spreadsheets</h3><p>Short settlements, overcharges and mismatches become a prioritised list — sorted by money at stake, not row order.</p></div>
-        <div class="feature-card"><div class="ico">✦</div><h3>One-click claims</h3><p>Turn an exception into a tracked claim with evidence attached. Portal case IDs, follow-up dates and stages in one view.</p></div>
-        <div class="feature-card"><div class="ico">📦</div><h3>Audit-ready packs</h3><p>Generate a signed evidence pack per period — settlements, lines, claims and recoveries — ready for finance and auditors.</p></div>
-        <div class="feature-card"><div class="ico">📈</div><h3>Recovery analytics</h3><p>Claimed vs recovered, success rate and ageing — so you always know what is stuck and what it is worth.</p></div>
-        <div class="feature-card"><div class="ico">🔒</div><h3>Finance-grade controls</h3><p>Approver roles, full audit trail, and data that stays in your workspace. Nothing shared, nothing exported without you.</p></div>
-    </div>
-</section>
-
-<section class="section" aria-labelledby="leakage">
-    <div class="section-head">
-        <h2 id="leakage">Where the money usually hides</h2>
-    </div>
-    <div style="max-width:760px;margin:0 auto">
-        <div class="faq-item"><h3>Short settlements</h3><p>The payout is lower than the order value promised — often on a handful of high-value SKUs, invisible in totals.</p></div>
-        <div class="faq-item"><h3>Commission overcharges</h3><p>Fees charged above your contracted rate. Small percentages, large annual numbers.</p></div>
-        <div class="faq-item"><h3>Missing returns &amp; damages</h3><p>Returned or damaged stock that never made it back into the settlement as a credit.</p></div>
-        <div class="faq-item"><h3>Ad-spend mismatches</h3><p>Charged spend that doesn't match your campaign reports — the leak nobody checks.</p></div>
-    </div>
-</section>
-
-<section class="section">
-    <div class="cta-band">
-        <h2>Find your first leak this week</h2>
-        <p>Import one settlement file. See exactly what you are owed.</p>
-        <a class="btn primary" href="{{ route('register') }}">Start free trial</a>
-    </div>
-</section>
+<header class="detail-hero"><div class="detail-hero-copy"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ route('site.home') }}">Home</a><span>›</span><a href="{{ route('site.solutions.index') }}">Solutions</a><span>›</span><span>ReconPilot</span></nav><span class="section-kicker">ReconPilot · settlement review</span><h1>Make payout differences visible before they disappear in the close.</h1><p>ReconPilot starts with settlement CSVs supplied by your team. It compares expected payout with amount received, flags line-level variances and keeps follow-up visible for finance and operations.</p><div class="btn-row"><a class="btn primary" href="{{ route('site.contact', ['interest' => 'reconpilot']) }}">Request a ReconPilot walkthrough</a><a class="btn" href="{{ route('site.solutions.show', 'quick-commerce-settlement-reconciliation') }}">See the reconciliation workflow</a></div></div><aside class="detail-hero-aside"><span class="aside-label">A LINE-LEVEL REVIEW</span><div class="aside-flow"><span>Expected payout</span><b>compare with</b><span>Amount received</span><b>→</b><span>Variance to investigate</span></div><p>A variance is a starting point for review—not proof of an error or a recovery.</p></aside></header>
+<div class="solution-content">
+<section class="solution-problem-block"><div><span class="section-kicker">The challenge</span><h2>A payout total can conceal order-level differences.</h2></div><p>Platform files combine order values, fees, returns and adjustments. Comparing only a payout total makes it difficult to identify which reference or charge explains a difference. ReconPilot turns uploaded row data into a searchable settlement record, so teams can prioritize the exceptions they can validate and maintain follow-up context.</p></section>
+<section class="solution-workflow-block"><div class="section-head"><span class="section-kicker">How ReconPilot works</span><h2>Import, compare, investigate and track.</h2><p>Source data and human review remain essential parts of a sound reconciliation.</p></div><div class="solution-workflow-grid"><article><span class="workflow-step-number">01</span><h3>Prepare a settlement CSV</h3><p>Include expected payout and amount received. Order reference, SKU, fees, advertising spend and notes can add context. Use the in-app template for accepted columns.</p></article><article><span class="workflow-step-number">02</span><h3>Import the payout period</h3><p>Choose a platform label, reference and dates, then upload the file. The import checks required columns and row structure before saving settlement lines.</p></article><article><span class="workflow-step-number">03</span><h3>Review the exceptions</h3><p>ReconPilot calculates amount received minus expected payout. Lines with a non-zero difference are marked for investigation and can be tracked as exceptions.</p></article><article><span class="workflow-step-number">04</span><h3>Record claim progress</h3><p>Keep the issue and follow-up status organized in the workspace. Verify any credit against a later source statement before treating an exception as resolved.</p></article></div></section>
+<section class="solution-capability-block"><div><span class="section-kicker">Product scope</span><h2>Designed for file-based reconciliation.</h2><p>Upload a source report and validate its definitions before interpreting results.</p></div><div class="capability-columns"><article><h3><span>✓</span> Supported workflows</h3><ul><li>Settlement CSV imports with expected and actual payout columns.</li><li>Common header aliases, including order reference and amount received variants.</li><li>Line-level variance calculation and exception records.</li><li>Settlement totals and matched-versus-exception counts.</li><li>Claim status and follow-up tracking in the workspace.</li></ul></article><article class="boundary-column"><h3><span>!</span> Important boundaries</h3><ul><li>Reconciliation data is supplied by your team; a platform label does not imply a live API integration.</li><li>A variance may reflect timing, report definitions, returns, fee rules or an import issue—not necessarily an amount owed.</li><li>Marketplace claim submission is not an automatic software action.</li><li>QcomOS does not guarantee claim acceptance, response time or recovered funds.</li><li>Validate duplicates, currencies and report periods before importing.</li></ul></article></div></section>
+<section class="solution-faq-block"><div class="section-head"><span class="section-kicker">ReconPilot FAQs</span><h2>Keep the reconciliation evidence in context.</h2></div><div class="solution-faq-grid"><article><h3>Which platforms can I reconcile?</h3><p>Teams can upload settlement exports and select a platform label for their records. This should not be interpreted as a direct settlement API connection to that platform.</p></article><article><h3>Which CSV columns are required?</h3><p>The import requires expected payout and amount received. Add order reference, SKU, fees, ad spend and notes where available. Check the in-app template for exact examples.</p></article><article><h3>How does ReconPilot calculate a variance?</h3><p>For each imported line, variance is amount received minus expected payout. Differences smaller than one paisa are treated as matched; other differences become exceptions.</p></article><article><h3>Can QcomOS file a claim automatically?</h3><p>No. ReconPilot helps record exceptions and claim progress. Marketplace portal submission and evidence requirements must be handled by your team or agreed separately as managed-service scope.</p></article></div></section>
+<section class="solution-bottom-cta"><div><span class="section-kicker">See a file-based close</span><h2>Bring a sample format and a real reconciliation question.</h2><p>We can show how the import and exception workflow fits your team's process. Avoid sending sensitive customer or order information before agreeing a secure sharing method.</p></div><a class="btn primary" href="{{ route('site.contact', ['interest' => 'reconpilot']) }}">Talk about ReconPilot →</a></section>
+</div>
 @endsection

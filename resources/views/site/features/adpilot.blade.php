@@ -1,73 +1,24 @@
 @extends('layouts.site')
 
-@section('title', 'AdPilot — Blinkit ads automation for D2C brands | QcomOS')
-@section('meta_description', 'Automate Blinkit advertising: bring campaigns into one dashboard, pause or repeat in clicks, and let spending rules manage bids and budgets around the clock. Secure connection to your Blinkit account.')
+@section('title', 'Blinkit Campaign Management Software for Brands | QcomOS AdPilot')
+@section('meta_description', 'Review supported Blinkit campaigns, request keyword ideas, manage targeting and creatives, and verify write results with QcomOS AdPilot. Features depend on advertiser access.')
 
 @push('jsonld')
 <script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "SoftwareApplication",
-    "name": "QcomOS AdPilot",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web",
-    "description": "Blinkit ads automation: campaign updates, quick actions and spending controls for quick-commerce brands."
-}
+{"@@context":"https://schema.org","@@type":"SoftwareApplication","name":"QcomOS AdPilot","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"A QcomOS workspace for supported Blinkit campaign reporting and management workflows, including keyword suggestions and supported targeting actions.","url":"{{ route('site.feature', 'adpilot') }}","provider":{"@@type":"Organization","name":"QcomOS"}}
 </script>
 <script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "Product",
-    "name": "QcomOS AdPilot",
-    "brand": {"@@type": "Brand", "name": "QcomOS"},
-    "category": "Blinkit advertising automation",
-    "description": "Campaign management and guardrailed advertising automation for quick-commerce brands.",
-    "url": "{{ route('site.feature', 'adpilot') }}"
-}
+{"@@context":"https://schema.org","@@type":"FAQPage","mainEntity":[{"@@type":"Question","name":"Which campaign types can AdPilot create?","acceptedAnswer":{"@@type":"Answer","text":"The current campaign creation workflows support PRODUCT_LISTING and BANNER_LISTING where enabled for the Blinkit advertiser account."}},{"@@type":"Question","name":"Does AdPilot automatically change campaign budgets based on ROAS?","acceptedAnswer":{"@@type":"Answer","text":"QcomOS can evaluate and record automation-rule matches, but does not currently apply those rule actions to Blinkit campaigns automatically. Campaign changes are made through supported campaign workflows and should be verified."}},{"@@type":"Question","name":"Does AdPilot guarantee Blinkit campaign performance?","acceptedAnswer":{"@@type":"Answer","text":"No. Campaign performance depends on advertiser permissions, marketplace delivery, stock, products, bids, creative and demand."}}]}
 </script>
 @endpush
 
 @section('content')
-<header class="hero" style="padding-bottom:30px">
-    <span class="pill">🚀 AdPilot</span>
-    <h1>Blinkit ads that manage themselves — inside your rules</h1>
-    <p class="sub">Connect once with your Blinkit key. Your campaigns appear in under a minute, and automatic rules keep bids and budgets within the limits you set.</p>
-    <div class="btn-row">
-        <a class="btn primary" href="{{ route('register') }}">Start free trial</a>
-        <a class="btn" href="{{ route('site.contact', ['interest' => 'adpilot']) }}">Request a product walkthrough</a>
-    </div>
-</header>
-
-<section class="section" aria-labelledby="adpilot-features">
-    <div class="section-head">
-        <h2 id="adpilot-features">Everything your Blinkit growth needs</h2>
-    </div>
-    <div class="feature-grid">
-        <div class="feature-card"><div class="ico">⚡</div><h3>All campaigns in one place</h3><p>Every Blinkit campaign — search, recommendation, booster, banners — in one clean dashboard. Spend, sales and ROAS always current.</p></div>
-        <div class="feature-card"><div class="ico">⏸️</div><h3>Pause and repeat in clicks</h3><p>Stop underperformers safely, or repeat a winning campaign to new cities with one form. Batches and platform rules handled for you.</p></div>
-        <div class="feature-card"><div class="ico">🤖</div><h3>Guardrailed automation</h3><p>Rules like "add 15% budget when ROAS is above 4" run on schedule — always inside your budget caps and max bids, always logged.</p></div>
-        <div class="feature-card"><div class="ico">📊</div><h3>Reports brands understand</h3><p>Spend, sales, ROAS by campaign and platform. Download Excel-ready reports for reviews in one click.</p></div>
-        <div class="feature-card"><div class="ico">🛡️</div><h3>Safe by design</h3><p>We follow Blinkit's rate limits and write-safety rules strictly — no blind retries, every change verified, every action audited.</p></div>
-        <div class="feature-card"><div class="ico">👥</div><h3>Roles for your team</h3><p>Owners, ads managers, finance and analysts each see what they need. Agencies manage up to 25 brands from one login.</p></div>
-    </div>
-</section>
-
-<section class="section" aria-labelledby="how">
-    <div class="section-head">
-        <h2 id="how">Live in three steps</h2>
-    </div>
-    <div class="feature-grid" style="max-width:980px;margin:0 auto">
-        <div class="feature-card"><h3>1. Start your trial</h3><p>Create your workspace in two minutes. No card required.</p></div>
-        <div class="feature-card"><h3>2. Paste your Blinkit key</h3><p>From the Blinkit Brands portal. We verify it instantly and store it encrypted.</p></div>
-        <div class="feature-card"><h3>3. Grow on autopilot</h3><p>Your campaigns appear, the dashboard is ready, and spending rules start protecting your budget.</p></div>
-    </div>
-</section>
-
-<section class="section">
-    <div class="cta-band">
-        <h2>Your campaigns appear in under a minute</h2>
-        <p>See every Blinkit campaign in one place — free for 14 days.</p>
-        <a class="btn primary" href="{{ route('register') }}">Start free trial</a>
-    </div>
-</section>
+<header class="detail-hero"><div class="detail-hero-copy"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ route('site.home') }}">Home</a><span>›</span><a href="{{ route('site.solutions.index') }}">Solutions</a><span>›</span><span>AdPilot</span></nav><span class="section-kicker">AdPilot · Blinkit campaign operations</span><h1>Manage Blinkit campaign work with the right context in view.</h1><p>AdPilot connects to a Blinkit advertiser account to refresh campaigns and catalogue context, support selected campaign workflows, and bring keyword suggestions and creative tasks closer to the team’s daily work. Availability depends on the advertiser account and Blinkit’s current API configuration.</p><div class="btn-row"><a class="btn primary" href="{{ route('site.contact', ['interest' => 'adpilot']) }}">Request an AdPilot walkthrough</a><a class="btn" href="{{ route('site.solutions.show', 'blinkit-campaign-management') }}">See the full workflow</a></div></div><aside class="detail-hero-aside"><span class="aside-label">DATA SOURCE</span><div class="aside-flow"><span>Blinkit advertiser API key</span><b>→</b><span>Campaign and catalogue context</span><b>→</b><span>Account-enabled actions</span></div><p>Refresh the campaign view and verify platform status after a change. Not every campaign type is enabled for every advertiser.</p></aside></header>
+<div class="solution-content">
+<section class="solution-problem-block"><div><span class="section-kicker">The challenge</span><h2>Campaign operations should not depend on scattered notes.</h2></div><p>Media teams often have to move between marketplace views, product identifiers, keyword ideas and creative assets. It is easy to lose track of what has changed, which advertiser settings apply, or whether a write reached the platform. AdPilot makes supported tasks easier to review in a brand workspace without claiming to replace marketplace eligibility or campaign judgement.</p></section>
+<section class="solution-workflow-block"><div class="section-head"><span class="section-kicker">How AdPilot works</span><h2>A supported campaign workflow, with verification built in.</h2><p>Follow the platform’s response and refresh status rather than assuming a request succeeded.</p></div><div class="solution-workflow-grid"><article><span class="workflow-step-number">01</span><h3>Connect the advertiser</h3><p>An authorized brand user supplies the Blinkit Brands API key and advertiser-specific endpoint. QcomOS validates the connection and stores the key encrypted.</p></article><article><span class="workflow-step-number">02</span><h3>Refresh campaign context</h3><p>Retrieve campaign and catalogue data available to the advertiser, then review status, spend and sales values returned by the platform.</p></article><article><span class="workflow-step-number">03</span><h3>Prepare supported work</h3><p>Create supported PRODUCT_LISTING or BANNER_LISTING campaigns when enabled; request keyword suggestions, maintain a watchlist and refresh bid ranges for supported listing campaigns.</p></article><article><span class="workflow-step-number">04</span><h3>Verify the platform result</h3><p>Review validation messages and saved IDs. If a write result is uncertain, refresh the advertiser view and verify before trying again.</p></article></div></section>
+<section class="solution-capability-block"><div><span class="section-kicker">Product scope</span><h2>What AdPilot supports today.</h2><p>Feature availability follows Blinkit account permissions and the integration configuration.</p></div><div class="capability-columns"><article><h3><span>✓</span> Supported workflows</h3><ul><li>Refresh Blinkit campaign lists and advertiser catalogue context.</li><li>Create PRODUCT_LISTING and BANNER_LISTING campaigns where enabled.</li><li>Repeat supported campaigns to eligible city codes through the campaign workflow.</li><li>Request keyword ideas and bid ranges; save terms to a workspace watchlist.</li><li>Upload creative assets for supported banner workflows.</li><li>See platform validation errors and uncertain write outcomes.</li></ul></article><article class="boundary-column"><h3><span>!</span> Important boundaries</h3><ul><li>Campaign types, cities, assets and actions are determined by Blinkit account configuration.</li><li>Automation rules can be evaluated and logged but do not currently execute their actions against Blinkit campaigns automatically.</li><li>Campaign delivery, approval, ROAS and sales are not guaranteed.</li><li>Performance values depend on data returned by Blinkit and can be delayed or subject to its reporting definitions.</li></ul></article></div></section>
+<section class="solution-faq-block"><div class="section-head"><span class="section-kicker">AdPilot FAQs</span><h2>Before connecting a Blinkit advertiser.</h2></div><div class="solution-faq-grid"><article><h3>Which Blinkit campaign types are supported?</h3><p>Creation workflows cover PRODUCT_LISTING and BANNER_LISTING when Blinkit enables the type for the advertiser. QcomOS checks account configuration before sending a request.</p></article><article><h3>Will AdPilot automatically optimize my bids and budgets?</h3><p>Not through the automation rules today. Rules can be evaluated and recorded, while supported campaign changes are made through the available campaign workflows. Do not assume a matched automation rule changed Blinkit settings.</p></article><article><h3>Can I use keyword suggestions?</h3><p>Yes, for supported advertiser workflows. Suggestions and bid guidance come from Blinkit; watchlists are maintained in the QcomOS workspace.</p></article><article><h3>What if a campaign request times out?</h3><p>Do not immediately resend it. Refresh the campaign list and check for the created campaign first, because the platform may have processed a request even when the response was not confirmed.</p></article></div></section>
+<section class="solution-bottom-cta"><div><span class="section-kicker">See the account-specific workflow</span><h2>Bring your Blinkit campaign process to a walkthrough.</h2><p>We can show the supported workflows and confirm what depends on your advertiser configuration.</p></div><a class="btn primary" href="{{ route('site.contact', ['interest' => 'adpilot']) }}">Talk about AdPilot →</a></section>
+</div>
 @endsection

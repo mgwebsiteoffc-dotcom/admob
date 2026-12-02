@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('title', 'FAQ — QcomOS for quick-commerce brands')
-@section('meta_description', 'Answers about QcomOS: Blinkit ads automation, quick-commerce reconciliation, managed recovery service, pricing, security and getting started.')
+@section('meta_description', 'Answers about QcomOS Blinkit campaign workflows, uploaded sales and settlement reports, scoped managed reconciliation, plan pricing and security controls.')
 
 @push('jsonld')
 <script type="application/ld+json">

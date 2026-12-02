@@ -1,65 +1,21 @@
 @extends('layouts.site')
 
-@section('title', 'Managed reconciliation — get your quick-commerce money back | QcomOS')
-@section('meta_description', 'Let QcomOS handle settlement reconciliation end to end: line-by-line matching, claim filing, portal follow-ups and recovery tracking. Pay a success fee only on money recovered.')
+@section('title', 'Managed Quick-Commerce Reconciliation | QcomOS')
+@section('meta_description', 'Discuss a scoped managed reconciliation engagement with QcomOS. Confirm platforms, source files, claim responsibilities, reporting and commercial terms before work begins.')
 
 @push('jsonld')
 <script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "Service",
-    "name": "QcomOS Managed Reconciliation",
-    "serviceType": "Quick-commerce settlement reconciliation and recovery",
-    "provider": {"@@type": "Organization", "name": "QcomOS"},
-    "areaServed": {"@@type": "Country", "name": "India"},
-    "description": "End-to-end settlement matching, claim filing, follow-ups and recovery reporting for quick-commerce brands."
-}
+{"@@context":"https://schema.org","@@type":"Service","name":"QcomOS Managed Reconciliation","serviceType":"Managed settlement reconciliation scoping","provider":{"@@type":"Organization","name":"QcomOS"},"description":"A managed reconciliation service that is scoped with each brand based on platform mix, available files, process responsibilities and commercial terms.","url":"{{ route('site.feature', 'managed-reconciliation') }}"}
 </script>
 @endpush
 
 @section('content')
-<header class="hero" style="padding-bottom:30px">
-    <span class="pill">🤝 Managed reconciliation</span>
-    <h1>Your ops team for every rupee you are owed</h1>
-    <p class="sub">We reconcile your quick-commerce settlements, raise claims with evidence, chase every portal and track the money back to your account. You focus on the brand.</p>
-    <div class="btn-row">
-        <a class="btn primary" href="{{ route('site.contact', ['interest' => 'managed_service']) }}">Scope your recovery</a>
-        <a class="btn" href="{{ route('site.feature', 'reconpilot') }}">Explore the software</a>
-    </div>
-</header>
-
-<section class="section" aria-labelledby="included">
-    <div class="section-head">
-        <h2 id="included">A specialist team, end to end</h2>
-        <p>Real operators plus purpose-built reconciliation software — no spreadsheet chasing on your side.</p>
-    </div>
-    <div class="feature-grid">
-        <div class="feature-card"><div class="ico">📥</div><h3>We gather the files</h3><p>We collect your settlements, orders, ads statements and rate cards for each close period.</p></div>
-        <div class="feature-card"><div class="ico">🔎</div><h3>Match every line</h3><p>Our team matches payouts against expected order value and agreed fees. Exceptions are checked and prioritised by value.</p></div>
-        <div class="feature-card"><div class="ico">✍️</div><h3>We file the claims</h3><p>Each claim includes the right order detail and evidence, submitted through the platform's brand portal.</p></div>
-        <div class="feature-card"><div class="ico">📆</div><h3>We follow up</h3><p>Every case is tracked with an owner and next step. We follow through until the platform resolves it.</p></div>
-        <div class="feature-card"><div class="ico">💸</div><h3>Recoveries verified</h3><p>Credits and payments are matched back to the original claim, so you know exactly what came home.</p></div>
-        <div class="feature-card"><div class="ico">📦</div><h3>Finance-ready close</h3><p>Receive a period summary and an evidence pack your finance team and auditors can rely on.</p></div>
-    </div>
-</section>
-
-<section class="section" aria-labelledby="commercials">
-    <div class="section-head">
-        <h2 id="commercials">Aligned to results</h2>
-        <p>A monthly service fee covers the reconciliation work, plus a small success fee on amounts actually recovered. No recovery, no success fee.</p>
-    </div>
-    <div class="feature-grid" style="max-width:850px;margin:0 auto">
-        <div class="feature-card"><h3>1. Share a sample</h3><p>We review your platform mix, settlement volume and current process.</p></div>
-        <div class="feature-card"><h3>2. Agree the scope</h3><p>We confirm the close periods, order volume and commercial terms before any work starts.</p></div>
-        <div class="feature-card"><h3>3. See the money move</h3><p>Monthly status, claim ageing and verified recoveries — with every next step visible.</p></div>
-    </div>
-</section>
-
-<section class="section">
-    <div class="cta-band">
-        <h2>Let's find what your platforms owe you</h2>
-        <p>Book a no-obligation scoping call. We'll tell you what we need and what to expect.</p>
-        <a class="btn primary" href="{{ route('site.contact', ['interest' => 'managed_service']) }}">Book a scoping call</a>
-    </div>
-</section>
+<header class="detail-hero"><div class="detail-hero-copy"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ route('site.home') }}">Home</a><span>›</span><a href="{{ route('site.solutions.index') }}">Solutions</a><span>›</span><span>Managed reconciliation</span></nav><span class="section-kicker">Managed reconciliation · service scoping</span><h1>Bring a complex reconciliation process to a team conversation.</h1><p>QcomOS offers managed reconciliation engagements that are scoped with each brand. Before work begins, confirm the available source files, platform process, responsibilities, reporting cadence and commercial terms in writing.</p><div class="btn-row"><a class="btn primary" href="{{ route('site.contact', ['interest' => 'managed_service']) }}">Request a scoping call</a><a class="btn" href="{{ route('site.feature', 'reconpilot') }}">Explore ReconPilot software</a></div></div><aside class="detail-hero-aside"><span class="aside-label">SCOPE BEFORE START</span><div class="aside-flow"><span>Review platform and file sources</span><b>→</b><span>Agree roles and process</span><b>→</b><span>Confirm written scope</span></div><p>No universal recovery rate, claim outcome or service commitment is assumed on this page.</p></aside></header>
+<div class="solution-content">
+<section class="solution-problem-block"><div><span class="section-kicker">When a managed process may help</span><h2>Some teams need operational capacity as well as software.</h2></div><p>Multiple file sources, repeated close work and long-running exception queues can require dedicated operational attention. Whether a managed engagement is suitable depends on data availability, access, order volume, marketplace processes and the responsibilities the parties agree to take on.</p></section>
+<section class="solution-workflow-block"><div class="section-head"><span class="section-kicker">A responsible starting point</span><h2>Scope the work before setting expectations.</h2><p>These are discussion topics, not a promise that every item is included in every engagement.</p></div><div class="solution-workflow-grid"><article><span class="workflow-step-number">01</span><h3>Map the source data</h3><p>Identify available settlement, order, return, fee and bank records, their formats, periods and handoff method.</p></article><article><span class="workflow-step-number">02</span><h3>Define the review process</h3><p>Agree how variances will be calculated, what evidence is needed and who approves a claim or adjustment.</p></article><article><span class="workflow-step-number">03</span><h3>Agree responsibilities</h3><p>Specify who accesses platform portals, who submits claims, who follows responses and who confirms a recovery.</p></article><article><span class="workflow-step-number">04</span><h3>Confirm the engagement</h3><p>Document platforms, covered periods, service cadence, exclusions, fees and escalation routes before operational work starts.</p></article></div></section>
+<section class="solution-capability-block"><div><span class="section-kicker">Engagement boundaries</span><h2>What to confirm in writing.</h2><p>The team can discuss a possible scope; actual commitments belong in the signed agreement.</p></div><div class="capability-columns"><article><h3><span>✓</span> Scope discussion</h3><ul><li>Platform mix and the files or portal access available.</li><li>Expected volume, period coverage and reconciliation cadence.</li><li>Who prepares, reviews and approves claims.</li><li>How progress, ageing, credits and exceptions should be reported.</li><li>Commercial model and secure information exchange.</li></ul></article><article class="boundary-column"><h3><span>!</span> No implied guarantee</h3><ul><li>Platform claim submission is only included if explicitly agreed and access is available.</li><li>Marketplace decisions and response times remain outside QcomOS control.</li><li>A flagged variance is not necessarily recoverable money.</li><li>No specific recovery percentage, timeline or amount is promised here.</li><li>Service pricing and success-fee terms, if any, must be confirmed in the proposal.</li></ul></article></div></section>
+<section class="solution-faq-block"><div class="section-head"><span class="section-kicker">Managed service FAQs</span><h2>Understand the engagement before you begin.</h2></div><div class="solution-faq-grid"><article><h3>Does the managed service file claims for us?</h3><p>That responsibility depends on the engagement scope, platform access and authorization. Confirm it in writing; it is not automatically included by this page.</p></article><article><h3>Is there a success-fee-only model?</h3><p>Commercial terms vary by scope. Request a proposal that clearly states any fixed fees, success fees, calculation basis and exclusions.</p></article><article><h3>How long does recovery take?</h3><p>Timing depends on source data, claim evidence, platform process and response. QcomOS does not promise a standard recovery timeline.</p></article><article><h3>What should we prepare for a scoping call?</h3><p>Share the platforms used, available report types, current close process and approximate exception volume. Do not send sensitive order data until a secure method is agreed.</p></article></div></section>
+<section class="solution-bottom-cta"><div><span class="section-kicker">Talk through a real process</span><h2>Start with the files, roles and open questions.</h2><p>We’ll use the conversation to determine whether a scoped managed engagement is appropriate—not to assume a particular recovery result.</p></div><a class="btn primary" href="{{ route('site.contact', ['interest' => 'managed_service']) }}">Request a scoping call →</a></section>
+</div>
 @endsection
