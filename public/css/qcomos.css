@@ -762,3 +762,41 @@ textarea.input { resize: vertical; min-height: 90px; }
   .site-main .trust-detail-grid h2 { font-size:17px; }
   .site-main .trust-detail-grid p,.site-main .trust-documentation p { font-size:12px; }
 }
+/* Final small-copy pass: keep all editorial/body copy comfortably readable. */
+.qcom-vision-site p { font-size:14px;line-height:1.75; }
+.qcom-vision-site .error-map-heading>p { max-width:450px;font-size:15px; }
+.qcom-vision-site .error-map-grid article { min-height:185px;padding:20px; }
+.qcom-vision-site .error-map-grid article>span { font-size:10px; }
+.qcom-vision-site .error-map-grid h3 { font-size:19px; }
+.qcom-vision-site .error-map-grid p { min-height:0;font-size:14px;line-height:1.75; }
+.qcom-vision-site .error-map-grid a { font-size:12px; }
+.qcom-vision-site .friction-card>p { font-size:14px; }
+.qcom-vision-site .friction-card>a { font-size:12px; }
+.qcom-vision-site .vision-product-copy>p:not(.product-caveat) { font-size:14px; }
+.qcom-vision-site .vision-product-copy ul { font-size:12px; }
+.qcom-vision-site .product-caveat { font-size:11px; }
+.qcom-vision-site .vision-insight-card>p { font-size:13px; }
+.qcom-vision-site .faq-vision-list details>p { font-size:13px; }
+.qcom-vision-site .vision-final-cta>p { font-size:15px; }
+.site-nav.site-nav .nav-cta .book-call-nav { min-height:37px;padding:0 14px;border-radius:7px;background:#ACA1FF;border-color:#ACA1FF;color:#141321;font-size:12px;font-weight:800; }
+.site-nav.site-nav .nav-cta .book-call-nav:hover { background:#C8C0FF;color:#141321;text-decoration:none; }
+.site-nav.site-nav .nav-cta>a.nav-link { padding:7px 4px;color:#E4E3ED;font-size:12px; }
+@media(max-width:800px) {
+  .qcom-vision-site .error-map-grid h3 { font-size:18px; }
+  .qcom-vision-site .error-map-grid p { font-size:13px; }
+}
+@media(max-width:560px) {
+  .qcom-vision-site p { font-size:13px; }
+  .qcom-vision-site .error-map-heading>p { font-size:13px; }
+  .qcom-vision-site .error-map-grid { gap:10px; }
+  .qcom-vision-site .error-map-grid article { padding:16px; }
+  .qcom-vision-site .error-map-grid h3 { font-size:17px; }
+  .qcom-vision-site .error-map-grid p { font-size:13px; }
+  .qcom-vision-site .error-map-grid a { font-size:11px; }
+  .qcom-vision-site .product-caveat { font-size:10px; }
+  .qcom-vision-site .faq-vision-list details>p { font-size:12px; }
+  .site-nav.site-nav .site-nav-inner { gap:8px; }
+  .site-nav.site-nav .nav-cta { gap:9px; }
+  .site-nav.site-nav .nav-cta .book-call-nav { padding:0 10px;font-size:10px; }
+  .site-nav.site-nav .nav-cta>a.nav-link { font-size:10px; }
+}

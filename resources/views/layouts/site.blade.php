@@ -141,9 +141,8 @@
                     <a class="btn primary sm" href="{{ route('app.products.home') }}">Open QcomOS</a>
                 @endif
             @else
+                <a class="btn primary sm book-call-nav" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a call</a>
                 <a class="nav-link" href="{{ route('login') }}">Sign in</a>
-                <a class="btn call-nav sm" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a call</a>
-                <a class="btn primary sm" href="{{ route('register') }}">Start free trial</a>
             @endauth
         </div>
     </div>
