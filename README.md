@@ -80,3 +80,4 @@ php artisan test                    # feature + unit suite (SQLite in-memory)
 - Superadmins hold no `organization_id`; they bypass scopes explicitly (`withoutGlobalScopes`) and every privileged action writes an `audit_logs` row.
 - Impersonation creates an `impersonation_sessions` row (reason, IP, started/ended) and shows a banner with one-click return.
 - Blinkit API keys are `Crypt`-encrypted at rest; only last-4 is stored in plain text.
+- Each brand supplies its own Blinkit live API address during connection setup. Live addresses are stored on that brand's connection and restricted to HTTPS Blinkit domains; test accounts continue to use the configured sandbox address.

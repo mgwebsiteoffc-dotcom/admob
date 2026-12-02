@@ -41,10 +41,9 @@ class BlinkitConnectionSettingsTest extends TestCase
         return [$user, $workspace];
     }
 
-    public function test_production_key_is_not_sent_to_sandbox_when_live_url_is_unconfigured(): void
+    public function test_production_key_requires_the_brand_specific_live_url(): void
     {
         [$user, $workspace] = $this->ownerAndWorkspace();
-        config(['qcomos.blinkit.production_base' => null]);
         Http::fake();
 
         $this->actingAs($user)
@@ -55,16 +54,16 @@ class BlinkitConnectionSettingsTest extends TestCase
                 'workspace_id' => $workspace->id,
             ])
             ->assertRedirect(route('app.settings.index'))
-            ->assertSessionHasErrors('api_key');
+            ->assertSessionHasErrors('base_url');
 
         Http::assertNothingSent();
         $this->assertDatabaseMissing('platform_connections', ['workspace_id' => $workspace->id]);
     }
 
-    public function test_production_key_uses_configured_live_url_and_saves_connected_status(): void
+    public function test_production_key_uses_the_brands_live_url_and_saves_connected_status(): void
     {
         [$user, $workspace] = $this->ownerAndWorkspace();
-        config(['qcomos.blinkit.production_base' => 'https://live.example.test/adservice/api/v1']);
+        $baseUrl = 'https://acme.brands.blinkit.com/adservice/api/v1';
         Http::fake(['*' => Http::response([
             'data' => [
                 'campaigns' => [],
@@ -76,11 +75,12 @@ class BlinkitConnectionSettingsTest extends TestCase
             'api_key' => 'correct-live-key-1234',
             'environment' => 'production',
             'workspace_id' => $workspace->id,
+            'base_url' => $baseUrl,
         ])->assertRedirect();
 
         Http::assertSent(fn ($request) => str_starts_with(
             $request->url(),
-            'https://live.example.test/adservice/api/v1/campaigns/search'
+            'https://acme.brands.blinkit.com/adservice/api/v1/campaigns/search'
         ));
 
         $this->assertDatabaseHas('platform_connections', [
@@ -88,7 +88,7 @@ class BlinkitConnectionSettingsTest extends TestCase
             'platform' => 'blinkit',
             'driver' => 'blinkit_api',
             'environment' => 'production',
-            'base_url' => 'https://live.example.test/adservice/api/v1',
+            'base_url' => 'https://acme.brands.blinkit.com/adservice/api/v1',
             'status' => 'connected',
         ]);
         $this->assertSame('correct-live-key-1234', PlatformConnection::withoutGlobalScopes()->first()->apiKey());

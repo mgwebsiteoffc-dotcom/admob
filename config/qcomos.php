@@ -19,9 +19,6 @@ return [
 
     'blinkit' => [
         'sandbox_base' => env('QCOMOS_BLINKIT_SANDBOX_BASE', 'https://sandbox-brands.blinkit.dev/adservice/api/v1'),
-        // Blinkit provides the live Ads API base URL during advertiser onboarding.
-        // Do not route production keys to the sandbox host.
-        'production_base' => env('QCOMOS_BLINKIT_PRODUCTION_BASE'),
         'rate_limit_per_minute' => (int) env('QCOMOS_BLINKIT_RATE_LIMIT', 200),
         'timeout' => (int) env('QCOMOS_BLINKIT_TIMEOUT', 30),
         'max_batch' => 10,

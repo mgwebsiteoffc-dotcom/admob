@@ -136,6 +136,13 @@
                         <input class="input" name="api_key" required minlength="8" placeholder="Find this in your Blinkit Brands account">
                     </div>
                 </div>
+                <div class="form-row" style="max-width:720px">
+                    <div>
+                        <label class="fl">Live Blinkit address (provided to your brand)</label>
+                        <input class="input" type="url" name="base_url" value="{{ old('base_url') }}" placeholder="https://your-brand.blinkit.com/adservice/api/v1">
+                        <div class="form-hint">Required for a live account. Each brand uses the live address Blinkit provided to it; test accounts use the test address automatically.</div>
+                    </div>
+                </div>
                 <button class="btn primary" type="submit">Connect Blinkit</button>
             </form>
         @endcan

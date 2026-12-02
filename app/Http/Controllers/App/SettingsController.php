@@ -66,20 +66,30 @@ class SettingsController extends Controller
             'api_key' => ['required', 'string', 'min:8'],
             'environment' => ['required', 'in:sandbox,production'],
             'workspace_id' => ['required', 'integer', 'exists:workspaces,id'],
+            'base_url' => ['nullable', 'required_if:environment,production', 'url', 'max:255'],
+        ], [
+            'base_url.required_if' => 'Enter the live Blinkit address supplied to your brand.',
+            'base_url.url' => 'Enter a valid Blinkit live address.',
         ]);
 
         $baseUrl = $data['environment'] === 'production'
-            ? config('qcomos.blinkit.production_base')
+            ? rtrim($data['base_url'], '/')
             : config('qcomos.blinkit.sandbox_base');
+
+        if ($data['environment'] === 'production' && ! $this->isBlinkitProductionUrl($baseUrl)) {
+            return back()->withErrors([
+                'base_url' => 'Enter the secure Blinkit live address provided specifically to your brand.',
+            ]);
+        }
 
         if (! $baseUrl) {
             return back()->withErrors([
-                'api_key' => 'Live Blinkit access is not configured yet. Please contact support with the production connection details provided during Blinkit onboarding.',
+                'api_key' => 'Blinkit test access is not configured yet. Please contact support.',
             ]);
         }
 
         $connection = PlatformConnection::updateOrCreate(
-            ['workspace_id' => $data['workspace_id'], 'platform' => 'blinkit'],
+            ['workspace_id' => $data['workspace_id'], 'platform' => 'blinkit', 'environment' => $data['environment']],
             [
                 'organization_id' => app('currentOrganization')->id,
                 'driver' => config('qcomos.platforms.blinkit.driver', 'blinkit_api'),
@@ -144,6 +154,26 @@ class SettingsController extends Controller
             'invoices' => $org->invoices()->latest()->get(),
             'subscription' => $org->activeSubscription(),
         ]);
+    }
+
+    private function isBlinkitProductionUrl(string $url): bool
+    {
+        $parts = parse_url($url);
+        if (! is_array($parts) || strtolower($parts['scheme'] ?? '') !== 'https') {
+            return false;
+        }
+
+        $host = strtolower(rtrim($parts['host'] ?? '', '.'));
+        $isBlinkitHost = $host === 'blinkit.com' || str_ends_with($host, '.blinkit.com');
+        $path = rtrim($parts['path'] ?? '', '/');
+
+        return $isBlinkitHost
+            && preg_match('~/adservice/api/v1$~', $path) === 1
+            && empty($parts['user'])
+            && empty($parts['pass'])
+            && empty($parts['query'])
+            && empty($parts['fragment'])
+            && (! isset($parts['port']) || $parts['port'] === 443);
     }
 
     public function changePlan(Request $request): RedirectResponse
