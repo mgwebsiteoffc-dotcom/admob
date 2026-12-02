@@ -246,7 +246,7 @@ class ClientController extends Controller
             'request_payload' => ['target_user' => $target->email, 'reason' => $session->reason],
         ]);
 
-        return redirect()->route('app.dashboard')->with('status', 'Impersonating '.$target->name.' — all actions are audited.');
+        return redirect()->route('app.products.home')->with('status', 'Impersonating '.$target->name.' — all actions are audited.');
     }
 
     public function stopImpersonation(Request $request): RedirectResponse
@@ -256,7 +256,7 @@ class ClientController extends Controller
         $returnTo = session('impersonator_route', route('superadmin.dashboard'));
 
         if (! $adminId) {
-            return redirect()->route('app.dashboard');
+            return redirect()->route('app.products.home');
         }
 
         if ($sessionId) {

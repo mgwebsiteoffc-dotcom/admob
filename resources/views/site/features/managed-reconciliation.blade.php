@@ -23,7 +23,7 @@
     <h1>Your ops team for every rupee you are owed</h1>
     <p class="sub">We reconcile your quick-commerce settlements, raise claims with evidence, chase every portal and track the money back to your account. You focus on the brand.</p>
     <div class="btn-row">
-        <a class="btn primary" href="{{ route('site.contact') }}">Scope your recovery</a>
+        <a class="btn primary" href="{{ route('site.contact', ['interest' => 'managed_service']) }}">Scope your recovery</a>
         <a class="btn" href="{{ route('site.feature', 'reconpilot') }}">Explore the software</a>
     </div>
 </header>
@@ -59,7 +59,7 @@
     <div class="cta-band">
         <h2>Let's find what your platforms owe you</h2>
         <p>Book a no-obligation scoping call. We'll tell you what we need and what to expect.</p>
-        <a class="btn primary" href="{{ route('site.contact') }}">Book a scoping call</a>
+        <a class="btn primary" href="{{ route('site.contact', ['interest' => 'managed_service']) }}">Book a scoping call</a>
     </div>
 </section>
 @endsection

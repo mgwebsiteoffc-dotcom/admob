@@ -50,6 +50,16 @@
     </div>
 </div>
 
+@if($campaign->platform === 'blinkit' && in_array($campaign->asset_type, ['PRODUCT_LISTING', 'BANNER_LISTING'], true) && $campaign->external_id)
+<div class="card mt-lg"><div class="card-head"><h2>Add keyword targets on Blinkit</h2><span class="sub">EXACT / SMART CPM bidding</span></div><div class="card-body">
+@if($errors->has('keywords'))<div class="alert error">{{ $errors->first('keywords') }}</div>@endif
+<p class="dim">Add or update one keyword per line: keyword | EXACT CPM | SMART CPM. To remove a target, enter REMOVE: keyword. Blinkit may apply performance targeting asynchronously. A timeout may have an uncertain result; verify before resubmitting.</p>
+<form method="POST" action="{{ route('app.campaigns.keywords.update', $campaign) }}">@csrf
+<textarea class="input" name="keywords" rows="4" placeholder="bath soap case | 450 | 300&#10;soap holder | 250 |">{{ old('keywords') }}</textarea>
+<div class="mt-lg"><button class="btn primary" type="submit">Add / update keywords in Blinkit</button></div></form>
+</div></div>
+@endif
+
 <div class="card mt-lg">
     <div class="card-head"><h2>Daily performance (last 30 days)</h2></div>
     <div class="table-wrap">

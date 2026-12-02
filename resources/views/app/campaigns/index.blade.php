@@ -4,6 +4,7 @@
 @section('crumb', 'Blinkit advertising · campaign performance')
 
 @section('topbar-actions')
+    <a class="btn primary" href="{{ route('app.campaigns.manage') }}">＋ Create & manage</a>
     <form method="POST" action="{{ route('app.campaigns.sync') }}">
         @csrf
         <button class="btn primary" type="submit">⟳ Refresh campaigns</button>

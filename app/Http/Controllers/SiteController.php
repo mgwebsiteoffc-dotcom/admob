@@ -25,7 +25,7 @@ class SiteController extends Controller
 
     public function feature(string $product): View
     {
-        abort_unless(in_array($product, ['adpilot', 'reconpilot', 'managed-reconciliation'], true), 404);
+        abort_unless(in_array($product, ['adpilot', 'salespilot', 'reconpilot', 'managed-reconciliation'], true), 404);
 
         return view('site.features.'.$product);
     }
@@ -35,9 +35,14 @@ class SiteController extends Controller
         return view('site.faq', ['faqs' => $this->faqs()]);
     }
 
-    public function contact(): View
+    public function contact(Request $request): View
     {
-        return view('site.contact');
+        $allowedInterests = ['demo', 'adpilot', 'salespilot', 'reconpilot', 'pricing', 'managed_service', 'partnership'];
+        $interest = $request->query('interest');
+
+        return view('site.contact', [
+            'selectedInterest' => in_array($interest, $allowedInterests, true) ? $interest : 'demo',
+        ]);
     }
 
     public function submitContact(Request $request): RedirectResponse
@@ -47,13 +52,28 @@ class SiteController extends Controller
             'email' => ['required', 'email', 'max:160'],
             'phone' => ['nullable', 'string', 'max:30'],
             'company' => ['nullable', 'string', 'max:160'],
-            'interest' => ['required', 'in:demo,pricing,managed_service,partnership'],
+            'selling_platforms' => ['nullable', 'array', 'max:5'],
+            'selling_platforms.*' => ['string', 'in:blinkit,zepto,instamart,bigbasket,other'],
+            'monthly_revenue_range' => ['nullable', 'in:under_10l,10l_50l,50l_2cr,2cr_10cr,over_10cr,prefer_not_to_say'],
+            'interest' => ['required', 'in:demo,adpilot,salespilot,reconpilot,pricing,managed_service,partnership'],
+            'call_requested' => ['nullable', 'boolean'],
+            'preferred_call_date' => ['nullable', 'required_if:call_requested,1', 'date', 'after_or_equal:today'],
+            'preferred_call_slot' => ['nullable', 'required_if:call_requested,1', 'in:10:00-12:00,12:00-14:00,14:00-16:00,16:00-18:00'],
             'message' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        $data['call_requested'] = $request->boolean('call_requested');
+        if (! $data['call_requested']) {
+            $data['preferred_call_date'] = null;
+            $data['preferred_call_slot'] = null;
+        }
         Lead::create($data + ['source_page' => 'contact']);
 
-        return redirect()->route('site.contact')->with('status', 'Thanks! Our team will reach out within one business day.');
+        $message = $data['call_requested']
+            ? 'Thanks — we received your call request. Our team will confirm your preferred time within one business day.'
+            : 'Thanks! Our team will reach out within one business day.';
+
+        return redirect()->route('site.contact')->with('status', $message);
     }
 
     public function blogIndex(): View
@@ -92,6 +112,7 @@ class SiteController extends Controller
             ['loc' => route('site.home'), 'priority' => '1.0'],
             ['loc' => route('site.pricing'), 'priority' => '0.9'],
             ['loc' => route('site.feature', 'adpilot'), 'priority' => '0.8'],
+            ['loc' => route('site.feature', 'salespilot'), 'priority' => '0.8'],
             ['loc' => route('site.feature', 'reconpilot'), 'priority' => '0.8'],
             ['loc' => route('site.feature', 'managed-reconciliation'), 'priority' => '0.8'],
             ['loc' => route('site.faq'), 'priority' => '0.7'],
@@ -116,8 +137,10 @@ class SiteController extends Controller
     public function faqs(): array
     {
         return [
-            ['q' => 'What is QcomOS?', 'a' => 'QcomOS is a growth platform for brands selling on quick-commerce. It combines Blinkit ads automation, settlement reconciliation and a fully managed reconciliation service, so brands grow sales and never lose money to settlement errors.'],
-            ['q' => 'Which quick-commerce platforms does QcomOS support?', 'a' => 'Blinkit campaign management is fully connected today. Settlement reconciliation is available for Blinkit, Zepto and Swiggy Instamart, with more platform connections planned.'],
+            ['q' => 'What is QcomOS?', 'a' => 'QcomOS is a quick-commerce growth platform for brands. It brings sales reporting, Blinkit ads automation, settlement reconciliation and an optional managed reconciliation service together, so teams can understand performance, take action and follow money owed.'],
+            ['q' => 'Which quick-commerce platforms does QcomOS support?', 'a' => 'Blinkit campaign management is connected today. Settlement reconciliation supports reports from Blinkit, Zepto and Swiggy Instamart. SalesPilot can analyse sales reports uploaded by your team. Contact us to confirm the right workflow for your platform.'],
+            ['q' => 'What does SalesPilot do?', 'a' => 'SalesPilot turns your uploaded sales CSV into a dashboard of sales value and units by product, city, category and date. You can filter results, compare periods and download grouped reports.'],
+            ['q' => 'How do I schedule a call with QcomOS?', 'a' => 'Use the enquiry form to choose a preferred date and time window in India Standard Time. Our team will confirm availability by email within one business day; the requested slot is not booked until confirmed.'],
             ['q' => 'What do I need to connect my Blinkit account?', 'a' => 'You will need the access key from your Blinkit Brands account. Paste it once in QcomOS; the key is stored securely and is never shown again.'],
 
             ['q' => 'How does Blinkit ads automation work?', 'a' => 'Connect your Blinkit account once. QcomOS brings your campaigns into one dashboard, lets you pause or repeat campaigns in a few clicks, and follows the spending limits you set for automated changes.'],

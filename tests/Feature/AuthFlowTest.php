@@ -33,7 +33,7 @@ class AuthFlowTest extends TestCase
             'terms' => '1',
         ]);
 
-        $response->assertRedirect(route('app.dashboard'));
+        $response->assertRedirect(route('app.products.index'));
 
         $org = Organization::withoutGlobalScopes()->where('billing_email', 'owner@testbrands.in')->first();
         $this->assertNotNull($org);

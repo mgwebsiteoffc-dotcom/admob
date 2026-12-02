@@ -34,7 +34,7 @@
     <p class="sub">Connect once with your Blinkit key. Your campaigns appear in under a minute, and automatic rules keep bids and budgets within the limits you set.</p>
     <div class="btn-row">
         <a class="btn primary" href="{{ route('register') }}">Start free trial</a>
-        <a class="btn" href="{{ route('site.pricing') }}">See pricing</a>
+        <a class="btn" href="{{ route('site.contact', ['interest' => 'adpilot']) }}">Request a product walkthrough</a>
     </div>
 </header>
 

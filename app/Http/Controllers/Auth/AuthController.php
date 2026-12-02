@@ -54,7 +54,7 @@ class AuthController extends Controller
             return redirect()->intended(route('superadmin.dashboard'));
         }
 
-        return redirect()->intended(route('app.dashboard'));
+        return redirect()->intended(route('app.products.home'));
     }
 
     public function showRegister(): View
@@ -98,7 +98,7 @@ class AuthController extends Controller
             'outcome' => 'success',
         ]);
 
-        return redirect()->route('app.dashboard')->with('status', 'Welcome to QcomOS — your 14-day trial has started.');
+        return redirect()->route('app.products.index')->with('status', 'Welcome to QcomOS — your 14-day trial has started.');
     }
 
     public function logout(Request $request): RedirectResponse

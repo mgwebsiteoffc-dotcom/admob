@@ -79,7 +79,7 @@ class SuperAdminTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('superadmin.clients.impersonate', $org))
-            ->assertRedirect(route('app.dashboard'));
+            ->assertRedirect(route('app.products.home'));
         $this->assertAuthenticatedAs($owner);
         $this->assertSame($admin->id, session('impersonator_id'));
 

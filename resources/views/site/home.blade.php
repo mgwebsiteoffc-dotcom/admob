@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
-@section('title', 'QcomOS — Blinkit ads automation & reconciliation for quick-commerce brands')
-@section('meta_description', 'Grow Blinkit sales with guardrailed ads automation, and recover 2–7% of quick-commerce revenue with reconciliation software plus a managed recovery service. Free 14-day trial.')
+@section('title', 'QcomOS — Quick-commerce growth platform for brands | Ads, sales & recovery')
+@section('meta_description', 'Understand quick-commerce sales, manage Blinkit advertising and reconcile settlements in one brand-friendly workspace. Explore AdPilot, SalesPilot and ReconPilot, or schedule a call with QcomOS.')
 
 @push('jsonld')
 <script type="application/ld+json">
@@ -11,7 +11,7 @@
     "name": "QcomOS",
     "url": "{{ route('site.home') }}",
     "logo": "{{ asset('img/og-cover.svg') }}",
-    "description": "Growth OS for quick-commerce brands: Blinkit ads automation, settlement reconciliation and managed recovery.",
+    "description": "Growth OS for quick-commerce brands: sales reporting, Blinkit ads automation, settlement reconciliation and managed recovery.",
     "contactPoint": {"@@type": "ContactPoint", "contactType": "sales", "url": "{{ route('site.contact') }}"}
 }
 </script>
@@ -30,7 +30,7 @@
     "name": "QcomOS",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web",
-    "description": "Blinkit ads automation and quick-commerce settlement reconciliation for D2C brands.",
+    "description": "Quick-commerce sales reporting, Blinkit ads automation and settlement reconciliation for D2C brands.",
     "offers": {
         "@@type": "AggregateOffer",
         "priceCurrency": "INR",
@@ -54,32 +54,61 @@
 @endpush
 
 @section('content')
-<header class="hero">
-    <span class="pill">⚡ Blinkit-first growth platform</span>
-    <h1>Grow on quick-commerce.<br>Never lose a rupee doing it.</h1>
-    <p class="sub">QcomOS automates your Blinkit ads inside guardrails you set — and reconciles every settlement so short payments, overcharges and missing returns come back to you.</p>
-    <div class="btn-row">
-        <a class="btn primary" href="{{ route('register') }}">Start free 14-day trial</a>
-        <a class="btn" href="{{ route('site.feature', 'managed-reconciliation') }}">Explore managed reconciliation</a>
+<header class="hero qcom-hero">
+    <div class="qcom-hero-copy">
+        <span class="pill"><span class="hero-pulse"></span> The operating system for quick-commerce growth</span>
+        <h1>More clarity.<br><span>Better moves.</span><br>Stronger margins.</h1>
+        <p class="sub">Bring sales insights, Blinkit advertising and settlement recovery into one clear workspace built for ambitious consumer brands.</p>
+        <div class="btn-row">
+            <a class="btn primary" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a product walkthrough <span aria-hidden="true">→</span></a>
+            <a class="btn hero-secondary" href="#products">Explore the platform</a>
+        </div>
+        <p class="hero-note"><span>✓</span> Brand-friendly setup <i></i> Clear, actionable reporting <i></i> Human support when you need it</p>
     </div>
-    <p style="margin-top:16px;font-size:13px;color:var(--faint)">No card required · Setup in minutes · Cancel anytime</p>
+    <div class="qcom-hero-visual" aria-label="Illustrative QcomOS performance dashboard preview">
+        <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+        <div class="hero-float-card float-top"><span class="float-dot"></span><span>All your channels, one view</span></div>
+        <div class="hero-dashboard">
+            <div class="hero-dashboard-top"><div class="dashboard-brand-mark">Q</div><div><strong>Brand performance</strong><small>Illustrative workspace</small></div><span class="dashboard-live"><i></i> Product preview</span></div>
+            <div class="dashboard-tabs"><span class="selected">Overview</span><span>Sales</span><span>Advertising</span><span>Settlements</span></div>
+            <div class="dashboard-stat-grid">
+                <div><small>Sales value</small><strong>₹ —</strong><span>Across your channels</span></div>
+                <div><small>Campaign performance</small><strong>—</strong><span>Spend and return</span></div>
+                <div><small>Settlement checks</small><strong>—</strong><span>Exceptions to review</span></div>
+            </div>
+            <div class="dashboard-chart-head"><div><strong>Performance over time</strong><small>Make your next move with context</small></div><span>Last 30 days⌄</span></div>
+            <div class="dashboard-chart" aria-hidden="true">
+                <div class="chart-y-labels"><span>High</span><span>Mid</span><span>Low</span></div>
+                <div class="chart-plot"><i></i><i></i><i></i><i></i><svg viewBox="0 0 450 115" preserveAspectRatio="none"><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6C63FF" stop-opacity=".2"/><stop offset="1" stop-color="#6C63FF" stop-opacity="0"/></linearGradient></defs><path d="M0 91 C38 85 45 63 82 70 S134 45 168 58 S213 40 248 52 S304 25 339 43 S397 17 450 23 L450 115 L0 115 Z" fill="url(#chartFill)"/><path d="M0 91 C38 85 45 63 82 70 S134 45 168 58 S213 40 248 52 S304 25 339 43 S397 17 450 23" fill="none" stroke="#675EEB" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div>
+            </div>
+            <div class="dashboard-channel-row"><span><i class="channel-mark blinkit-mark">B</i>Blinkit</span><span><i class="channel-mark sales-mark">S</i>Sales report</span><span><i class="channel-mark recon-mark">↔</i>Settlement</span><b>See the full picture <span>↗</span></b></div>
+        </div>
+        <div class="hero-float-card float-bottom"><span class="float-check">✓</span><span><strong>Built around your team</strong><small>One workspace. Clear next steps.</small></span></div>
+    </div>
 </header>
 
-<div class="logo-strip" aria-label="Platforms">
-    <span>Blinkit</span><span>Zepto recon</span><span>Instamart recon</span><span>BigBasket recon</span><span>Tally / Zoho Books</span>
+<div class="platform-strip" aria-label="Quick-commerce channels">
+    <span class="platform-strip-label">Made for the channels your brand works across</span>
+    <div class="platform-pills"><span>Blinkit</span><span>Zepto</span><span>Swiggy Instamart</span><span>BigBasket</span><span>Finance exports</span></div>
 </div>
 
 <section class="section" aria-labelledby="products">
     <div class="section-head">
-        <h2 id="products">One platform, three ways to win</h2>
-        <p>Software for your team, plus a service arm when you want it done for you.</p>
+        <h2 id="products">One platform for sales, growth and recovery</h2>
+        <p>Four connected ways to understand performance, act on it and protect the revenue you earn.</p>
     </div>
-    <div class="feature-grid">
+    <div class="feature-grid product-feature-grid">
         <div class="feature-card">
             <div class="ico">🚀</div>
             <h3>AdPilot — Blinkit ads automation</h3>
             <p>Bring Blinkit campaigns into one view in seconds. Pause underperformers, repeat winners in new cities, and let spending rules work around the clock.</p>
             <p style="margin-top:14px"><a href="{{ route('site.feature', 'adpilot') }}">See AdPilot →</a></p>
+        </div>
+        <div class="feature-card">
+            <div class="ico">◩</div>
+            <h3>SalesPilot — quick-commerce sales insights</h3>
+            <p>See sales value and units by product, city, category and date. Filter the report, compare periods and share a clear breakdown with your team.</p>
+            <p style="margin-top:14px"><a href="{{ route('site.feature', 'salespilot') }}">See SalesPilot →</a></p>
         </div>
         <div class="feature-card">
             <div class="ico">🔍</div>
@@ -141,7 +170,7 @@
         <p>Connect Blinkit in minutes. Reconcile your first settlement today. Free for 14 days.</p>
         <div class="btn-row" style="justify-content:center">
             <a class="btn primary" href="{{ route('register') }}">Start free trial</a>
-            <a class="btn" href="{{ route('site.contact') }}" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.3)">Talk to us</a>
+            <a class="btn" href="{{ route('site.contact', ['interest' => 'demo']) }}" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.3)">Schedule a product call</a>
         </div>
     </div>
 </section>

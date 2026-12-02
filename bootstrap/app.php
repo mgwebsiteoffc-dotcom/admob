@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureTenantContext;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\EnsureSubscriptionActive;
+use App\Http\Middleware\EnsureProductAccess;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => EnsureTenantContext::class,
             'superadmin' => EnsureSuperAdmin::class,
             'subscribed' => EnsureSubscriptionActive::class,
+            'product' => EnsureProductAccess::class,
         ]);
 
         $middleware->statefulApi();
@@ -35,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo(fn () => route('app.dashboard'));
+        $middleware->redirectUsersTo(fn () => route('app.products.home'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->shouldRenderJsonWhen(

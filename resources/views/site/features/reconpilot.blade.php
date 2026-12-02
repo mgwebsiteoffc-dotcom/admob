@@ -34,7 +34,7 @@
     <p class="sub">Settlement files hide short payments, commission overcharges and missing returns. ReconPilot finds them line by line — and tracks every claim until the money is back.</p>
     <div class="btn-row">
         <a class="btn primary" href="{{ route('register') }}">Start free trial</a>
-        <a class="btn" href="{{ route('site.feature', 'managed-reconciliation') }}">Want it done for you?</a>
+        <a class="btn" href="{{ route('site.contact', ['interest' => 'reconpilot']) }}">Request a ReconPilot walkthrough</a>
     </div>
 </header>
 

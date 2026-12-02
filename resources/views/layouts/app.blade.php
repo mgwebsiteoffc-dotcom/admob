@@ -15,18 +15,33 @@
     <aside class="sidebar">
         <div class="logo"><span class="logo-mark">Q</span> QcomOS</div>
 
-        <div class="nav-section">Growth</div>
-        <a class="nav-item {{ request()->routeIs('app.dashboard') ? 'active' : '' }}" href="{{ route('app.dashboard') }}"><span class="ico">◧</span> Dashboard</a>
-        <a class="nav-item {{ request()->routeIs('app.campaigns.*') ? 'active' : '' }}" href="{{ route('app.campaigns.index') }}"><span class="ico">▣</span> Campaigns</a>
-        <a class="nav-item {{ request()->routeIs('app.automation.*') ? 'active' : '' }}" href="{{ route('app.automation.index') }}"><span class="ico">⚡</span> Automation</a>
-        <a class="nav-item {{ request()->routeIs('app.reports.*') ? 'active' : '' }}" href="{{ route('app.reports.index') }}"><span class="ico">◫</span> Reports</a>
+        @php
+            $activeProduct = request()->routeIs('app.sales.*') ? 'salespilot'
+                : (request()->routeIs('app.reconciliation.*') ? 'reconpilot'
+                : (request()->routeIs('app.campaigns.*', 'app.automation.*', 'app.reports.*', 'app.dashboard') ? 'adpilot'
+                : (request()->routeIs('app.products.open') ? request()->route('product') : null)));
+            $activeModule = $activeProduct ? config('qcomos.product_modules.'.$activeProduct) : null;
+        @endphp
+        <a class="nav-item product-hub-link {{ request()->routeIs('app.products.*') ? 'active' : '' }}" href="{{ route('app.products.index') }}"><span class="ico">▦</span> All products <span class="nav-chevron">↗</span></a>
 
-        <div class="nav-section">Reconciliation</div>
-        <a class="nav-item {{ request()->routeIs('app.reconciliation.settlements') ? 'active' : '' }}" href="{{ route('app.reconciliation.settlements') }}"><span class="ico">⇄</span> Settlements</a>
-        <a class="nav-item {{ request()->routeIs('app.reconciliation.exceptions*') ? 'active' : '' }}" href="{{ route('app.reconciliation.exceptions') }}"><span class="ico">⚠</span> Exceptions</a>
-        <a class="nav-item {{ request()->routeIs('app.reconciliation.claims*') ? 'active' : '' }}" href="{{ route('app.reconciliation.claims') }}"><span class="ico">✦</span> Claims</a>
-        <a class="nav-item {{ request()->routeIs('app.reconciliation.audit-packs*') ? 'active' : '' }}" href="{{ route('app.reconciliation.audit-packs') }}"><span class="ico">▤</span> Audit packs</a>
-        <a class="nav-item {{ request()->routeIs('app.reconciliation.managed-service') ? 'active' : '' }}" href="{{ route('app.reconciliation.managed-service') }}"><span class="ico">✆</span> Managed service</a>
+        @if($activeProduct === 'adpilot' && auth()->user()->canAccessProduct('adpilot'))
+            <div class="nav-section">AdPilot · Advertising</div>
+            <a class="nav-item {{ request()->routeIs('app.dashboard') ? 'active' : '' }}" href="{{ route('app.dashboard') }}"><span class="ico">◧</span> Overview</a>
+            <a class="nav-item {{ request()->routeIs('app.campaigns.*') ? 'active' : '' }}" href="{{ route('app.campaigns.index') }}"><span class="ico">▣</span> Campaigns</a>
+            <a class="nav-item {{ request()->routeIs('app.automation.*') ? 'active' : '' }}" href="{{ route('app.automation.index') }}"><span class="ico">⚡</span> Automation</a>
+            <a class="nav-item {{ request()->routeIs('app.reports.*') ? 'active' : '' }}" href="{{ route('app.reports.index') }}"><span class="ico">◫</span> Reports</a>
+        @elseif($activeProduct === 'salespilot' && auth()->user()->canAccessProduct('salespilot'))
+            <div class="nav-section">SalesPilot · Insights</div>
+            <a class="nav-item {{ request()->routeIs('app.sales.dashboard') ? 'active' : '' }}" href="{{ route('app.sales.dashboard') }}"><span class="ico">◩</span> Sales overview</a>
+            <a class="nav-item" href="{{ route('app.sales.dashboard') }}#sales-import"><span class="ico">↑</span> Import sales</a>
+        @elseif($activeProduct === 'reconpilot' && auth()->user()->canAccessProduct('reconpilot'))
+            <div class="nav-section">ReconPilot · Finance</div>
+            <a class="nav-item {{ request()->routeIs('app.reconciliation.settlements') ? 'active' : '' }}" href="{{ route('app.reconciliation.settlements') }}"><span class="ico">⇄</span> Settlements</a>
+            <a class="nav-item {{ request()->routeIs('app.reconciliation.exceptions*') ? 'active' : '' }}" href="{{ route('app.reconciliation.exceptions') }}"><span class="ico">⚠</span> Exceptions</a>
+            <a class="nav-item {{ request()->routeIs('app.reconciliation.claims*') ? 'active' : '' }}" href="{{ route('app.reconciliation.claims') }}"><span class="ico">✦</span> Claims</a>
+            <a class="nav-item {{ request()->routeIs('app.reconciliation.audit-packs*') ? 'active' : '' }}" href="{{ route('app.reconciliation.audit-packs') }}"><span class="ico">▤</span> Audit packs</a>
+            <a class="nav-item {{ request()->routeIs('app.reconciliation.managed-service') ? 'active' : '' }}" href="{{ route('app.reconciliation.managed-service') }}"><span class="ico">✆</span> Managed service</a>
+        @endif
 
         <div class="nav-section">Workspace</div>
         <a class="nav-item {{ request()->routeIs('app.team.*') ? 'active' : '' }}" href="{{ route('app.team.index') }}"><span class="ico">⛨</span> Team</a>
@@ -74,6 +89,16 @@
                 <div class="crumb">@yield('crumb', $org?->name)</div>
             </div>
             <div class="topbar-right">
+                @if($activeModule)
+                    <label class="product-switcher-label" for="product-switcher">Product</label>
+                    <select id="product-switcher" class="product-switcher" aria-label="Switch product" onchange="if(this.value) window.location.href=this.value">
+                        @foreach(config('qcomos.product_modules') as $productCode => $productModule)
+                            @if(auth()->user()->canAccessProduct($productCode))
+                                <option value="{{ route('app.products.open', $productCode) }}" {{ $activeProduct === $productCode ? 'selected' : '' }}>{{ $productModule['name'] }}</option>
+                            @endif
+                        @endforeach
+                    </select>
+                @endif
                 <span class="badge brand">{{ $org?->plan()['name'] ?? 'No plan' }}</span>
                 @yield('topbar-actions')
             </div>

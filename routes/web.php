@@ -4,7 +4,9 @@ use App\Http\Controllers\App\AutomationController;
 use App\Http\Controllers\App\CampaignController;
 use App\Http\Controllers\App\DashboardController;
 use App\Http\Controllers\App\ReconciliationController;
+use App\Http\Controllers\App\ProductHubController;
 use App\Http\Controllers\App\ReportController;
+use App\Http\Controllers\App\SalesDashboardController;
 use App\Http\Controllers\App\SettingsController;
 use App\Http\Controllers\App\SupportController;
 use App\Http\Controllers\App\TeamController;
@@ -66,40 +68,65 @@ Route::post('impersonation/stop', [ClientController::class, 'stopImpersonation']
 
 Route::prefix('app')->name('app.')->middleware(['auth', 'tenant'])->group(function () {
 
-    Route::get('/', fn () => redirect()->route('app.dashboard'));
-    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
+    Route::get('/', [ProductHubController::class, 'home'])->name('products.home');
+    Route::get('products', [ProductHubController::class, 'index'])->name('products.index');
+    Route::post('products/default', [ProductHubController::class, 'setDefault'])->name('products.default');
+    Route::get('products/{product}', [ProductHubController::class, 'open'])->name('products.open');
     Route::middleware('subscribed')->group(function () {
 
-        // Advertising (AdPilot)
-        Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
-        Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
-        Route::post('campaigns/sync', [CampaignController::class, 'sync'])->name('campaigns.sync');
-        Route::post('campaigns/stop', [CampaignController::class, 'stop'])->name('campaigns.stop');
-        Route::post('campaigns/repeat', [CampaignController::class, 'repeat'])->name('campaigns.repeat');
+        // SalesPilot
+        Route::middleware('product:salespilot')->prefix('sales')->name('sales.')->group(function () {
+            Route::get('/', [SalesDashboardController::class, 'index'])->name('dashboard');
+            Route::get('template', [SalesDashboardController::class, 'template'])->name('template');
+            Route::post('import', [SalesDashboardController::class, 'import'])->name('import');
+        });
 
-        // Automation
-        Route::get('automation', [AutomationController::class, 'index'])->name('automation.index');
-        Route::post('automation', [AutomationController::class, 'store'])->name('automation.store');
-        Route::patch('automation/{rule}/toggle', [AutomationController::class, 'toggle'])->name('automation.toggle');
-        Route::post('automation/{rule}/run', [AutomationController::class, 'runNow'])->name('automation.run');
-        Route::delete('automation/{rule}', [AutomationController::class, 'destroy'])->name('automation.destroy');
+        // Advertising (AdPilot)
+        Route::middleware('product:adpilot')->group(function () {
+            Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+            Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+            Route::get('campaigns/manage', [CampaignController::class, 'manage'])->name('campaigns.manage');
+            Route::post('campaigns/catalogue/sync', [CampaignController::class, 'syncCatalogue'])->name('campaigns.catalogue.sync');
+            Route::post('campaigns/create-blinkit', [CampaignController::class, 'createBlinkitCampaign'])->name('campaigns.create-blinkit');
+            Route::post('campaigns/keywords/suggest', [CampaignController::class, 'suggestKeywords'])->name('campaigns.keywords.suggest');
+            Route::post('campaigns/keywords/refresh-bids', [CampaignController::class, 'refreshKeywordBids'])->name('campaigns.keywords.refresh-bids');
+            Route::post('campaigns/keywords/watch', [CampaignController::class, 'toggleKeyword'])->name('campaigns.keywords.watch');
+            Route::post('campaigns/{campaign}/keywords', [CampaignController::class, 'updateKeywords'])->name('campaigns.keywords.update');
+            Route::post('campaigns/creatives', [CampaignController::class, 'uploadCreative'])->name('campaigns.creatives.upload');
+            Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+            Route::post('campaigns/sync', [CampaignController::class, 'sync'])->name('campaigns.sync');
+            Route::post('campaigns/stop', [CampaignController::class, 'stop'])->name('campaigns.stop');
+            Route::post('campaigns/repeat', [CampaignController::class, 'repeat'])->name('campaigns.repeat');
+
+            // Automation
+            Route::get('automation', [AutomationController::class, 'index'])->name('automation.index');
+            Route::post('automation', [AutomationController::class, 'store'])->name('automation.store');
+            Route::patch('automation/{rule}/toggle', [AutomationController::class, 'toggle'])->name('automation.toggle');
+            Route::post('automation/{rule}/run', [AutomationController::class, 'runNow'])->name('automation.run');
+            Route::delete('automation/{rule}', [AutomationController::class, 'destroy'])->name('automation.destroy');
+
+        });
 
         // Reconciliation (ReconPilot)
-        Route::get('reconciliation/settlements', [ReconciliationController::class, 'settlements'])->name('reconciliation.settlements');
-        Route::post('reconciliation/settlements/import', [ReconciliationController::class, 'import'])->name('reconciliation.import');
-        Route::get('reconciliation/settlements/template', [ReconciliationController::class, 'downloadTemplate'])->name('reconciliation.template');
-        Route::get('reconciliation/exceptions', [ReconciliationController::class, 'exceptions'])->name('reconciliation.exceptions');
-        Route::post('reconciliation/exceptions/{exception}/claim', [ReconciliationController::class, 'raiseClaim'])->name('reconciliation.exceptions.claim');
-        Route::get('reconciliation/claims', [ReconciliationController::class, 'claims'])->name('reconciliation.claims');
-        Route::post('reconciliation/claims/{claim}/advance', [ReconciliationController::class, 'advanceClaim'])->name('reconciliation.claims.advance');
-        Route::get('reconciliation/audit-packs', [ReconciliationController::class, 'auditPacks'])->name('reconciliation.audit-packs');
-        Route::post('reconciliation/audit-packs', [ReconciliationController::class, 'createAuditPack'])->name('reconciliation.audit-packs.create');
-        Route::get('reconciliation/managed-service', [ReconciliationController::class, 'managedService'])->name('reconciliation.managed-service');
+        Route::middleware('product:reconpilot')->group(function () {
+            Route::get('reconciliation/settlements', [ReconciliationController::class, 'settlements'])->name('reconciliation.settlements');
+            Route::post('reconciliation/settlements/import', [ReconciliationController::class, 'import'])->name('reconciliation.import');
+            Route::get('reconciliation/settlements/template', [ReconciliationController::class, 'downloadTemplate'])->name('reconciliation.template');
+            Route::get('reconciliation/exceptions', [ReconciliationController::class, 'exceptions'])->name('reconciliation.exceptions');
+            Route::post('reconciliation/exceptions/{exception}/claim', [ReconciliationController::class, 'raiseClaim'])->name('reconciliation.exceptions.claim');
+            Route::get('reconciliation/claims', [ReconciliationController::class, 'claims'])->name('reconciliation.claims');
+            Route::post('reconciliation/claims/{claim}/advance', [ReconciliationController::class, 'advanceClaim'])->name('reconciliation.claims.advance');
+            Route::get('reconciliation/audit-packs', [ReconciliationController::class, 'auditPacks'])->name('reconciliation.audit-packs');
+            Route::post('reconciliation/audit-packs', [ReconciliationController::class, 'createAuditPack'])->name('reconciliation.audit-packs.create');
+            Route::get('reconciliation/managed-service', [ReconciliationController::class, 'managedService'])->name('reconciliation.managed-service');
 
-        // Reports
-        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('reports/{report}/download', [ReportController::class, 'download'])->name('reports.download');
+        });
+
+        // Reports (AdPilot)
+        Route::middleware('product:adpilot')->group(function () {
+            Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+            Route::get('reports/{report}/download', [ReportController::class, 'download'])->name('reports.download');
+        });
     });
 
     // Team & settings stay reachable even if the subscription lapses,

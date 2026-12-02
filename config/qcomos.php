@@ -60,12 +60,12 @@ return [
         'scale' => [
             'name' => 'AdPilot Scale', 'price' => 59999, 'platforms' => 3, 'workspaces' => 3,
             'seats' => 15, 'ad_spend_cap' => 2500000, 'recon_orders' => 0,
-            'products' => ['adpilot', 'shelfpilot'], 'features' => ['automation', 'alerts', 'reports', 'watchlist', 'benchmarks', 'api', 'audit_log'],
+            'products' => ['adpilot', 'shelfpilot', 'salespilot'], 'features' => ['automation', 'alerts', 'reports', 'watchlist', 'benchmarks', 'api', 'audit_log'],
         ],
         'agency' => [
             'name' => 'Agency', 'price' => 99999, 'platforms' => 10, 'workspaces' => 25,
             'seats' => 100, 'ad_spend_cap' => 10000000, 'recon_orders' => 0,
-            'products' => ['adpilot', 'shelfpilot', 'profitpilot'], 'features' => ['automation', 'alerts', 'reports', 'watchlist', 'benchmarks', 'api', 'audit_log', 'white_label', 'multi_brand'],
+            'products' => ['adpilot', 'shelfpilot', 'profitpilot', 'salespilot'], 'features' => ['automation', 'alerts', 'reports', 'watchlist', 'benchmarks', 'api', 'audit_log', 'white_label', 'multi_brand'],
         ],
         'recon_starter' => [
             'name' => 'ReconPilot Starter', 'price' => 35000, 'platforms' => 1, 'workspaces' => 1,
@@ -80,7 +80,7 @@ return [
         'enterprise' => [
             'name' => 'Enterprise', 'price' => 0, 'platforms' => 99, 'workspaces' => 99,
             'seats' => 999, 'ad_spend_cap' => PHP_INT_MAX, 'recon_orders' => PHP_INT_MAX,
-            'products' => ['adpilot', 'shelfpilot', 'reconpilot', 'profitpilot'], 'features' => ['all'],
+            'products' => ['adpilot', 'shelfpilot', 'reconpilot', 'profitpilot', 'salespilot'], 'features' => ['all'],
         ],
     ],
 
@@ -89,6 +89,35 @@ return [
         'shelfpilot' => 'ShelfPilot',
         'reconpilot' => 'ReconPilot',
         'profitpilot' => 'ProfitPilot',
+        'salespilot' => 'SalesPilot',
+    ],
+
+    'product_modules' => [
+        'adpilot' => [
+            'name' => 'AdPilot', 'eyebrow' => 'Paid media', 'icon' => '↗',
+            'description' => 'Plan, monitor and improve your Blinkit advertising from one workspace.',
+            'state' => 'live', 'accent' => 'violet',
+        ],
+        'salespilot' => [
+            'name' => 'SalesPilot', 'eyebrow' => 'Sales intelligence', 'icon' => '◩',
+            'description' => 'Explore sales by product, city, category and date. Upload a sales report to get started.',
+            'state' => 'live', 'accent' => 'green',
+        ],
+        'reconpilot' => [
+            'name' => 'ReconPilot', 'eyebrow' => 'Finance operations', 'icon' => '⇄',
+            'description' => 'Match settlements, review short payments and follow every recovery.',
+            'state' => 'live', 'accent' => 'blue',
+        ],
+        'shelfpilot' => [
+            'name' => 'ShelfPilot', 'eyebrow' => 'Digital shelf', 'icon' => '▤',
+            'description' => 'A clearer view of product availability, visibility and assortment health.',
+            'state' => 'preview', 'accent' => 'amber',
+        ],
+        'profitpilot' => [
+            'name' => 'ProfitPilot', 'eyebrow' => 'Profit analytics', 'icon' => '₹',
+            'description' => 'Bring revenue, trade spend and contribution into one profitability view.',
+            'state' => 'preview', 'accent' => 'rose',
+        ],
     ],
 
     'platforms' => [

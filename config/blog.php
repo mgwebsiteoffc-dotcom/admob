@@ -28,6 +28,15 @@ return [
             'reading_minutes' => 8,
             'tags' => ['Reconciliation', 'Settlements', 'Claims'],
         ],
+        'quick-commerce-sales-reporting-by-city-and-product' => [
+            'title' => 'Quick-commerce sales reporting: how to compare products, cities and trends',
+            'description' => 'A practical guide to reading quick-commerce sales reports: compare sales by city, product, category and date, and build a reliable review habit from CSV exports.',
+            'author' => 'QcomOS team',
+            'published_at' => '2026-12-02',
+            'updated_at' => '2026-12-02',
+            'reading_minutes' => 6,
+            'tags' => ['Sales reporting', 'Quick commerce', 'D2C analytics'],
+        ],
         'blinkit-roas-automation' => [
             'title' => 'ROAS on Blinkit: what good looks like, and how automation keeps you there',
             'description' => 'Benchmarks for Blinkit ad ROAS by category, why manual bid management fails at scale, and how guardrailed automation protects spend.',

@@ -31,12 +31,12 @@
     <style>
         /* Public site chrome */
         .site-nav { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 50; }
-        .site-nav-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 62px; display: flex; align-items: center; gap: 26px; }
+        .site-nav-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 62px; display: flex; align-items: center; gap: 22px; }
         .site-nav .logo { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 17px; color: var(--ink); letter-spacing: -.02em; }
         .site-nav .logo:hover { text-decoration: none; }
         .site-nav a.nav-link { color: var(--muted); font-size: 14px; font-weight: 500; }
         .site-nav a.nav-link:hover { color: var(--ink); text-decoration: none; }
-        .site-nav .nav-cta { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+        .site-nav .nav-cta { margin-left: 0; display: flex; gap: 10px; align-items: center; }
         .site-main { min-height: 60vh; }
         .site-footer { background: var(--dark); color: #8A91AC; margin-top: 80px; }
         .site-footer-inner { max-width: 1180px; margin: 0 auto; padding: 48px 24px 32px; }
@@ -95,23 +95,53 @@
         .blog-card p { color: var(--muted); font-size: 13.5px; flex: 1; }
         .blog-card .meta { font-size: 12px; color: var(--faint); margin-top: 14px; }
         .tag { font-size: 11px; font-weight: 700; color: var(--brand); background: var(--brand-soft); border-radius: 6px; padding: 3px 8px; margin-right: 6px; }
+        .site-nav-links { display:flex; align-items:center; gap:22px; margin-left:auto; }
+        .site-nav .nav-cta { margin-left:0; gap:9px; }
+        .hero.qcom-hero { display:grid; grid-template-columns:minmax(0,.92fr) minmax(480px,1.08fr); align-items:center; gap:28px; width:min(1320px,100%); max-width:none; padding:72px 34px 58px; text-align:left; }
+        .hero.qcom-hero h1 { max-width:650px; font-size:clamp(42px,5vw,69px); line-height:.99; letter-spacing:-.065em; }
+        .hero.qcom-hero .sub { max-width:550px; margin:20px 0 0; font-size:17px; line-height:1.65; }
+        .hero.qcom-hero .btn-row { justify-content:flex-start; margin-top:27px; gap:10px; flex-wrap:wrap; }
+        .hero.qcom-hero .btn { padding:12px 17px; font-size:13px; }
+        @media (max-width:1050px) { .hero.qcom-hero { grid-template-columns:minmax(0,.9fr) minmax(400px,1.1fr); padding:56px 24px 48px; gap:12px; } .hero.qcom-hero h1 { font-size:clamp(42px,5.3vw,59px); } }
+        @media (max-width:800px) { .site-nav-links { order:3; width:100%; justify-content:center; gap:24px; padding:8px 0 2px; } .hero.qcom-hero { grid-template-columns:1fr; gap:24px; padding:52px 22px 42px; } .hero.qcom-hero h1 { max-width:700px; font-size:clamp(43px,8vw,64px); } .hero.qcom-hero .sub { max-width:650px; } }
+        @media (max-width:900px) { .feature-grid.product-feature-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+        @media (max-width:520px) { .site-nav-links { justify-content:space-between; gap:10px; } .site-nav .call-nav { display:none; } .hero.qcom-hero { padding:40px 14px 30px; } .hero.qcom-hero h1 { font-size:42px; } .hero.qcom-hero .sub { font-size:15px; } .hero.qcom-hero .btn-row { align-items:stretch; flex-direction:column; } .hero.qcom-hero .btn-row .btn { justify-content:center; } .feature-grid.product-feature-grid { grid-template-columns:1fr; } }
     </style>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main navigation">
     <div class="site-nav-inner">
         <a class="logo" href="{{ route('site.home') }}"><span class="logo-mark">Q</span> QcomOS</a>
-        <a class="nav-link" href="{{ route('site.feature', 'adpilot') }}">AdPilot</a>
-        <a class="nav-link" href="{{ route('site.feature', 'reconpilot') }}">ReconPilot</a>
-        <a class="nav-link" href="{{ route('site.feature', 'managed-reconciliation') }}">Managed service</a>
-        <a class="nav-link" href="{{ route('site.pricing') }}">Pricing</a>
-        <a class="nav-link" href="{{ route('site.blog') }}">Blog</a>
-        <a class="nav-link" href="{{ route('site.faq') }}">FAQ</a>
+        <div class="site-nav-links">
+            <details class="site-nav-dropdown">
+                <summary>Products <span aria-hidden="true">⌄</span></summary>
+                <div class="site-nav-menu">
+                    <a href="{{ route('site.feature', 'adpilot') }}"><strong>AdPilot</strong><small>Blinkit campaign growth</small></a>
+                    <a href="{{ route('site.feature', 'salespilot') }}"><strong>SalesPilot</strong><small>Product and city sales insights</small></a>
+                    <a href="{{ route('site.feature', 'reconpilot') }}"><strong>ReconPilot</strong><small>Settlement matching and claims</small></a>
+                </div>
+            </details>
+            <a class="nav-link" href="{{ route('site.feature', 'managed-reconciliation') }}">Managed service</a>
+            <a class="nav-link" href="{{ route('site.pricing') }}">Pricing</a>
+            <details class="site-nav-dropdown">
+                <summary>Resources <span aria-hidden="true">⌄</span></summary>
+                <div class="site-nav-menu resources-menu">
+                    <a href="{{ route('site.blog') }}"><strong>Insights</strong><small>Guides for quick-commerce teams</small></a>
+                    <a href="{{ route('site.faq') }}"><strong>FAQs</strong><small>Answers about QcomOS</small></a>
+                    <a href="{{ route('site.contact') }}"><strong>Contact</strong><small>Talk with our team</small></a>
+                </div>
+            </details>
+        </div>
         <div class="nav-cta">
             @auth
-                <a class="btn primary sm" href="{{ auth()->user()->is_superadmin ? route('superadmin.dashboard') : route('app.dashboard') }}">Go to dashboard</a>
+                @if(auth()->user()->is_superadmin)
+                    <a class="btn primary sm" href="{{ route('superadmin.dashboard') }}">Admin</a>
+                @else
+                    <a class="btn primary sm" href="{{ route('app.products.home') }}">Open QcomOS</a>
+                @endif
             @else
                 <a class="nav-link" href="{{ route('login') }}">Sign in</a>
+                <a class="btn call-nav sm" href="{{ route('site.contact', ['interest' => 'demo']) }}">Book a call</a>
                 <a class="btn primary sm" href="{{ route('register') }}">Start free trial</a>
             @endauth
         </div>
@@ -134,11 +164,12 @@
         <div class="footer-grid">
             <div class="footer-col">
                 <div style="display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:16px;margin-bottom:12px"><span class="logo-mark">Q</span> QcomOS</div>
-                <p style="font-size:13px;max-width:300px;line-height:1.6">Growth OS for quick-commerce brands. Blinkit ads automation, settlement reconciliation and a managed recovery service — built for Indian D2C.</p>
+                <p style="font-size:13px;max-width:300px;line-height:1.6">Growth OS for quick-commerce brands. Sales insights, Blinkit ads automation, settlement reconciliation and managed recovery — built for Indian D2C.</p>
             </div>
             <div class="footer-col">
                 <h4>Product</h4>
                 <a href="{{ route('site.feature', 'adpilot') }}">AdPilot — ads automation</a>
+                <a href="{{ route('site.feature', 'salespilot') }}">SalesPilot — sales insights</a>
                 <a href="{{ route('site.feature', 'reconpilot') }}">ReconPilot — reconciliation</a>
                 <a href="{{ route('site.feature', 'managed-reconciliation') }}">Managed reconciliation</a>
                 <a href="{{ route('site.pricing') }}">Pricing</a>

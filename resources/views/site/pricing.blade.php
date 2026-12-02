@@ -29,7 +29,7 @@
                         <li>{{ $plan['recon_orders'] >= PHP_INT_MAX ? 'Unlimited' : number_format($plan['recon_orders']) }} reconciled orders/mo</li>
                     @endif
                 </ul>
-                <a class="btn {{ in_array($code, ['growth','scale']) ? 'primary' : '' }}" style="width:100%;justify-content:center" href="{{ route('register') }}?plan={{ $code }}">
+                <a class="btn {{ in_array($code, ['growth','scale']) ? 'primary' : '' }}" style="width:100%;justify-content:center" href="{{ $code === 'enterprise' ? route('site.contact', ['interest' => 'pricing']) : route('register', ['plan' => $code]) }}">
                     {{ $code === 'enterprise' ? 'Talk to sales' : 'Start free trial' }}
                 </a>
             </div>
@@ -40,7 +40,10 @@
         <div class="card-body" style="text-align:center">
             <h2 style="font-size:18px;font-weight:700;margin-bottom:8px">Managed reconciliation service</h2>
             <p style="color:var(--muted);font-size:14px">Monthly fee + a small percentage of what we recover. If we recover nothing, you pay no success fee.</p>
-            <a class="btn" style="margin-top:14px" href="{{ route('site.feature', 'managed-reconciliation') }}">See how it works →</a>
+            <div class="btn-row" style="justify-content:center;margin-top:14px">
+                <a class="btn" href="{{ route('site.feature', 'managed-reconciliation') }}">See how it works →</a>
+                <a class="btn primary" href="{{ route('site.contact', ['interest' => 'pricing']) }}">Schedule a pricing call</a>
+            </div>
         </div>
     </div>
 </section>
