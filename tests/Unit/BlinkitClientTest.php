@@ -1,0 +1,134 @@
+<?php
+
+namespace Tests\Unit;
+
+use App\Models\Organization;
+use App\Models\PlatformConnection;
+use App\Models\Workspace;
+use App\Services\Blinkit\BlinkitApiException;
+use App\Services\Blinkit\BlinkitClient;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class BlinkitClientTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function connection(): PlatformConnection
+    {
+        $org = Organization::withoutGlobalScopes()->create([
+            'name' => 'Blinkit Co', 'slug' => 'blinkit-co', 'plan_code' => 'growth', 'status' => 'active',
+        ]);
+        $workspace = Workspace::withoutGlobalScopes()->create([
+            'organization_id' => $org->id, 'name' => 'Main', 'slug' => 'blinkit-main', 'initials' => 'BC',
+        ]);
+
+        $connection = PlatformConnection::withoutGlobalScopes()->create([
+            'organization_id' => $org->id,
+            'workspace_id' => $workspace->id,
+            'platform' => 'blinkit',
+            'environment' => 'sandbox',
+            'status' => 'connected',
+        ]);
+        $connection->setApiKey('test-api-key-1234');
+        $connection->save();
+
+        return $connection;
+    }
+
+    public function test_api_key_is_encrypted_at_rest(): void
+    {
+        $connection = $this->connection();
+
+        $this->assertNotSame('test-api-key-1234', $connection->api_key_encrypted);
+        $this->assertSame('1234', $connection->api_key_last4);
+        $this->assertSame('test-api-key-1234', $connection->apiKey());
+    }
+
+    public function test_search_campaigns_rejects_empty_campaign_types(): void
+    {
+        Http::fake();
+
+        $client = BlinkitClient::for($this->connection());
+
+        $this->expectException(BlinkitApiException::class);
+        $client->searchCampaigns(['campaign_types' => []]);
+    }
+
+    public function test_create_campaigns_enforces_batch_limits(): void
+    {
+        Http::fake();
+
+        $client = BlinkitClient::for($this->connection());
+
+        $this->expectException(BlinkitApiException::class);
+        $client->createCampaigns([]); // 0 rows
+    }
+
+    public function test_create_campaigns_rejects_more_than_ten(): void
+    {
+        Http::fake();
+
+        $client = BlinkitClient::for($this->connection());
+
+        $this->expectException(BlinkitApiException::class);
+        $client->createCampaigns(array_fill(0, 11, ['campaign_name' => 'x']));
+    }
+
+    public function test_search_campaigns_sends_api_key_header_and_parses_envelope(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'data' => [
+                    'campaigns' => [['campaign_id' => 42, 'campaign_name' => 'Test']],
+                    'pagination' => ['has_more_entities' => false],
+                ],
+            ], 200),
+        ]);
+
+        $result = BlinkitClient::for($this->connection())->searchCampaigns([
+            'from_date' => '11/01/2026',
+            'to_date' => '11/30/2026',
+            'campaign_types' => ['PRODUCT_LISTING'],
+            'status' => ['ACTIVE'],
+            'page_number' => 1,
+        ]);
+
+        $this->assertSame(42, $result['campaigns'][0]['campaign_id']);
+
+        Http::assertSent(fn ($request) => $request->hasHeader('x-api-key', 'test-api-key-1234'));
+    }
+
+    public function test_unauthorized_marks_key_invalid(): void
+    {
+        Http::fake(['*' => Http::response(['message' => 'invalid key'], 401)]);
+
+        $result = BlinkitClient::for($this->connection())->validateKey();
+
+        $this->assertFalse($result['valid']);
+    }
+
+    public function test_validate_key_returns_campaign_count(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'data' => ['campaigns' => [['campaign_id' => 1]], 'pagination' => ['total_entities' => 17]],
+            ], 200),
+        ]);
+
+        $result = BlinkitClient::for($this->connection())->validateKey();
+
+        $this->assertTrue($result['valid']);
+        $this->assertSame(17, $result['campaign_count']);
+    }
+
+    public function test_brand_page_requires_exactly_one_targeting_mode(): void
+    {
+        Http::fake();
+        $client = BlinkitClient::for($this->connection());
+
+        $this->expectException(BlinkitApiException::class);
+        $client->createBrandPage(['product_ids' => [1], 'filters' => [['brand' => 'x']]]);
+    }
+}

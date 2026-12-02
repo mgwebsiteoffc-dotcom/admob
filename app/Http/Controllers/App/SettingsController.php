@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Http\Controllers\App;
+
+use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\PlatformConnection;
+use App\Models\Workspace;
+use App\Services\Blinkit\BlinkitClient;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class SettingsController extends Controller
+{
+    public function index(): View
+    {
+        return view('app.settings.index', [
+            'organization' => app('currentOrganization')->load('workspaces'),
+            'connections' => PlatformConnection::get(),
+            'platforms' => config('qcomos.platforms'),
+            'plan' => app('currentOrganization')->plan(),
+        ]);
+    }
+
+    public function updateOrganization(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:160'],
+            'billing_email' => ['nullable', 'email', 'max:160'],
+            'gstin' => ['nullable', 'string', 'max:20'],
+            'timezone' => ['required', 'string', 'max:60'],
+        ]);
+
+        app('currentOrganization')->update($data);
+        AuditLog::record('settings.organization_updated', ['outcome' => 'success', 'request_payload' => $data]);
+
+        return back()->with('status', 'Organization settings saved.');
+    }
+
+    public function storeWorkspace(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:160'],
+            'kind' => ['required', 'in:brand,client'],
+            'external_code' => ['nullable', 'string', 'max:60'],
+        ]);
+
+        $workspace = Workspace::create([
+            'organization_id' => app('currentOrganization')->id,
+            'name' => $data['name'],
+            'slug' => Str::slug($data['name']).'-'.Str::lower(Str::random(4)),
+            'initials' => strtoupper(substr($data['name'], 0, 2)),
+            'is_active' => true,
+            'settings' => ['kind' => $data['kind'], 'external_code' => $data['external_code'] ?? null],
+        ]);
+
+        AuditLog::record('workspace.created', ['outcome' => 'success', 'auditable_type' => Workspace::class, 'auditable_id' => $workspace->id]);
+        return back()->with('status', 'Workspace "'.$workspace->name.'" created.');
+    }
+
+    public function connectBlinkit(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'api_key' => ['required', 'string', 'min:8'],
+            'environment' => ['required', 'in:sandbox,production'],
+            'workspace_id' => ['required', 'integer', 'exists:workspaces,id'],
+        ]);
+
+        $connection = PlatformConnection::updateOrCreate(
+            ['workspace_id' => $data['workspace_id'], 'platform' => 'blinkit'],
+            [
+                'organization_id' => app('currentOrganization')->id,
+                'environment' => $data['environment'],
+                'status' => 'pending',
+                'created_by' => auth()->id(),
+            ]
+        );
+        $connection->setApiKey($data['api_key']);
+        $connection->save();
+
+        try {
+            $client = BlinkitClient::for($connection);
+            $validation = $client->validateKey();
+
+            if (! $validation['valid']) {
+                $connection->markError('API key validation failed.');
+                return back()->withErrors(['api_key' => 'Blinkit rejected this API key.']);
+            }
+
+            $connection->forceFill([
+                'status' => 'connected',
+                'remote_account_name' => $validation['remote_name'],
+                'last_synced_at' => now(),
+                'last_error' => null,
+            ])->save();
+
+            AuditLog::record('platform.connected', [
+                'outcome' => 'success',
+                'auditable_type' => PlatformConnection::class,
+                'auditable_id' => $connection->id,
+                'request_payload' => ['platform' => 'blinkit', 'environment' => $data['environment']],
+            ]);
+
+            return back()->with('status', 'Blinkit connected ('.$validation['campaign_count'].' campaigns found).');
+        } catch (\Throwable $e) {
+            $connection->markError($e->getMessage());
+            return back()->withErrors(['api_key' => 'Could not reach Blinkit: '.$e->getMessage()]);
+        }
+    }
+
+    public function disconnect(PlatformConnection $connection): RedirectResponse
+    {
+        $connection->update(['status' => 'disabled', 'api_key_encrypted' => null]);
+        AuditLog::record('platform.disconnected', [
+            'outcome' => 'success',
+            'auditable_type' => PlatformConnection::class,
+            'auditable_id' => $connection->id,
+        ]);
+        return back()->with('status', ucfirst($connection->platform).' disconnected.');
+    }
+
+    public function billing(): View
+    {
+        $org = app('currentOrganization');
+        return view('app.settings.billing', [
+            'organization' => $org,
+            'plan' => $org->plan(),
+            'plans' => config('qcomos.plans'),
+            'invoices' => $org->invoices()->latest()->get(),
+            'subscription' => $org->activeSubscription(),
+        ]);
+    }
+
+    public function changePlan(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['plan_code' => ['required', 'string', 'in:'.implode(',', array_keys(config('qcomos.plans')))]]);
+        $org = app('currentOrganization');
+        $org->update(['plan_code' => $data['plan_code']]);
+        $org->recalculateMrr();
+
+        AuditLog::record('billing.plan_changed', [
+            'outcome' => 'success',
+            'organization_id' => $org->id,
+            'request_payload' => ['plan' => $data['plan_code']],
+        ]);
+
+        return back()->with('status', 'Plan changed to '.$org->plan()['name'].'.');
+    }
+}

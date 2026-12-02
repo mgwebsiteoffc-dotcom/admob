@@ -1,0 +1,160 @@
+<?php
+
+use App\Http\Controllers\App\AutomationController;
+use App\Http\Controllers\App\CampaignController;
+use App\Http\Controllers\App\DashboardController;
+use App\Http\Controllers\App\ReconciliationController;
+use App\Http\Controllers\App\ReportController;
+use App\Http\Controllers\App\SettingsController;
+use App\Http\Controllers\App\SupportController;
+use App\Http\Controllers\App\TeamController;
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\SuperAdmin\ClientController;
+use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
+use App\Http\Controllers\SuperAdmin\OperationsController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Public / guest
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', function () {
+    if (auth()->check()) {
+        return auth()->user()->is_superadmin
+            ? redirect()->route('superadmin.dashboard')
+            : redirect()->route('app.dashboard');
+    }
+
+    return redirect()->route('login');
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('login', [AuthController::class, 'login'])->name('login.attempt');
+    Route::get('register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('register', [AuthController::class, 'register'])->name('register.store');
+});
+
+Route::post('logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+/*
+|--------------------------------------------------------------------------
+| Impersonation (reachable while a superadmin is impersonating a tenant)
+|--------------------------------------------------------------------------
+*/
+
+Route::post('impersonation/stop', [ClientController::class, 'stopImpersonation'])
+    ->middleware('auth')
+    ->name('impersonation.stop');
+
+/*
+|--------------------------------------------------------------------------
+| Tenant application
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('app')->name('app.')->middleware(['auth', 'tenant'])->group(function () {
+
+    Route::get('/', fn () => redirect()->route('app.dashboard'));
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::middleware('subscribed')->group(function () {
+
+        // Advertising (AdPilot)
+        Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+        Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+        Route::post('campaigns/sync', [CampaignController::class, 'sync'])->name('campaigns.sync');
+        Route::post('campaigns/stop', [CampaignController::class, 'stop'])->name('campaigns.stop');
+        Route::post('campaigns/repeat', [CampaignController::class, 'repeat'])->name('campaigns.repeat');
+
+        // Automation
+        Route::get('automation', [AutomationController::class, 'index'])->name('automation.index');
+        Route::post('automation', [AutomationController::class, 'store'])->name('automation.store');
+        Route::patch('automation/{rule}/toggle', [AutomationController::class, 'toggle'])->name('automation.toggle');
+        Route::post('automation/{rule}/run', [AutomationController::class, 'runNow'])->name('automation.run');
+        Route::delete('automation/{rule}', [AutomationController::class, 'destroy'])->name('automation.destroy');
+
+        // Reconciliation (ReconPilot)
+        Route::get('reconciliation/settlements', [ReconciliationController::class, 'settlements'])->name('reconciliation.settlements');
+        Route::post('reconciliation/settlements/import', [ReconciliationController::class, 'import'])->name('reconciliation.import');
+        Route::get('reconciliation/exceptions', [ReconciliationController::class, 'exceptions'])->name('reconciliation.exceptions');
+        Route::post('reconciliation/exceptions/{exception}/claim', [ReconciliationController::class, 'raiseClaim'])->name('reconciliation.exceptions.claim');
+        Route::get('reconciliation/claims', [ReconciliationController::class, 'claims'])->name('reconciliation.claims');
+        Route::post('reconciliation/claims/{claim}/advance', [ReconciliationController::class, 'advanceClaim'])->name('reconciliation.claims.advance');
+        Route::get('reconciliation/audit-packs', [ReconciliationController::class, 'auditPacks'])->name('reconciliation.audit-packs');
+        Route::post('reconciliation/audit-packs', [ReconciliationController::class, 'createAuditPack'])->name('reconciliation.audit-packs.create');
+        Route::get('reconciliation/managed-service', [ReconciliationController::class, 'managedService'])->name('reconciliation.managed-service');
+
+        // Reports
+        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('reports/{report}/download', [ReportController::class, 'download'])->name('reports.download');
+    });
+
+    // Team & settings stay reachable even if the subscription lapses,
+    // so owners can fix billing. Mutating routes still check gates.
+    Route::get('team', [TeamController::class, 'index'])->name('team.index');
+    Route::post('team', [TeamController::class, 'store'])->middleware('can:manage-team')->name('team.store');
+    Route::patch('team/{user}', [TeamController::class, 'update'])->middleware('can:manage-team')->name('team.update');
+    Route::delete('team/{user}', [TeamController::class, 'destroy'])->middleware('can:manage-team')->name('team.destroy');
+
+    Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
+    Route::patch('settings/organization', [SettingsController::class, 'updateOrganization'])->middleware('can:manage-tenant')->name('settings.organization');
+    Route::post('settings/workspaces', [SettingsController::class, 'storeWorkspace'])->middleware('can:manage-tenant')->name('settings.workspaces.store');
+    Route::post('settings/connections/blinkit', [SettingsController::class, 'connectBlinkit'])->middleware('can:manage-tenant')->name('settings.connections.blinkit');
+    Route::delete('settings/connections/{connection}', [SettingsController::class, 'disconnect'])->middleware('can:manage-tenant')->name('settings.connections.destroy');
+
+    Route::get('billing', [SettingsController::class, 'billing'])->name('billing');
+    Route::post('billing/plan', [SettingsController::class, 'changePlan'])->middleware('can:manage-billing')->name('billing.plan');
+
+    Route::get('support', [SupportController::class, 'index'])->name('support.index');
+    Route::post('support', [SupportController::class, 'store'])->name('support.store');
+    Route::get('support/{ticket}', [SupportController::class, 'show'])->name('support.show');
+    Route::post('support/{ticket}/reply', [SupportController::class, 'reply'])->name('support.reply');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Superadmin — manage all clients
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('superadmin')->name('superadmin.')->middleware(['auth', 'superadmin'])->group(function () {
+
+    Route::get('/', fn () => redirect()->route('superadmin.dashboard'));
+    Route::get('dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
+
+    // Client lifecycle
+    Route::get('clients', [ClientController::class, 'index'])->name('clients.index');
+    Route::get('clients/create', [ClientController::class, 'create'])->name('clients.create');
+    Route::post('clients', [ClientController::class, 'store'])->name('clients.store');
+    Route::get('clients/{client}', [ClientController::class, 'show'])->name('clients.show');
+    Route::patch('clients/{client}', [ClientController::class, 'update'])->name('clients.update');
+    Route::delete('clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
+
+    Route::patch('clients/{client}/plan', [ClientController::class, 'updatePlan'])->name('clients.plan');
+    Route::patch('clients/{client}/entitlements', [ClientController::class, 'updateEntitlements'])->name('clients.entitlements');
+    Route::post('clients/{client}/suspend', [ClientController::class, 'suspend'])->name('clients.suspend');
+    Route::post('clients/{client}/reactivate', [ClientController::class, 'reactivate'])->name('clients.reactivate');
+    Route::post('clients/{client}/impersonate', [ClientController::class, 'impersonate'])->name('clients.impersonate');
+
+    Route::post('clients/{client}/users', [ClientController::class, 'storeUser'])->name('clients.users.store');
+    Route::patch('clients/{client}/users/{user}/toggle', [ClientController::class, 'toggleUser'])->scopeBindings()->name('clients.users.toggle');
+    Route::post('clients/{client}/workspaces', [ClientController::class, 'storeWorkspace'])->name('clients.workspaces.store');
+    Route::post('clients/{client}/invoices', [ClientController::class, 'issueInvoice'])->name('clients.invoices.store');
+    Route::post('clients/{client}/invoices/{invoice}/paid', [ClientController::class, 'markInvoicePaid'])->scopeBindings()->name('clients.invoices.paid');
+
+    // Platform operations
+    Route::get('audit', [OperationsController::class, 'audit'])->name('audit');
+    Route::get('support', [OperationsController::class, 'support'])->name('support.index');
+    Route::get('support/{ticket}', [OperationsController::class, 'showTicket'])->name('support.show');
+    Route::post('support/{ticket}/reply', [OperationsController::class, 'replyTicket'])->name('support.reply');
+    Route::get('announcements', [OperationsController::class, 'announcements'])->name('announcements');
+    Route::post('announcements', [OperationsController::class, 'storeAnnouncement'])->name('announcements.store');
+    Route::delete('announcements/{announcement}', [OperationsController::class, 'destroyAnnouncement'])->name('announcements.destroy');
+    Route::get('jobs', [OperationsController::class, 'jobs'])->name('jobs');
+    Route::post('jobs/{job}/retry', [OperationsController::class, 'retryJob'])->name('jobs.retry');
+    Route::get('feature-flags', [OperationsController::class, 'featureFlags'])->name('feature-flags');
+    Route::patch('feature-flags/{flag}', [OperationsController::class, 'toggleFlag'])->name('feature-flags.toggle');
+});
