@@ -10,33 +10,23 @@
     <link rel="stylesheet" href="{{ asset('css/qcomos.css') }}?v={{ filemtime(public_path('css/qcomos.css')) }}">
 </head>
 <body>
-@php($org = app('currentOrganization'))
 <div class="shell">
     <aside class="sidebar">
         <div class="logo"><span class="logo-mark">Q</span> QcomOS</div>
 
-        @php
-            $activeProduct = null;
-            $activeModule = null;
-            $activeProduct = request()->routeIs('app.sales.*') ? 'salespilot'
-                : (request()->routeIs('app.reconciliation.*') ? 'reconpilot'
-                : (request()->routeIs('app.campaigns.*', 'app.automation.*', 'app.reports.*', 'app.dashboard') ? 'adpilot'
-                : (request()->routeIs('app.products.open') ? request()->route('product') : null)));
-            $activeModule = $activeProduct ? config('qcomos.product_modules.'.$activeProduct) : null;
-        @endphp
         <a class="nav-item product-hub-link {{ request()->routeIs('app.products.*') ? 'active' : '' }}" href="{{ route('app.products.index') }}"><span class="ico">▦</span> All products <span class="nav-chevron">↗</span></a>
 
-        @if(($activeProduct ?? null) === 'adpilot' && auth()->user()->canAccessProduct('adpilot'))
+        @if(request()->routeIs('app.campaigns.*', 'app.automation.*', 'app.reports.*', 'app.dashboard') && auth()->user()->canAccessProduct('adpilot'))
             <div class="nav-section">AdPilot · Advertising</div>
             <a class="nav-item {{ request()->routeIs('app.dashboard') ? 'active' : '' }}" href="{{ route('app.dashboard') }}"><span class="ico">◧</span> Overview</a>
             <a class="nav-item {{ request()->routeIs('app.campaigns.*') ? 'active' : '' }}" href="{{ route('app.campaigns.index') }}"><span class="ico">▣</span> Campaigns</a>
             <a class="nav-item {{ request()->routeIs('app.automation.*') ? 'active' : '' }}" href="{{ route('app.automation.index') }}"><span class="ico">⚡</span> Automation</a>
             <a class="nav-item {{ request()->routeIs('app.reports.*') ? 'active' : '' }}" href="{{ route('app.reports.index') }}"><span class="ico">◫</span> Reports</a>
-        @elseif(($activeProduct ?? null) === 'salespilot' && auth()->user()->canAccessProduct('salespilot'))
+        @elseif(request()->routeIs('app.sales.*') && auth()->user()->canAccessProduct('salespilot'))
             <div class="nav-section">SalesPilot · Insights</div>
             <a class="nav-item {{ request()->routeIs('app.sales.dashboard') ? 'active' : '' }}" href="{{ route('app.sales.dashboard') }}"><span class="ico">◩</span> Sales overview</a>
             <a class="nav-item" href="{{ route('app.sales.dashboard') }}#sales-import"><span class="ico">↑</span> Import sales</a>
-        @elseif(($activeProduct ?? null) === 'reconpilot' && auth()->user()->canAccessProduct('reconpilot'))
+        @elseif(request()->routeIs('app.reconciliation.*') && auth()->user()->canAccessProduct('reconpilot'))
             <div class="nav-section">ReconPilot · Finance</div>
             <a class="nav-item {{ request()->routeIs('app.reconciliation.settlements') ? 'active' : '' }}" href="{{ route('app.reconciliation.settlements') }}"><span class="ico">⇄</span> Settlements</a>
             <a class="nav-item {{ request()->routeIs('app.reconciliation.exceptions*') ? 'active' : '' }}" href="{{ route('app.reconciliation.exceptions') }}"><span class="ico">⚠</span> Exceptions</a>
@@ -55,7 +45,7 @@
                 <span class="avatar">{{ auth()->user()->initials() }}</span>
                 <div style="min-width:0">
                     <div style="color:#fff;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ auth()->user()->name }}</div>
-                    <div style="color:#5A6179;font-size:11.5px">{{ $org?->name }}</div>
+                    <div style="color:#5A6179;font-size:11.5px">{{ app('currentOrganization')->name }}</div>
                 </div>
             </div>
             <form method="POST" action="{{ route('logout') }}" style="margin-top:12px">
@@ -68,7 +58,7 @@
     <div class="main">
         @if(session('impersonator_id'))
             <div class="banner impersonate">
-                <strong>Superadmin support access is active</strong> — you are viewing {{ $org?->name }} as {{ auth()->user()->email }}. Your actions are recorded.
+                <strong>Superadmin support access is active</strong> — you are viewing {{ app('currentOrganization')->name }} as {{ auth()->user()->email }}. Your actions are recorded.
                 <form method="POST" action="{{ route('impersonation.stop') }}">@csrf<button class="btn sm" type="submit">Return to superadmin</button></form>
             </div>
         @endif
@@ -79,29 +69,29 @@
             </div>
         @endforeach
 
-        @if($org && $org->isTrialing())
-            <div class="banner info">Trial ends {{ $org->trial_ends_at->diffForHumans() }}. <a href="{{ route('app.billing') }}"><strong>Choose a plan</strong></a></div>
-        @elseif($org && $org->status === 'past_due')
+        @if(app('currentOrganization')->isTrialing())
+            <div class="banner info">Trial ends {{ app('currentOrganization')->trial_ends_at->diffForHumans() }}. <a href="{{ route('app.billing') }}"><strong>Choose a plan</strong></a></div>
+        @elseif(app('currentOrganization')->status === 'past_due')
             <div class="banner warning">Payment pending — your workspace is past due. <a href="{{ route('app.billing') }}"><strong>Resolve billing</strong></a></div>
         @endif
 
         <div class="topbar">
             <div>
                 <h1>@yield('title', 'Dashboard')</h1>
-                <div class="crumb">@yield('crumb', $org?->name)</div>
+                <div class="crumb">@yield('crumb', app('currentOrganization')->name)</div>
             </div>
             <div class="topbar-right">
-                @if($activeModule ?? false)
+                @if(request()->routeIs('app.sales.*', 'app.reconciliation.*', 'app.campaigns.*', 'app.automation.*', 'app.reports.*', 'app.dashboard', 'app.products.open'))
                     <label class="product-switcher-label" for="product-switcher">Product</label>
                     <select id="product-switcher" class="product-switcher" aria-label="Switch product" onchange="if(this.value) window.location.href=this.value">
                         @foreach(config('qcomos.product_modules') as $productCode => $productModule)
                             @if(auth()->user()->canAccessProduct($productCode))
-                                <option value="{{ route('app.products.open', $productCode) }}" {{ ($activeProduct ?? null) === $productCode ? 'selected' : '' }}>{{ $productModule['name'] }}</option>
+                                <option value="{{ route('app.products.open', $productCode) }}" {{ ((request()->routeIs('app.sales.*') && $productCode === 'salespilot') || (request()->routeIs('app.reconciliation.*') && $productCode === 'reconpilot') || (request()->routeIs('app.campaigns.*', 'app.automation.*', 'app.reports.*', 'app.dashboard') && $productCode === 'adpilot') || (request()->routeIs('app.products.open') && request()->route('product') === $productCode)) ? 'selected' : '' }}>{{ $productModule['name'] }}</option>
                             @endif
                         @endforeach
                     </select>
                 @endif
-                <span class="badge brand">{{ $org?->plan()['name'] ?? 'No plan' }}</span>
+                <span class="badge brand">{{ app('currentOrganization')->plan()['name'] ?? 'No plan' }}</span>
                 @yield('topbar-actions')
             </div>
         </div>
