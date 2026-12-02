@@ -72,6 +72,7 @@ class SettingsController extends Controller
             ['workspace_id' => $data['workspace_id'], 'platform' => 'blinkit'],
             [
                 'organization_id' => app('currentOrganization')->id,
+                'driver' => config('qcomos.platforms.blinkit.driver', 'blinkit_api'),
                 'environment' => $data['environment'],
                 'status' => 'pending',
                 'created_by' => auth()->id(),
