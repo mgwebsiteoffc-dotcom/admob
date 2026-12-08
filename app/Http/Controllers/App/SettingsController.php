@@ -125,7 +125,7 @@ class SettingsController extends Controller
                 'request_payload' => ['platform' => 'blinkit', 'environment' => $data['environment']],
             ]);
 
-            return back()->with('status', 'Blinkit connected ('.$validation['campaign_count'].' campaigns found).');
+            return back()->with('status', 'Blinkit connected. Advertiser configuration verified.');
         } catch (\Throwable $e) {
             report($e);
             $connection->markError('Blinkit account connection needs attention.');

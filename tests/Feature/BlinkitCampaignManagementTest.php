@@ -47,6 +47,59 @@ class BlinkitCampaignManagementTest extends TestCase
             ->assertSee('No connected Blinkit advertiser');
     }
 
+    public function test_sync_skips_advertiser_disabled_campaign_types_without_aborting(): void
+    {
+        $user = $this->owner();
+        $organization = Organization::withoutGlobalScopes()->findOrFail($user->organization_id);
+        $workspace = Workspace::withoutGlobalScopes()->create([
+            'organization_id' => $organization->id,
+            'name' => 'Sync Brand',
+            'slug' => 'sync-brand',
+            'initials' => 'SB',
+            'is_active' => true,
+        ]);
+        $connection = PlatformConnection::create([
+            'organization_id' => $organization->id,
+            'workspace_id' => $workspace->id,
+            'platform' => 'blinkit',
+            'driver' => 'blinkit_api',
+            'environment' => 'sandbox',
+            'status' => 'connected',
+            'base_url' => 'https://sandbox.blinkit.test/adservice/api/v1',
+        ]);
+        $connection->setApiKey('campaign-sync-key-1234');
+        $connection->save();
+
+        Http::fake(function ($request) {
+            if (str_ends_with($request->url(), '/config')) {
+                return Http::response(['success' => true, 'data' => [
+                    'assets' => ['PRODUCT_LISTING', 'BANNER_LISTING'],
+                ]], 200);
+            }
+
+            $type = data_get($request->data(), 'campaign_types.0');
+            if ($type === 'BANNER_LISTING') {
+                return Http::response(['success' => false, 'message' => "['BANNER_LISTING'] are not enabled for given advertiser"], 400);
+            }
+
+            return Http::response(['success' => true, 'data' => [
+                'campaigns' => [],
+                'pagination' => ['has_more_entities' => false],
+            ]], 200);
+        });
+
+        $this->actingAs($user)
+            ->post(route('app.campaigns.sync'))
+            ->assertRedirect()
+            ->assertSessionHas('status', 'Campaigns refreshed. 0 campaigns are up to date.');
+
+        $this->assertDatabaseHas('platform_connections', [
+            'id' => $connection->id,
+            'status' => 'connected',
+        ]);
+        Http::assertSentCount(4); // config + two windows for PRODUCT_LISTING + one rejected optional type
+    }
+
     public function test_product_listing_campaign_is_sent_to_blinkit_and_saved_locally(): void
     {
         $user = $this->owner();

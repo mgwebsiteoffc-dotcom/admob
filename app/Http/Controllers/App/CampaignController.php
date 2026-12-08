@@ -57,53 +57,70 @@ class CampaignController extends Controller
 
         try {
             $client = BlinkitClient::for($connection);
-            $enabledTypes = $client->config()['assets'] ?? [];
-            if (!$enabledTypes) return back()->withErrors(['sync' => 'Blinkit did not report any enabled campaign types for this advertiser.']);
+            $supportedTypes = $client->config()['assets'] ?? [];
+            $supportedTypes = array_values(array_unique(array_filter($supportedTypes, 'is_string')));
+            if (! $supportedTypes) return back()->withErrors(['sync' => 'Blinkit did not return any supported campaign types for this advertiser.']);
             $imported = 0;
             $seenCampaignIds = [];
             $today = now();
             $windows = [[$today->copy()->subDays(30), $today], [$today->copy(), $today->copy()->addDays(30)]];
 
-            foreach ($windows as [$windowStart, $windowEnd]) {
-                $page = 1;
-                do {
-                $result = $client->searchCampaigns([
-                    'from_date' => $windowStart->format('m/d/Y'),
-                    'to_date' => $windowEnd->format('m/d/Y'),
-                    'campaign_types' => $enabledTypes,
-                    'status' => ['DRAFT', 'UNDER_REVIEW', 'SCHEDULED', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'STOPPED', 'INVALID'],
-                    'page_number' => $page,
-                ]);
+            // The API's /config lists globally supported asset types, but search
+            // rejects any type that is not enabled on this specific advertiser.
+            // Probe each type separately so one disabled type cannot break all sync.
+            foreach ($supportedTypes as $campaignType) {
+                $typeUnavailable = false;
+                foreach ($windows as [$windowStart, $windowEnd]) {
+                    $page = 1;
+                    do {
+                        try {
+                            $result = $client->searchCampaigns([
+                                'from_date' => $windowStart->format('m/d/Y'),
+                                'to_date' => $windowEnd->format('m/d/Y'),
+                                'campaign_types' => [$campaignType],
+                                'status' => ['DRAFT', 'UNDER_REVIEW', 'SCHEDULED', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'STOPPED', 'INVALID'],
+                                'page_number' => $page,
+                            ]);
+                        } catch (\App\Services\Blinkit\BlinkitApiException $e) {
+                            if ($e->isCampaignTypeNotEnabled()) {
+                                $typeUnavailable = true;
+                                break;
+                            }
+                            throw $e;
+                        }
 
-                foreach ($result['campaigns'] ?? [] as $row) {
-                    $remoteId = (int) ($row['campaign_id'] ?? 0);
-                    if (!$remoteId || isset($seenCampaignIds[$remoteId])) continue;
-                    $seenCampaignIds[$remoteId] = true;
-                    Campaign::updateOrCreate(
-                        ['workspace_id' => $connection->workspace_id, 'platform' => 'blinkit', 'external_id' => $remoteId],
-                        [
-                            'organization_id' => $connection->organization_id,
-                            'platform_connection_id' => $connection->id,
-                            'name' => $row['campaign_name'],
-                            'asset_type' => $row['campaign_type'],
-                            'status' => $row['campaign_status'],
-                            'pacing_type' => $row['pacing_type'],
-                            'budget' => $row['campaign_budget'],
-                            'start_date' => $this->parseDate($row['campaign_start'] ?? null),
-                            'end_date' => $this->parseDate($row['campaign_end'] ?? null),
-                            'city_ids' => $row['targeted_city_ids'] ?? [],
-                            'days_of_week' => $row['days_of_week'] ?? [],
-                            'timeslots' => $row['timeslots'] ?? [],
-                            'raw' => $row,
-                            'last_synced_at' => now(),
-                        ]
-                    );
-                    $imported++;
+                        foreach ($result['campaigns'] ?? [] as $row) {
+                            $remoteId = (int) ($row['campaign_id'] ?? 0);
+                            if (! $remoteId || isset($seenCampaignIds[$remoteId])) continue;
+                            $seenCampaignIds[$remoteId] = true;
+                            Campaign::updateOrCreate(
+                                ['workspace_id' => $connection->workspace_id, 'platform' => 'blinkit', 'external_id' => $remoteId],
+                                [
+                                    'organization_id' => $connection->organization_id,
+                                    'platform_connection_id' => $connection->id,
+                                    'name' => $row['campaign_name'],
+                                    'asset_type' => $row['campaign_type'],
+                                    'status' => $row['campaign_status'],
+                                    'pacing_type' => $row['pacing_type'],
+                                    'budget' => $row['campaign_budget'],
+                                    'start_date' => $this->parseDate($row['campaign_start'] ?? null),
+                                    'end_date' => $this->parseDate($row['campaign_end'] ?? null),
+                                    'city_ids' => $row['targeted_city_ids'] ?? [],
+                                    'days_of_week' => $row['days_of_week'] ?? [],
+                                    'timeslots' => $row['timeslots'] ?? [],
+                                    'raw' => $row,
+                                    'last_synced_at' => now(),
+                                ]
+                            );
+                            $imported++;
+                        }
+
+                        $hasMore = $result['pagination']['has_more_entities'] ?? false;
+                        $page++;
+                    } while ($hasMore && $page <= 100);
+
+                    if ($typeUnavailable) break;
                 }
-
-                $hasMore = $result['pagination']['has_more_entities'] ?? false;
-                $page++;
-                } while ($hasMore && $page <= 100);
             }
 
             $connection->markSynced();

@@ -59,24 +59,19 @@ class BlinkitClient
     public function validateKey(): array
     {
         try {
-            $result = $this->searchCampaigns([
-                'from_date' => now()->subDays(7)->format('m/d/Y'),
-                'to_date' => now()->format('m/d/Y'),
-                'campaign_types' => config('qcomos.blinkit.campaign_types'),
-                'status' => ['ACTIVE'],
-                'page_number' => 1,
-            ]);
-
-            $campaigns = $result['campaigns'] ?? [];
+            // /config is the least-assumptive authenticated read. Campaign search
+            // requires every requested type to be enabled for this advertiser;
+            // probing with the global list rejects valid keys for many accounts.
+            $config = $this->config();
 
             return [
                 'valid' => true,
-                'remote_name' => $result['brand_name'] ?? $result['account_name'] ?? null,
-                'campaign_count' => (int) ($result['pagination']['total_entities'] ?? count($campaigns)),
+                'remote_name' => $config['brand_name'] ?? $config['account_name'] ?? null,
+                'campaign_types' => $config['assets'] ?? [],
             ];
         } catch (BlinkitApiException $e) {
             if ($e->isUnauthorized()) {
-                return ['valid' => false, 'remote_name' => null, 'campaign_count' => 0];
+                return ['valid' => false, 'remote_name' => null, 'campaign_types' => []];
             }
 
             throw $e;
@@ -232,7 +227,7 @@ class BlinkitClient
         $this->assertBatch($rows);
 
         $ids = [];
-        foreach ($rows as $row) {
+        foreach ($rows as $index => $row) {
             $id = $row['campaign_id'] ?? null;
             if (! $id) {
                 throw new BlinkitApiException('Every PATCH row must include campaign_id.', 400);
@@ -241,7 +236,7 @@ class BlinkitClient
                 throw new BlinkitApiException("Duplicate campaign id {$id} in PATCH payload. Repeated ids fail the request.", 400);
             }
             $ids[$id] = true;
-            unset($row['campaign_start'], $row['asset_type']);
+            unset($rows[$index]['campaign_start'], $rows[$index]['asset_type']);
         }
 
         return $this->write('PATCH', '/campaigns', ['campaigns_data' => array_values($rows)]);
@@ -259,8 +254,11 @@ class BlinkitClient
 
     public function mtdReport(string $reportDate): ?string
     {
-        $response = $this->get('/campaigns/mtd-report', ['report_date' => $reportDate], allowNoContent: true);
-        return $response['data'] ?? null;
+        // Unlike the other read endpoints, data here is a signed URL string (or
+        // null when today's report is not published), not an object/array.
+        $reportUrl = $this->get('/campaigns/mtd-report', ['report_date' => $reportDate], allowNoContent: true);
+
+        return is_string($reportUrl) ? $reportUrl : null;
     }
 
     public function uploadAsset(string $absolutePath, string $filename):
@@ -316,7 +314,7 @@ class BlinkitClient
             ->withHeaders(['x-api-key' => $this->apiKey]);
     }
 
-    private function get(string $path, array $query = [], bool $allowNoContent = false, bool $rawEnvelope = false, int $attempt = 1): array
+    private function get(string $path, array $query = [], bool $allowNoContent = false, bool $rawEnvelope = false, int $attempt = 1): mixed
     {
         $this->limiter->waitForSlot($this->apiKey, 'GET', $path);
 

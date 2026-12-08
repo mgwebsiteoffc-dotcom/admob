@@ -80,7 +80,7 @@ class BlinkitConnectionSettingsTest extends TestCase
 
         Http::assertSent(fn ($request) => str_starts_with(
             $request->url(),
-            'https://acme.brands.blinkit.com/adservice/api/v1/campaigns/search'
+            'https://acme.brands.blinkit.com/adservice/api/v1/config'
         ));
 
         $this->assertDatabaseHas('platform_connections', [

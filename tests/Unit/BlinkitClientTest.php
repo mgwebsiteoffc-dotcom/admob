@@ -46,6 +46,14 @@ class BlinkitClientTest extends TestCase
         $this->assertSame('test-api-key-1234', $connection->apiKey());
     }
 
+    public function test_disabled_advertiser_campaign_type_error_is_recognized(): void
+    {
+        $exception = new BlinkitApiException("['BANNER_LISTING'] are not enabled for given advertiser", 400);
+
+        $this->assertTrue($exception->isCampaignTypeNotEnabled());
+        $this->assertFalse((new BlinkitApiException('Invalid date range', 400))->isCampaignTypeNotEnabled());
+    }
+
     public function test_search_campaigns_rejects_empty_campaign_types(): void
     {
         Http::fake();
@@ -109,18 +117,48 @@ class BlinkitClientTest extends TestCase
         $this->assertFalse($result['valid']);
     }
 
-    public function test_validate_key_returns_campaign_count(): void
+    public function test_validate_key_uses_config_without_searching_disabled_campaign_types(): void
     {
         Http::fake([
             '*' => Http::response([
-                'data' => ['campaigns' => [['campaign_id' => 1]], 'pagination' => ['total_entities' => 17]],
+                'success' => true,
+                'data' => ['assets' => ['PRODUCT_LISTING'], 'cities' => []],
             ], 200),
         ]);
 
         $result = BlinkitClient::for($this->connection())->validateKey();
 
         $this->assertTrue($result['valid']);
-        $this->assertSame(17, $result['campaign_count']);
+        $this->assertSame(['PRODUCT_LISTING'], $result['campaign_types']);
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/config'));
+    }
+
+    public function test_update_campaigns_removes_create_only_fields_before_patch(): void
+    {
+        Http::fake(['*' => Http::response(['success' => true, 'data' => [991]], 200)]);
+
+        BlinkitClient::for($this->connection())->updateCampaigns([[
+            'campaign_id' => 991,
+            'asset_type' => 'PRODUCT_LISTING',
+            'campaign_start' => '12/10/2026',
+            'campaign_name' => 'Updated campaign',
+        ]]);
+
+        Http::assertSent(fn ($request) => $request->method() === 'PATCH'
+            && ! array_key_exists('asset_type', $request->data()['campaigns_data'][0])
+            && ! array_key_exists('campaign_start', $request->data()['campaigns_data'][0]));
+    }
+
+    public function test_mtd_report_returns_the_signed_url_from_the_data_envelope(): void
+    {
+        $url = 'https://reports.blinkit.com/report.xlsx?X-Amz-Signature=redacted';
+        Http::fake(['*' => Http::response(['success' => true, 'data' => $url], 200)]);
+
+        $result = BlinkitClient::for($this->connection())->mtdReport('12/01/2026');
+
+        $this->assertSame($url, $result);
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/campaigns/mtd-report?report_date=12%2F01%2F2026'));
     }
 
     public function test_brand_page_requires_exactly_one_targeting_mode(): void
