@@ -12,6 +12,7 @@ use App\Http\Controllers\App\SupportController;
 use App\Http\Controllers\App\TeamController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SuperAdmin\BlogPostController;
 use App\Http\Controllers\SuperAdmin\ClientController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\OperationsController;
@@ -165,9 +166,15 @@ Route::prefix('superadmin')->name('superadmin.')->middleware(['auth', 'superadmi
     Route::get('/', fn () => redirect()->route('superadmin.dashboard'));
     Route::get('dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
 
-    // Public-site enquiries
+    // Public-site enquiries and editorial content
     Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
     Route::patch('leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
+    Route::get('blog', [BlogPostController::class, 'index'])->name('blog.index');
+    Route::get('blog/create', [BlogPostController::class, 'create'])->name('blog.create');
+    Route::post('blog', [BlogPostController::class, 'store'])->name('blog.store');
+    Route::get('blog/{post}/edit', [BlogPostController::class, 'edit'])->name('blog.edit');
+    Route::put('blog/{post}', [BlogPostController::class, 'update'])->name('blog.update');
+    Route::delete('blog/{post}', [BlogPostController::class, 'destroy'])->name('blog.destroy');
 
     // Client lifecycle
     Route::get('clients', [ClientController::class, 'index'])->name('clients.index');

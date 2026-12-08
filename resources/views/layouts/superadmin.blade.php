@@ -18,6 +18,7 @@
         <a class="nav-item {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" href="{{ route('superadmin.dashboard') }}"><span class="ico">◧</span> Overview</a>
         <a class="nav-item {{ request()->routeIs('superadmin.clients.*') ? 'active' : '' }}" href="{{ route('superadmin.clients.index') }}"><span class="ico">▦</span> Clients</a>
         <a class="nav-item {{ request()->routeIs('superadmin.leads.*') ? 'active' : '' }}" href="{{ route('superadmin.leads.index') }}"><span class="ico">✉</span> Website enquiries</a>
+        <a class="nav-item {{ request()->routeIs('superadmin.blog.*') ? 'active' : '' }}" href="{{ route('superadmin.blog.index') }}"><span class="ico">▤</span> Blog content</a>
 
         <div class="nav-section">Operations</div>
         <a class="nav-item {{ request()->routeIs('superadmin.support.*') ? 'active' : '' }}" href="{{ route('superadmin.support.index') }}"><span class="ico">✉</span> Support desk</a>

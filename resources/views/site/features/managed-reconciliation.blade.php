@@ -7,6 +7,9 @@
 <script type="application/ld+json">
 {"@@context":"https://schema.org","@@type":"Service","name":"QcomOS Managed Reconciliation","serviceType":"Managed settlement reconciliation scoping","provider":{"@@type":"Organization","name":"QcomOS"},"description":"A managed reconciliation service that is scoped with each brand based on platform mix, available files, process responsibilities and commercial terms.","url":"{{ route('site.feature', 'managed-reconciliation') }}"}
 </script>
+<script type="application/ld+json">
+{"@@context":"https://schema.org","@@type":"FAQPage","mainEntity":[{"@@type":"Question","name":"Does the managed service file claims for us?","acceptedAnswer":{"@@type":"Answer","text":"That responsibility depends on the engagement scope, platform access and authorization. Confirm it in writing; it is not automatically included."}},{"@@type":"Question","name":"Is there a success-fee-only model?","acceptedAnswer":{"@@type":"Answer","text":"Commercial terms vary by scope. Request a proposal that clearly states any fixed fees, success fees, calculation basis and exclusions."}},{"@@type":"Question","name":"How long does recovery take?","acceptedAnswer":{"@@type":"Answer","text":"Timing depends on source data, claim evidence, platform process and response. QcomOS does not promise a standard recovery timeline."}},{"@@type":"Question","name":"What should we prepare for a scoping call?","acceptedAnswer":{"@@type":"Answer","text":"Share the platforms used, available report types, current close process and approximate exception volume. Do not send sensitive order data until a secure method is agreed."}}]}
+</script>
 @endpush
 
 @section('content')

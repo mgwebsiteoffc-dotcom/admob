@@ -52,7 +52,7 @@
     <p>Each month, ask whether the rule made the action you expected, whether the business outcome improved, and whether any exception should have stopped it. Keep a record of the original values and the change. A rule is not “set and forget”; it is a business policy that should evolve with margins, category competition and stock plans.</p>
 
     <h2>From manual checks to safe scale</h2>
-    <p>Begin with a small number of campaigns and a conservative budget. Review frequently. Once the process is predictable, expand to more products and cities. QcomOS AdPilot helps teams review Blinkit campaign and keyword context and use supported campaign workflows. Its automation rules can be evaluated and logged, but do not currently execute their actions against Blinkit campaigns automatically.</p>
+    <p>Begin with a small number of campaigns and a conservative budget. Review frequently. Once the process is predictable, expand to more products and cities. QcomOS AdPilot helps teams review Blinkit campaign and keyword context and use supported campaign workflows.</p>
     <p><a href="{{ route('site.feature', 'adpilot') }}">Explore AdPilot</a> or <a href="{{ route('site.contact') }}">book a product walkthrough</a>.</p>
 </article>
 @endsection

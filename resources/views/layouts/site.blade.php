@@ -5,21 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'QcomOS — Operating tools for quick-commerce brands')</title>
-    <meta name="description" content="@yield('meta_description', 'QcomOS helps quick-commerce teams review supported Blinkit campaign workflows, explore uploaded sales reports and track settlement exceptions.')">
+    <title>@yield('title', 'QcomOS — Grow your brand across quick commerce')</title>
+    <meta name="description" content="@yield('meta_description', 'QcomOS helps quick-commerce brands coordinate campaign workflows, understand sales by product and city, and keep marketplace payout follow-up clear.')">
     <link rel="canonical" href="@yield('canonical', url()->current())">
     <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large')">
 
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:site_name" content="QcomOS">
-    <meta property="og:title" content="@yield('title', 'QcomOS — Operating tools for quick-commerce brands')">
-    <meta property="og:description" content="@yield('meta_description', 'QcomOS helps quick-commerce teams review supported Blinkit campaign workflows, explore uploaded sales reports and track settlement exceptions.')">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="@yield('title', 'QcomOS — Grow your brand across quick commerce')">
+    <meta property="og:description" content="@yield('meta_description', 'QcomOS helps quick-commerce brands coordinate campaign workflows, understand sales by product and city, and keep marketplace payout follow-up clear.')">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
     <meta property="og:image" content="{{ asset('img/og-cover.svg') }}">
     <meta property="og:locale" content="en_IN">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('title', 'QcomOS — Operating tools for quick-commerce brands')">
-    <meta name="twitter:description" content="@yield('meta_description', 'QcomOS helps quick-commerce teams review supported Blinkit campaign workflows, explore uploaded sales reports and track settlement exceptions.')">
+    <meta name="twitter:title" content="@yield('title', 'QcomOS — Grow your brand across quick commerce')">
+    <meta name="twitter:description" content="@yield('meta_description', 'QcomOS helps quick-commerce brands coordinate campaign workflows, understand sales by product and city, and keep marketplace payout follow-up clear.')">
     <meta name="twitter:image" content="{{ asset('img/og-cover.svg') }}">
 
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%235B54E8'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>Q</text></svg>">
@@ -96,6 +96,7 @@
         .blog-card .meta { font-size: 12px; color: var(--faint); margin-top: 14px; }
         .tag { font-size: 11px; font-weight: 700; color: var(--brand); background: var(--brand-soft); border-radius: 6px; padding: 3px 8px; margin-right: 6px; }
         .site-nav-links { display:flex; align-items:center; gap:22px; margin-left:auto; }
+        .site-nav-mobile { display:none; }
         .site-nav .nav-cta { margin-left:0; gap:9px; }
         .hero.qcom-hero { display:grid; grid-template-columns:minmax(0,.92fr) minmax(480px,1.08fr); align-items:center; gap:28px; width:min(1320px,100%); max-width:none; padding:72px 34px 58px; text-align:left; }
         .hero.qcom-hero h1 { max-width:650px; font-size:clamp(42px,5vw,69px); line-height:.99; letter-spacing:-.065em; }
@@ -106,6 +107,20 @@
         @media (max-width:800px) { .site-nav-links { order:3; width:100%; justify-content:center; gap:24px; padding:8px 0 2px; } .hero.qcom-hero { grid-template-columns:1fr; gap:24px; padding:52px 22px 42px; } .hero.qcom-hero h1 { max-width:700px; font-size:clamp(43px,8vw,64px); } .hero.qcom-hero .sub { max-width:650px; } }
         @media (max-width:900px) { .feature-grid.product-feature-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
         @media (max-width:520px) { .site-nav-links { justify-content:space-between; gap:10px; } .site-nav .call-nav { display:none; } .hero.qcom-hero { padding:40px 14px 30px; } .hero.qcom-hero h1 { font-size:42px; } .hero.qcom-hero .sub { font-size:15px; } .hero.qcom-hero .btn-row { align-items:stretch; flex-direction:column; } .hero.qcom-hero .btn-row .btn { justify-content:center; } .feature-grid.product-feature-grid { grid-template-columns:1fr; } }
+        .site-nav-mobile>summary { display:grid!important;place-items:center;width:42px;height:42px;list-style:none;cursor:pointer;border:1px solid #55556a;border-radius:11px;background:#fff;color:#171522; }
+        .site-nav-mobile>summary::-webkit-details-marker { display:none; }
+        .site-nav-mobile>summary svg { display:block;width:22px;height:22px;fill:none;stroke:#171522;stroke-width:2.25;stroke-linecap:round; }
+        .site-nav-mobile .sr-only { position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
+        @media (max-width:760px) {
+            .site-nav-links { display:none!important; }
+            .site-nav-mobile { display:block!important;position:relative;order:2;flex:0 0 42px;margin-left:auto; }
+            .site-nav-mobile-panel { position:absolute;z-index:99;top:calc(100% + 8px);right:0;display:none;width:min(310px,calc(100vw - 28px));padding:8px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 18px 50px rgba(28,27,57,.16); }
+            .site-nav-mobile[open] .site-nav-mobile-panel { display:grid; }
+            .site-nav-mobile-panel a { padding:10px 12px;border-radius:9px;color:var(--ink);font-size:14px;font-weight:600; }
+            .site-nav-mobile-panel a:hover { background:#F7F6FF;text-decoration:none; }
+            .site-nav .nav-cta { order:3;margin-left:0; }
+        }
+        @media (max-width:520px) { .site-nav .nav-cta .nav-link { display:none; } .site-nav-mobile>summary { width:40px;height:40px; } }
     </style>
 </head>
 <body>
@@ -133,6 +148,20 @@
                 </div>
             </details>
         </div>
+        <details class="site-nav-mobile">
+            <summary aria-label="Open navigation menu"><span class="sr-only">Open navigation menu</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
+            <div class="site-nav-mobile-panel">
+                <a href="{{ route('site.solutions.index') }}">Solutions</a>
+                <a href="{{ route('site.feature', 'adpilot') }}">AdPilot</a>
+                <a href="{{ route('site.feature', 'salespilot') }}">SalesPilot</a>
+                <a href="{{ route('site.feature', 'reconpilot') }}">ReconPilot</a>
+                <a href="{{ route('site.pricing') }}">Pricing</a>
+                <a href="{{ route('site.blog') }}">Insights</a>
+                <a href="{{ route('site.faq') }}">FAQs</a>
+                <a href="{{ route('site.trust') }}">Trust &amp; security</a>
+                <a href="{{ route('site.contact') }}">Contact</a>
+            </div>
+        </details>
         <div class="nav-cta">
             @auth
                 @if(auth()->user()->is_superadmin)
@@ -164,13 +193,13 @@
         <div class="footer-grid">
             <div class="footer-col">
                 <div style="display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:16px;margin-bottom:12px"><span class="logo-mark">Q</span> QcomOS</div>
-                <p style="font-size:13px;max-width:300px;line-height:1.6">Operating tools for quick-commerce brand teams: supported Blinkit campaign workflows, uploaded sales reporting and settlement exception tracking.</p>
+                <p style="font-size:13px;max-width:300px;line-height:1.6">Tools for quick-commerce brand growth across campaign workflows, sales insights from your reports, and marketplace payout follow-up.</p>
             </div>
             <div class="footer-col">
                 <h4>Product</h4>
-                <a href="{{ route('site.feature', 'adpilot') }}">AdPilot — ads automation</a>
-                <a href="{{ route('site.feature', 'salespilot') }}">SalesPilot — sales insights</a>
-                <a href="{{ route('site.feature', 'reconpilot') }}">ReconPilot — reconciliation</a>
+                <a href="{{ route('site.feature', 'adpilot') }}">AdPilot — Blinkit campaigns</a>
+                <a href="{{ route('site.feature', 'salespilot') }}">SalesPilot — sales reporting</a>
+                <a href="{{ route('site.feature', 'reconpilot') }}">ReconPilot — payout review</a>
                 <a href="{{ route('site.feature', 'managed-reconciliation') }}">Managed reconciliation</a>
                 <a href="{{ route('site.solutions.index') }}">Solutions</a>
                 <a href="{{ route('site.pricing') }}">Pricing</a>

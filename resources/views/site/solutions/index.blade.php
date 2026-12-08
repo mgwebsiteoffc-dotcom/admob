@@ -1,12 +1,12 @@
 @extends('layouts.site')
 
 @section('title', 'Quick-Commerce Growth Solutions for Brands | QcomOS')
-@section('meta_description', 'Explore QcomOS workflows for Blinkit campaign management, quick-commerce sales analytics and settlement reconciliation. See the source data, process and product boundaries for each.')
+@section('meta_description', 'Explore QcomOS products for brand growth, quick-commerce sales insights and payout review. See how AdPilot, SalesPilot and ReconPilot fit your team’s needs.')
 
 @section('content')
 <header class="detail-hero solutions-index-hero">
-    <div class="detail-hero-copy"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ route('site.home') }}">Home</a><span>›</span><span>Solutions</span></nav><span class="section-kicker">QcomOS solutions</span><h1>Three operating problems. One clearer way to work.</h1><p>Choose the workflow you need to improve. Each solution page explains the problem, the QcomOS process, the source data and what the product does not claim.</p><div class="btn-row"><a class="btn primary" href="{{ route('site.contact', ['interest' => 'demo']) }}">Talk through your workflow</a><a class="btn" href="{{ route('site.trust') }}">How we handle trust</a></div></div>
-    <aside class="detail-hero-aside"><span class="aside-label">THE QCOMOS OPERATING MODEL</span><div class="aside-flow"><span>Source data</span><b>→</b><span>Useful signal</span><b>→</b><span>Reviewed next step</span></div><p>Direct Blinkit API for supported campaign actions. Sales and settlement reporting starts with files your team uploads.</p></aside>
+    <div class="detail-hero-copy"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ route('site.home') }}">Home</a><span>›</span><span>Solutions</span></nav><span class="section-kicker">QcomOS solutions</span><h1>Help every brand team make its next move clearer.</h1><p>Start with your team’s priority: stronger campaign decisions, a clearer view of sales, or more control over payout follow-up. See what each product can do today and what information it needs from your team.</p><div class="btn-row"><a class="btn primary" href="{{ route('site.contact', ['interest' => 'demo']) }}">Talk through your workflow</a><a class="btn" href="{{ route('site.trust') }}">How we handle trust</a></div></div>
+    <aside class="detail-hero-aside"><span class="aside-label">MADE FOR BRAND TEAMS</span><div class="aside-flow"><span>Source data</span><b>→</b><span>Useful signal</span><b>→</b><span>Reviewed next step</span></div><p>Link an eligible Blinkit brand account for campaign work. Sales and payout reviews start with reports your team provides.</p></aside>
 </header>
 <section class="section solutions-list-section"><div class="solution-list-grid">
     @foreach($solutions as $slug => $solution)

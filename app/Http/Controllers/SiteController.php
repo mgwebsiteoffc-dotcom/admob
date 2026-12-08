@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BlogPost;
 use App\Models\Lead;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class SiteController extends Controller
@@ -15,6 +17,7 @@ class SiteController extends Controller
         return view('site.home', [
             'plans' => config('qcomos.plans'),
             'faqs' => array_slice($this->faqs(), 0, 5),
+            'latestPosts' => $this->publishedBlogPosts()->take(3),
         ]);
     }
 
@@ -96,15 +99,141 @@ class SiteController extends Controller
 
     public function blogIndex(): View
     {
-        return view('site.blog.index', ['posts' => config('blog.posts')]);
+        return view('site.blog.index', ['posts' => $this->publishedBlogPosts()]);
     }
 
     public function blogPost(string $slug): View
     {
+        $managedPost = BlogPost::published()->where('slug', $slug)->first();
+        if ($managedPost) {
+            return view('site.blog.managed-post', [
+                'post' => $managedPost,
+                'bodyHtml' => $this->renderBlogMarkdown($managedPost->body),
+            ]);
+        }
+
         $post = config('blog.posts.'.$slug);
         abort_unless($post && view()->exists('site.blog.posts.'.$slug), 404);
 
         return view('site.blog.posts.'.$slug, ['meta' => $post, 'slug' => $slug]);
+    }
+
+    /** Public, published registry combining the original editorial articles and CMS posts. */
+    private function publishedBlogPosts(): Collection
+    {
+        $posts = collect(config('blog.posts'))->map(function (array $post, string $slug) {
+            return $post + ['slug' => $slug, 'managed' => false];
+        });
+
+        BlogPost::published()->get()->each(function (BlogPost $post) use ($posts): void {
+            $posts->put($post->slug, [
+                'slug' => $post->slug,
+                'title' => $post->title,
+                'description' => $post->meta_description ?: $post->excerpt,
+                'author' => $post->author,
+                'published_at' => $post->published_at->toDateString(),
+                'updated_at' => $post->updated_at->toDateString(),
+                'reading_minutes' => max(1, (int) ceil(str_word_count(strip_tags($post->body)) / 200)),
+                'tags' => $post->tags ?: [],
+                'managed' => true,
+            ]);
+        });
+
+        return $posts->sortByDesc(fn (array $post) => strtotime((string) $post['published_at']));
+    }
+
+    /** Render a small, safe Markdown subset; raw HTML is always escaped. */
+    private function renderBlogMarkdown(string $markdown): string
+    {
+        $lines = preg_split('/\\R/u', trim($markdown)) ?: [];
+        $html = '';
+        $paragraph = [];
+        $listType = null;
+        $listItems = [];
+
+        $flushParagraph = function () use (&$html, &$paragraph): void {
+            if ($paragraph !== []) {
+                $html .= '<p>'.nl2br($this->renderBlogInline(implode("\n", $paragraph)), false).'</p>';
+                $paragraph = [];
+            }
+        };
+        $flushList = function () use (&$html, &$listType, &$listItems): void {
+            if ($listType !== null) {
+                $html .= '<'.$listType.'>'.implode('', array_map(fn (string $item) => '<li>'.$this->renderBlogInline($item).'</li>', $listItems)).'</'.$listType.'>';
+                $listType = null;
+                $listItems = [];
+            }
+        };
+
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                $flushParagraph();
+                $flushList();
+                continue;
+            }
+
+            if (preg_match('/^(#{1,3})\\s+(.+)$/u', $line, $match)) {
+                $flushParagraph();
+                $flushList();
+                $level = min(4, strlen($match[1]) + 1);
+                $html .= '<h'.$level.'>'.$this->renderBlogInline($match[2]).'</h'.$level.'>';
+                continue;
+            }
+
+            if (preg_match('/^>\\s?(.*)$/u', $line, $match)) {
+                $flushParagraph();
+                $flushList();
+                $html .= '<blockquote><p>'.$this->renderBlogInline($match[1]).'</p></blockquote>';
+                continue;
+            }
+
+            if (preg_match('/^(?:[-*]\\s+|\\d+\\.\\s+)(.+)$/u', $line, $match)) {
+                $flushParagraph();
+                $type = preg_match('/^\\d+\\.\\s+/u', $line) ? 'ol' : 'ul';
+                if ($listType !== $type) {
+                    $flushList();
+                    $listType = $type;
+                }
+                $listItems[] = $match[1];
+                continue;
+            }
+
+            $flushList();
+            $paragraph[] = $line;
+        }
+
+        $flushParagraph();
+        $flushList();
+
+        return $html;
+    }
+
+    private function renderBlogInline(string $text): string
+    {
+        $links = [];
+        $text = preg_replace_callback('/\\[([^\\]]+)\\]\\(([^)]+)\\)/u', function (array $match) use (&$links): string {
+            $href = trim($match[2]);
+            $parts = parse_url($href);
+            $scheme = strtolower($parts['scheme'] ?? '');
+            $isSafeExternal = in_array($scheme, ['http', 'https'], true) && filter_var($href, FILTER_VALIDATE_URL) !== false;
+            $hasUnsafePathChars = str_contains($href, chr(92)) || preg_match('/[\\x00-\\x20]/', $href) === 1;
+            $isSafeLocal = ! $hasUnsafePathChars && (str_starts_with($href, '/') && ! str_starts_with($href, '//') || str_starts_with($href, '#'));
+            if (! $isSafeExternal && ! $isSafeLocal) {
+                return $match[0];
+            }
+
+            $token = 'QCOMOSLINKTOKEN'.count($links).'END';
+            $links[$token] = '<a href="'.e($href).'">'.e($match[1]).'</a>';
+
+            return $token;
+        }, $text) ?? $text;
+
+        $safe = e($text);
+        $safe = preg_replace('/\\*\\*(.+?)\\*\\*/u', '<strong>$1</strong>', $safe) ?? $safe;
+        $safe = preg_replace('/(?<!\\*)\\*([^*]+)\\*(?!\\*)/u', '<em>$1</em>', $safe) ?? $safe;
+
+        return strtr($safe, $links);
     }
 
     public function robots(): Response
@@ -147,6 +276,9 @@ class SiteController extends Controller
         foreach (config('blog.posts') as $slug => $post) {
             $urls[] = ['loc' => route('site.blog.post', $slug), 'priority' => '0.6', 'lastmod' => $post['updated_at']];
         }
+        foreach (BlogPost::published()->get() as $post) {
+            $urls[] = ['loc' => route('site.blog.post', $post->slug), 'priority' => '0.6', 'lastmod' => $post->updated_at->toDateString()];
+        }
 
         return response()
             ->view('site.sitemap', ['urls' => $urls])
@@ -160,17 +292,17 @@ class SiteController extends Controller
     public function faqs(): array
     {
         return [
-            ['q' => 'What is QcomOS?', 'a' => 'QcomOS provides workflow tools for quick-commerce brand teams: supported Blinkit campaign management, sales reporting from uploaded CSVs, settlement variance review from uploaded files, and managed reconciliation engagements scoped separately.'],
-            ['q' => 'Which quick-commerce platforms does QcomOS support?', 'a' => 'AdPilot connects to the Blinkit advertiser API for supported campaign workflows. SalesPilot and ReconPilot currently work from files uploaded by your team; the platform name selected for a settlement file does not imply a live marketplace connection. Contact us to confirm the workflow for your exports.'],
-            ['q' => 'What does SalesPilot do?', 'a' => 'SalesPilot turns your uploaded sales CSV into a dashboard of sales value and units by product, city, category and date. You can filter results, compare periods and download grouped reports.'],
+            ['q' => 'What is QcomOS?', 'a' => 'QcomOS helps quick-commerce brand teams bring campaign decisions, sales reporting and payout follow-up into a clearer operating rhythm. AdPilot supports eligible Blinkit campaign workflows; SalesPilot and ReconPilot work from reports your team uploads. Hands-on reconciliation support is scoped separately.'],
+            ['q' => 'Can my team use QcomOS across quick-commerce marketplaces?', 'a' => 'AdPilot supports selected campaign workflows through a Blinkit advertiser connection. Sales and settlement reporting starts with files your team uploads, rather than a live connection to every marketplace. Share the reports you use and we can confirm the fit.'],
+            ['q' => 'How can SalesPilot help my brand team?', 'a' => 'SalesPilot helps you see sales value and units by product, city, category and date, compare periods and share a focused report. It starts with sales information your team uploads.'],
             ['q' => 'How do I schedule a call with QcomOS?', 'a' => 'Use the enquiry form to choose a preferred date and time window in India Standard Time. Our team will confirm availability by email within one business day; the requested slot is not booked until confirmed.'],
-            ['q' => 'What do I need to connect my Blinkit account?', 'a' => 'An authorized user needs the Blinkit Brands API key and advertiser-specific endpoint. QcomOS validates the connection and stores the key encrypted; it is not shown again in the application UI.'],
+            ['q' => 'What is needed to set up AdPilot for Blinkit?', 'a' => 'An authorized brand team member needs the Blinkit advertiser access details. QcomOS checks the account connection and encrypts the saved access key; the key is not shown again in the application.'],
 
-            ['q' => 'How does Blinkit campaign management work?', 'a' => 'Connect a Blinkit advertiser account, refresh campaign and catalogue data, review supported campaign workflows, and make account-enabled changes from AdPilot. Campaign types and approval are controlled by Blinkit; QcomOS does not guarantee delivery or performance.'],
+            ['q' => 'What can my team do with Blinkit campaigns?', 'a' => 'Review campaign and catalogue information, explore supported keyword and creative workflows, and make changes allowed for your advertiser account. Blinkit controls campaign eligibility and approval; QcomOS does not guarantee delivery or performance.'],
             ['q' => 'What is managed reconciliation?', 'a' => 'A managed engagement may help with reconciliation operations, but the scope is agreed separately. Confirm source files, covered platforms, claim responsibilities, reporting, fees and exclusions in writing before work begins.'],
             ['q' => 'How much money can reconciliation recover?', 'a' => 'There is no reliable recovery percentage that applies to every brand. Recoverable amounts depend on the source files, contract terms, order history, platform policy and claim decisions. QcomOS does not guarantee acceptance or recovery.'],
-            ['q' => 'Is my Blinkit access key safe with QcomOS?', 'a' => 'The Blinkit access key is encrypted when saved and hidden from the application UI after setup. It is used by supported Blinkit advertiser workflows; QcomOS automation rules do not currently apply actions to campaigns automatically.'],
-            ['q' => 'Does QcomOS require a direct connection to every marketplace?', 'a' => 'No. Blinkit campaign actions use the Blinkit advertiser API when the account supports them. Sales and settlement workflows currently start with files your team uploads. The source and freshness of each dataset should be checked before making decisions.'],
+            ['q' => 'How does QcomOS protect Blinkit account access?', 'a' => 'Saved Blinkit access keys are encrypted and hidden from the application after setup. AdPilot uses the connection for supported account workflows.'],
+            ['q' => 'Do I need to connect every marketplace to use QcomOS?', 'a' => 'No. AdPilot needs an eligible Blinkit brand account for its supported campaign workflows. Sales and payout reviews start with reports your team uploads; they are not live marketplace feeds. Check the report source and date range before making decisions.'],
             ['q' => 'Does QcomOS guarantee higher ROAS or recovered money?', 'a' => 'No. QcomOS helps teams organize campaign actions and investigate settlement differences. Sales, campaign delivery and claim recovery depend on marketplace decisions, source data, inventory, margins and business execution.'],
             ['q' => 'What security information does QcomOS publish?', 'a' => 'QcomOS encrypts saved Blinkit access keys and applies organization and workspace access controls. Contact the team for current security and deployment documentation; do not infer a third-party certification unless it is explicitly documented.'],
             ['q' => 'Can my brand team use QcomOS without specialist help?', 'a' => 'QcomOS is designed for brand, media and finance teams. The contact form can route questions to a product walkthrough, pricing discussion or managed-service scoping call.'],
@@ -179,7 +311,7 @@ class SiteController extends Controller
             ['q' => 'How is the managed reconciliation service priced?', 'a' => 'The managed service is scoped after reviewing your platform mix, file sources and volume. Contact QcomOS for a written scope and commercial terms; do not assume a recovery amount or fee before that agreement.'],
 
             ['q' => 'Can agencies use QcomOS for multiple brands?', 'a' => 'The Agency plan is configured for up to 25 brand workspaces. See the current pricing card for included products and limits; contact QcomOS to confirm fit for your operating model.'],
-            ['q' => 'How do I get started?', 'a' => 'Create an account to explore the QcomOS workspace, or request a walkthrough for a specific product. AdPilot requires a Blinkit advertiser connection for supported API workflows; SalesPilot and ReconPilot use files uploaded by your team. Managed-service availability and scope are discussed separately.'],
+            ['q' => 'How do I get started?', 'a' => 'Request a walkthrough for the product or business question you have in mind. AdPilot needs an authorized Blinkit advertiser connection for supported campaign work; SalesPilot and ReconPilot start with reports your team uploads. Any managed-service work is scoped separately.'],
         ];
     }
 }

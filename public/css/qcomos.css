@@ -800,3 +800,31 @@ textarea.input { resize: vertical; min-height: 90px; }
   .site-nav.site-nav .nav-cta .book-call-nav { padding:0 10px;font-size:10px; }
   .site-nav.site-nav .nav-cta>a.nav-link { font-size:10px; }
 }
+
+/* Editorial CMS and managed article details. */
+.blog-admin-form .label { display:block;margin:15px 0 6px;color:var(--ink);font-size:12.5px;font-weight:700; }
+.blog-admin-form .label:first-child { margin-top:0; }
+.blog-admin-form .help { margin-top:5px;color:var(--muted);font-size:12px;line-height:1.55; }
+.blog-admin-form .field-error { margin-top:5px;color:var(--red);font-size:12px; }
+.blog-admin-form .mt-md { margin-top:16px; }
+.blog-admin-form .mt-lg { margin-top:22px; }
+.blog-admin-form .w-full { display:flex;width:100%;justify-content:center; }
+.blog-admin-form .input-with-prefix { display:flex;align-items:center;gap:9px; }
+.blog-admin-form .input-with-prefix>span { flex:0 0 auto;color:var(--muted);font-size:12px; }
+.blog-admin-form .input-with-prefix .input { min-width:0; }
+.blog-admin-form textarea.blog-editor { min-height:420px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.65; }
+@media(max-width:900px) { .blog-admin-layout { grid-template-columns:1fr!important; } }
+.blog-card h2 { font-size:17px;font-weight:700;line-height:1.4;margin:10px 0 8px; }
+.blog-card h2 a { color:var(--ink); }
+.article-excerpt { color:var(--muted);font-size:18px;line-height:1.65;margin:0 0 18px; }
+.article-content h2 { margin:34px 0 12px;font-size:25px;line-height:1.25; }
+.article-content h3 { margin:27px 0 10px;font-size:20px;line-height:1.3; }
+.article-content h4 { margin:22px 0 8px;font-size:17px; }
+.article-content ul,.article-content ol { padding-left:24px;margin:0 0 18px; }
+.article-content a { color:var(--brand);text-decoration:underline;text-underline-offset:2px; }
+.article-content blockquote { margin:22px 0;padding:12px 18px;border-left:3px solid var(--brand);background:var(--brand-soft);border-radius:0 10px 10px 0; }
+.article-faqs { margin-top:40px;padding-top:24px;border-top:1px solid var(--line); }
+.article-faqs h2,.article-cta h2 { font-size:24px;line-height:1.3;margin-bottom:16px; }
+.article-cta { margin-top:42px;padding:26px;border-radius:16px;background:#F2F1FF; }
+.article-cta p { color:var(--muted);margin:0 0 18px; }
+.article-tags { margin:8px 0 12px; }
