@@ -34,6 +34,17 @@ class InventorySnapshotTest extends TestCase
         return [$organization, $owner];
     }
 
+    public function test_inventory_migration_is_safe_to_resume_after_a_partial_create(): void
+    {
+        $migration = require database_path('migrations/2026_12_02_000002_create_inventory_snapshots_table.php');
+        $migration->up();
+
+        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasTable('inventory_snapshots'));
+        $indexNames = collect(\Illuminate\Support\Facades\Schema::getIndexes('inventory_snapshots'))->pluck('name');
+        $this->assertContains('inv_org_city_date_idx', $indexNames);
+        $this->assertLessThanOrEqual(64, strlen('inv_org_city_date_idx'));
+    }
+
     public function test_inventory_csv_is_saved_and_visible_to_the_organization_owner(): void
     {
         [$organization, $owner] = $this->ownerFor('Inventory Brand');
