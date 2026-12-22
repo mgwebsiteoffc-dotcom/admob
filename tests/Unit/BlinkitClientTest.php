@@ -131,7 +131,10 @@ class BlinkitClientTest extends TestCase
         $this->assertTrue($result['valid']);
         $this->assertSame(['PRODUCT_LISTING'], $result['campaign_types']);
         Http::assertSentCount(1);
-        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/config'));
+        Http::assertSent(fn ($request) => $request->method() === 'GET'
+            && str_ends_with($request->url(), '/config')
+            && $request->hasHeader('x-api-key', 'test-api-key-1234')
+            && $request->hasHeader('Accept', 'application/json'));
     }
 
     public function test_update_campaigns_removes_create_only_fields_before_patch(): void

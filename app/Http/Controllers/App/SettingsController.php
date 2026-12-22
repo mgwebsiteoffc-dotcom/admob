@@ -8,6 +8,7 @@ use App\Models\PlatformConnection;
 use App\Models\Workspace;
 use App\Models\MetaWhatsAppConnection;
 use App\Services\Blinkit\BlinkitClient;
+use App\Services\Blinkit\BlinkitApiException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -142,10 +143,25 @@ class SettingsController extends Controller
             ]);
 
             return back()->with('status', 'Blinkit connected. Advertiser configuration verified.');
+        } catch (BlinkitApiException $e) {
+            report($e);
+            $connection->markError('Blinkit API request failed with HTTP '.$e->status.'.');
+            $message = match ($e->status) {
+                403 => 'Blinkit received the request, but this advertiser account is not active (HTTP 403). Contact your Blinkit account contact.',
+                404 => 'Blinkit could not find the configuration endpoint (HTTP 404). Check the exact base URL and /adservice/api/v1 path supplied for this environment.',
+                429 => 'Blinkit rate-limited the connection check (HTTP 429). Wait briefly and retry.',
+                500, 502, 503, 504 => 'Blinkit is temporarily unavailable (HTTP '.$e->status.'). Retry shortly.',
+                default => 'Blinkit returned HTTP '.$e->status.'. Check the selected environment and brand-issued base URL; the API key was sent in the documented x-api-key header.',
+            };
+            return back()->withErrors(['api_key' => $message]);
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            report($e);
+            $connection->markError('Could not establish a network connection to Blinkit.');
+            return back()->withErrors(['api_key' => 'Could not reach the Blinkit API (DNS, TLS, or timeout). Please retry or contact support with the connection timestamp.']);
         } catch (\Throwable $e) {
             report($e);
             $connection->markError('Blinkit account connection needs attention.');
-            return back()->withErrors(['api_key' => 'We could not connect to Blinkit right now. Please try again in a few minutes or contact support.']);
+            return back()->withErrors(['api_key' => 'Blinkit connection failed before a valid response was received. Contact support with the connection timestamp; do not send your API key.']);
         }
     }
 

@@ -310,8 +310,11 @@ class BlinkitClient
     private function request(): PendingRequest
     {
         return Http::timeout($this->timeout)
-            ->acceptJson()
-            ->withHeaders(['x-api-key' => $this->apiKey]);
+            ->withHeaders([
+                // Blinkit's gateway contract requires this header on every request.
+                'x-api-key' => trim($this->apiKey),
+                'Accept' => 'application/json',
+            ]);
     }
 
     private function get(string $path, array $query = [], bool $allowNoContent = false, bool $rawEnvelope = false, int $attempt = 1): mixed

@@ -60,6 +60,25 @@ class BlinkitConnectionSettingsTest extends TestCase
         $this->assertDatabaseMissing('platform_connections', ['workspace_id' => $workspace->id]);
     }
 
+    public function test_connection_error_reports_an_inactive_blinkit_account_without_exposing_the_key(): void
+    {
+        [$user, $workspace] = $this->ownerAndWorkspace();
+        Http::fake(['*' => Http::response(['message' => 'Advertiser not active'], 403)]);
+
+        $this->actingAs($user)
+            ->from(route('app.settings.index'))
+            ->post(route('app.settings.connections.blinkit'), [
+                'api_key' => 'correct-live-key-1234',
+                'environment' => 'production',
+                'workspace_id' => $workspace->id,
+                'base_url' => 'https://acme.brands.blinkit.com/adservice/api/v1',
+            ])
+            ->assertRedirect(route('app.settings.index'))
+            ->assertSessionHasErrors(['api_key' => 'Blinkit received the request, but this advertiser account is not active (HTTP 403). Contact your Blinkit account contact.']);
+
+        $this->assertDatabaseHas('platform_connections', ['workspace_id' => $workspace->id, 'status' => 'error']);
+    }
+
     public function test_production_key_uses_the_brands_live_url_and_saves_connected_status(): void
     {
         [$user, $workspace] = $this->ownerAndWorkspace();
