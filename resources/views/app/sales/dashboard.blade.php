@@ -6,6 +6,7 @@
 @section('topbar-actions')
     <a class="btn sm" href="{{ route('app.products.index') }}">▦ Switch product</a>
     <a class="btn sm" href="{{ route('app.sales.inventory') }}">▣ Inventory</a>
+    <a class="btn sm" href="{{ route('app.sales.channels') }}">▤ Marketplace reports</a>
     <a class="btn sm" href="{{ route('app.sales.whatsapp-automation') }}">☏ WhatsApp flows</a>
     <a class="btn sm" href="{{ route('app.sales.template') }}">⬇ Get template</a>
 @endsection

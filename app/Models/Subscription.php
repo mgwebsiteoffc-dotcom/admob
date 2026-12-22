@@ -21,6 +21,7 @@ class Subscription extends Model
         'current_period_start' => 'datetime',
         'current_period_end' => 'datetime',
         'cancelled_at' => 'datetime',
+        'grace_ends_at' => 'datetime',
     ];
 
     public function organization(): BelongsTo { return $this->belongsTo(Organization::class); }

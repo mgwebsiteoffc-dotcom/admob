@@ -121,7 +121,11 @@ class MetaWhatsAppWebhookController extends Controller
             if ($automationStatus !== null) {
                 $run = \App\Models\WhatsAppAutomationRun::withoutGlobalScopes()->where('meta_message_id', $message['id'] ?? null)->first();
                 $event->forceFill([
-                    'status' => $automationStatus === 'sent' ? 'replied' : 'failed',
+                    'status' => match ($automationStatus) {
+                        'sent' => 'replied',
+                        'unanswered' => 'unanswered',
+                        default => 'failed',
+                    },
                     'handled_at' => now(),
                     'last_error' => $run?->error_message,
                 ])->save();

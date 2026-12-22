@@ -4,9 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\MetaWhatsAppConnection;
 use App\Models\MetaWhatsAppInboundEvent;
+use App\Models\CatalogProduct;
+use App\Models\InventorySnapshot;
 use App\Models\Organization;
 use App\Models\SalesRecord;
 use App\Models\User;
+use App\Models\WhatsAppAutomationRun;
+use App\Models\Workspace;
+use App\Services\Meta\MetaCustomerInventoryResponder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -158,6 +163,120 @@ class MetaWhatsAppIntegrationTest extends TestCase
             && $request['to'] === '919876543210'
             && $request['type'] === 'text'
             && str_contains($request['text']['body'], '₹1,250.50'));
+    }
+
+    public function test_customer_price_answer_uses_only_active_catalog_price_and_keeps_internal_metrics_private(): void
+    {
+        [$organization, $owner] = $this->tenant('Catalog Brand', 'catalog-brand');
+        $workspace = Workspace::create([
+            'organization_id' => $organization->id,
+            'name' => 'Primary Brand',
+            'slug' => 'primary-brand',
+        ]);
+        CatalogProduct::create([
+            'organization_id' => $organization->id,
+            'workspace_id' => $workspace->id,
+            'platform' => 'blinkit',
+            'external_id' => 501,
+            'name' => 'Rose Face Wash',
+            'price' => 249.00,
+            'cogs' => 37.00,
+            'margin_pct' => 85.14,
+            'is_active' => true,
+        ]);
+        $connection = MetaWhatsAppConnection::create([
+            'organization_id' => $organization->id,
+            'access_token' => 'meta-system-user-access-token',
+            'waba_id' => '123456789',
+            'phone_number_id' => '987654321',
+            'display_phone_number' => '+91 12345 67890',
+            'template_name' => 'qcomos_daily_summary',
+            'template_language' => 'en_US',
+            'recipient_user_ids' => [$owner->id],
+            'is_enabled' => true,
+        ]);
+        Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.reply-price']]], 200)]);
+
+        $status = app(MetaCustomerInventoryResponder::class)->handle($connection, [
+            'from' => '919000000001',
+            'id' => 'wamid.customer-price',
+            'type' => 'text',
+            'text' => ['body' => 'How much is Rose Face Wash?'],
+        ]);
+
+        $this->assertSame('sent', $status);
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => $request['to'] === '919000000001'
+            && str_contains($request['text']['body'], '₹249.00')
+            && ! str_contains($request['text']['body'], '37.00')
+            && ! str_contains($request['text']['body'], '85.14')
+            && ! str_contains(mb_strtolower($request['text']['body']), 'sales')
+            && ! str_contains(mb_strtolower($request['text']['body']), 'revenue'));
+    }
+
+    public function test_unanswered_customer_question_is_routed_to_selected_team_and_marked_for_follow_up(): void
+    {
+        [$organization, $owner] = $this->tenant('Handoff Brand', 'handoff-brand');
+        $owner->forceFill(['phone' => '+919111111111'])->save();
+        $connection = MetaWhatsAppConnection::create([
+            'organization_id' => $organization->id,
+            'access_token' => 'meta-system-user-access-token',
+            'waba_id' => '123456789',
+            'phone_number_id' => '987654321',
+            'display_phone_number' => '+91 12345 67890',
+            'template_name' => 'qcomos_daily_summary',
+            'template_language' => 'en_US',
+            'recipient_user_ids' => [$owner->id],
+            'is_enabled' => true,
+        ]);
+        Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.reply-handoff']]], 200)]);
+
+        $status = app(MetaCustomerInventoryResponder::class)->handle($connection, [
+            'from' => '919000000002',
+            'id' => 'wamid.customer-handoff',
+            'type' => 'text',
+            'text' => ['body' => 'Please help with my custom request'],
+        ]);
+
+        $this->assertSame('unanswered', $status);
+        $this->assertSame('unanswered', WhatsAppAutomationRun::where('meta_message_id', 'wamid.customer-handoff')->value('status'));
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) => $request['to'] === '919111111111'
+            && str_contains($request['text']['body'], 'Please help with my custom request'));
+        Http::assertSent(fn ($request) => $request['to'] === '919000000002'
+            && str_contains($request['text']['body'], 'passed your question to our store team'));
+    }
+
+    public function test_customer_availability_answer_uses_latest_snapshot_and_hindi_reply(): void
+    {
+        [$organization, $owner] = $this->tenant('Hindi Brand', 'hindi-brand');
+        $connection = MetaWhatsAppConnection::create([
+            'organization_id' => $organization->id,
+            'access_token' => 'meta-system-user-access-token',
+            'waba_id' => '123456789',
+            'phone_number_id' => '987654321',
+            'display_phone_number' => '+91 12345 67890',
+            'template_name' => 'qcomos_daily_summary',
+            'template_language' => 'en_US',
+            'recipient_user_ids' => [$owner->id],
+            'is_enabled' => true,
+        ]);
+        InventorySnapshot::create([
+            'organization_id' => $organization->id,
+            'snapshot_date' => '2026-12-01', 'sku_code' => 'RF-1', 'product_name' => 'Rose Face Wash',
+            'city_name' => 'Ghaziabad', 'available_qty' => 12,
+        ]);
+        Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.reply-stock']]], 200)]);
+
+        $status = app(MetaCustomerInventoryResponder::class)->handle($connection, [
+            'from' => '919000000003', 'id' => 'wamid.customer-stock', 'type' => 'text',
+            'text' => ['body' => 'Rose Face Wash ka stock hai kya?'],
+        ]);
+
+        $this->assertSame('sent', $status);
+        Http::assertSent(fn ($request) => $request['to'] === '919000000003'
+            && str_contains($request['text']['body'], 'Rose Face Wash')
+            && str_contains($request['text']['body'], '12 यूनिट'));
     }
 
     private function tenant(string $name, string $slug): array

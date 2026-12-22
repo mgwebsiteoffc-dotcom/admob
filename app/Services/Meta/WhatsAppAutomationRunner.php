@@ -17,21 +17,25 @@ class WhatsAppAutomationRunner
         $workflows = WhatsAppAutomationWorkflow::withoutGlobalScopes()
             ->where('organization_id', $connection->organization_id)->where('is_enabled', true)->orderBy('id')->get();
         foreach ($workflows as $workflow) {
-            $nodes = $workflow->definition ?? [];
-            $trigger = collect($nodes)->firstWhere('type', 'trigger');
-            $keyword = trim((string) ($trigger['keyword'] ?? ''));
-            if ($keyword !== '' && ! str_contains(mb_strtolower($text), mb_strtolower($keyword))) continue;
+            $evaluation = app(WhatsAppFlowEvaluator::class)->evaluate($workflow->definition ?? [], $text);
+            if (! $evaluation['matches']) continue;
+
             $phone = preg_replace('/\D+/', '', (string) ($message['from'] ?? ''));
             $run = WhatsAppAutomationRun::withoutGlobalScopes()->firstOrNew(['meta_message_id' => $message['id'] ?? null]);
-            if ($run->exists && $run->status === 'sent') return 'sent';
+            if ($run->exists && in_array($run->status, ['sent', 'unanswered'], true)) return $run->status;
             $run->forceFill([
-                'organization_id' => $connection->organization_id, 'workflow_id' => $workflow->id,
-                'meta_message_id' => $message['id'] ?? null, 'recipient_phone' => $phone, 'trigger_text' => mb_substr($text, 0, 1000), 'status' => 'running',
+                'organization_id' => $connection->organization_id,
+                'workflow_id' => $workflow->id,
+                'meta_message_id' => $message['id'] ?? null,
+                'recipient_phone' => $phone,
+                'trigger_text' => mb_substr($text, 0, 1000),
+                'status' => 'running',
+                'error_message' => null,
             ])->save();
             try {
                 $client = new MetaWhatsAppClient($connection->access_token);
-                foreach ($nodes as $node) {
-                    if (($node['type'] ?? '') === 'reply') $client->sendText($connection->phone_number_id, $phone, (string) $node['text']);
+                foreach ($evaluation['messages'] as $reply) {
+                    $client->sendText($connection->phone_number_id, $phone, $reply);
                 }
                 $run->update(['status' => 'sent', 'completed_at' => now()]);
             } catch (Throwable $e) {

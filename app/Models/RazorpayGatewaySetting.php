@@ -9,6 +9,7 @@ class RazorpayGatewaySetting extends Model
 {
     protected $guarded = ['id'];
     protected $hidden = ['key_secret', 'webhook_secret'];
+    protected $casts = ['subscription_plan_ids' => 'array'];
 
     public function setKeySecretAttribute(?string $value): void
     {

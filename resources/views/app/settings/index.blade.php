@@ -9,6 +9,17 @@
     <a href="{{ route('app.billing') }}">Billing</a>
 </div>
 
+@if(session('blinkit_diagnostic'))
+    @php($diagnostic = session('blinkit_diagnostic'))
+    <div class="flash {{ ($diagnostic['level'] ?? 'error') === 'success' ? 'ok' : 'err' }}" role="status">
+        <div>
+            <strong>Blinkit connection test · {{ $diagnostic['http_status'] ? 'HTTP '.$diagnostic['http_status'] : 'No HTTP response' }}</strong>
+            <div style="margin-top:4px">{{ $diagnostic['message'] }}</div>
+            <div style="margin-top:4px;font-size:12px">GET {{ $diagnostic['endpoint'] }} · {{ $diagnostic['checked_at'] }}</div>
+        </div>
+    </div>
+@endif
+
 <div class="grid grid-2">
     <div class="card">
         <div class="card-head"><h2>Organization</h2></div>
@@ -161,25 +172,31 @@
 </div>
 
 <div class="card mt-lg" id="connections">
-    <div class="card-head"><h2>Connected accounts</h2><span class="sub">Your Blinkit access key is stored securely and never shown again.</span></div>
+    <div class="card-head"><h2>Connected accounts</h2><span class="sub">API credentials are encrypted; CSV report feeds store no marketplace secrets.</span></div>
     <div class="card-body" style="display:grid;gap:12px">
         @forelse($connections as $connection)
             <div style="display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:10px;padding:14px 16px">
                 <div>
                     <div class="strong">{{ $platforms[$connection->platform]['name'] ?? ucfirst($connection->platform) }}</div>
                     <div class="dim" style="font-size:12px">
-                        {{ $connection->workspace?->name }} · {{ $connection->environment === 'sandbox' ? 'Test account' : 'Live account' }}
+                        {{ $connection->workspace?->name }} · {{ $connection->driver === 'report_ingest' ? 'CSV report feed' : ($connection->environment === 'sandbox' ? 'Test account' : 'Live account') }}
 
-                        @if($connection->last_synced_at) · last checked {{ $connection->last_synced_at->diffForHumans() }} @endif
+                        @if($connection->last_synced_at) · {{ $connection->driver === 'report_ingest' ? 'last report imported' : 'last checked' }} {{ $connection->last_synced_at->diffForHumans() }} @endif
                     </div>
                     @if($connection->last_error)
-                        <div style="color:var(--red);font-size:12px">Your connection needs attention. Please reconnect Blinkit or contact support.</div>
+                        <div style="color:var(--red);font-size:12px">{{ $connection->driver === 'report_ingest' ? 'This CSV report feed needs attention. Re-enable it to import another report.' : 'Your API connection needs attention. Review the connection settings or contact support.' }}</div>
                     @endif
                 </div>
                 <div class="btn-row" style="margin-left:auto">
                     <x-status-badge :value="$connection->status" />
                     @can('manage-tenant')
-                        <form method="POST" action="{{ route('app.settings.connections.destroy', $connection) }}" onsubmit="return confirm('Disconnect {{ $connection->platform }}? Campaign updates will stop.')">
+                        @if($connection->platform === 'blinkit')
+                            <form method="POST" action="{{ route('app.settings.connections.test', $connection) }}">
+                                @csrf
+                                <button class="btn sm" type="submit">Test connection</button>
+                            </form>
+                        @endif
+                        <form method="POST" action="{{ route('app.settings.connections.destroy', $connection) }}" onsubmit="return confirm('Disconnect {{ $connection->platform }}? {{ $connection->driver === 'report_ingest' ? 'New CSV imports will stop.' : 'Connected platform features will stop.' }}')">
                             @csrf @method('DELETE')
                             <button class="btn sm danger" type="submit">Disconnect</button>
                         </form>
@@ -225,6 +242,34 @@
                     </div>
                 </div>
                 <button class="btn primary" type="submit">Connect Blinkit</button>
+            </form>
+
+            <form method="POST" action="{{ route('app.settings.connections.report') }}" style="border-top:1px dashed var(--line);padding-top:16px;margin-top:16px">
+                @csrf
+                <div style="font-weight:700;margin-bottom:6px">Enable marketplace CSV report feeds</div>
+                <div class="form-hint" style="margin-bottom:10px">Enable a CSV feed for a workspace and upload daily exports in SalesPilot → Marketplace reports. This is a fallback for API outages and the standard route for channels without a supported API. No marketplace password or API key is requested.</div>
+                <div class="form-row cols-3">
+                    <div>
+                        <label class="fl">Marketplace</label>
+                        <select class="input" name="platform" required>
+                            <option value="" disabled selected>Select a marketplace</option>
+                            @foreach($platforms as $platformCode => $platform)
+                                @if($platformCode === 'blinkit' || in_array($platform['driver'] ?? '', ['report_ingest', 'shopify_api'], true))
+                                    <option value="{{ $platformCode }}">{{ $platform['name'] }}</option>
+                                @endif
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="fl">Workspace</label>
+                        <select class="input" name="workspace_id" required>
+                            @foreach($organization->workspaces as $workspace)
+                                <option value="{{ $workspace->id }}">{{ $workspace->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div style="align-self:end"><button class="btn" type="submit">Enable CSV feed</button></div>
+                </div>
             </form>
         @endcan
     </div>

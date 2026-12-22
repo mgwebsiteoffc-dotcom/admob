@@ -5,6 +5,7 @@ namespace App\Http\Controllers\App;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\PlatformConnection;
+use App\Models\RazorpayGatewaySetting;
 use App\Models\Workspace;
 use App\Models\MetaWhatsAppConnection;
 use App\Services\Blinkit\BlinkitClient;
@@ -161,6 +162,133 @@ class SettingsController extends Controller
         }
     }
 
+    public function testBlinkitConnection(PlatformConnection $connection): RedirectResponse
+    {
+        abort_unless($connection->platform === 'blinkit', 404);
+        $baseUrl = (string) ($connection->base_url ?: config('qcomos.blinkit.sandbox_base'));
+        $endpoint = $this->safeBlinkitDiagnosticEndpoint($baseUrl);
+        if ($endpoint === null) {
+            return back()->with('blinkit_diagnostic', [
+                'level' => 'error', 'endpoint' => 'Not shown: configured endpoint is invalid', 'http_status' => null,
+                'message' => 'The saved Blinkit endpoint is not a valid HTTPS Blinkit API base URL. Reconnect using the brand-issued address.',
+                'checked_at' => now()->toDateTimeString(),
+            ]);
+        }
+
+        try {
+            if (! $connection->apiKey()) {
+                return back()->with('blinkit_diagnostic', [
+                    'level' => 'error', 'endpoint' => $endpoint, 'http_status' => null,
+                    'message' => 'No saved Blinkit key is available for this account. Reconnect the account to run a test.',
+                    'checked_at' => now()->toDateTimeString(),
+                ]);
+            }
+            $client = BlinkitClient::for($connection);
+            $endpoint = $client->configEndpoint();
+            $result = $client->validateKey();
+            if (! $result['valid']) {
+                $connection->markError('Blinkit /config returned HTTP 401.');
+                return back()->with('blinkit_diagnostic', [
+                    'level' => 'error', 'endpoint' => $endpoint, 'http_status' => 401,
+                    'message' => 'Blinkit rejected the request. The documented x-api-key header was sent; verify environment access with Blinkit.',
+                    'checked_at' => now()->toDateTimeString(),
+                ]);
+            }
+
+            $connection->markSynced();
+            return back()->with('blinkit_diagnostic', [
+                'level' => 'success', 'endpoint' => $endpoint, 'http_status' => $result['http_status'] ?? 200,
+                'message' => 'Blinkit configuration endpoint responded successfully.',
+                'checked_at' => now()->toDateTimeString(),
+            ]);
+        } catch (BlinkitApiException $e) {
+            report($e);
+            $connection->markError('Blinkit API returned HTTP '.$e->status.'.');
+            $message = match ($e->status) {
+                403 => 'Blinkit says this advertiser account is not active.',
+                404 => 'The configuration endpoint was not found. Check the brand-issued base URL and /adservice/api/v1 path.',
+                429 => 'Blinkit rate-limited the check. Wait briefly and retry.',
+                500, 502, 503, 504 => 'Blinkit is temporarily unavailable.',
+                default => 'Blinkit returned an API error. Check the selected environment and brand-issued base URL.',
+            };
+            return back()->with('blinkit_diagnostic', [
+                'level' => 'error', 'endpoint' => $endpoint, 'http_status' => $e->status,
+                'message' => $message, 'checked_at' => now()->toDateTimeString(),
+            ]);
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            report($e);
+            $connection->markError('Blinkit network connection failed.');
+            return back()->with('blinkit_diagnostic', [
+                'level' => 'error', 'endpoint' => $endpoint, 'http_status' => null,
+                'message' => 'No HTTP response was received (network, DNS, TLS, or timeout).',
+                'checked_at' => now()->toDateTimeString(),
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+            $connection->markError('Blinkit diagnostic failed before an HTTP response.');
+            return back()->with('blinkit_diagnostic', [
+                'level' => 'error', 'endpoint' => $endpoint, 'http_status' => null,
+                'message' => 'The diagnostic failed before a valid HTTP response. Check the Laravel log using the timestamp below.',
+                'checked_at' => now()->toDateTimeString(),
+            ]);
+        }
+    }
+
+    public function enableReportConnection(Request $request): RedirectResponse
+    {
+        $reportPlatforms = collect(config('qcomos.platforms', []))
+            ->filter(fn (array $platform, string $key) => $key === 'blinkit' || in_array($platform['driver'] ?? '', ['report_ingest', 'shopify_api'], true))
+            ->keys()->all();
+        $data = $request->validate([
+            'platform' => ['required', 'string', 'in:'.implode(',', $reportPlatforms)],
+            'workspace_id' => ['required', 'integer'],
+        ]);
+        $organizationId = (int) app('currentOrganization')->id;
+        $workspace = Workspace::query()->whereKey($data['workspace_id'])->firstOrFail();
+        abort_unless((int) $workspace->organization_id === $organizationId, 404);
+        $connection = PlatformConnection::updateOrCreate(
+            [
+                'organization_id' => $organizationId,
+                'workspace_id' => $workspace->id,
+                'platform' => $data['platform'],
+                'environment' => 'csv',
+            ],
+            [
+                'driver' => 'report_ingest',
+                'status' => 'connected',
+                'settings' => ['ingest_mode' => 'csv'],
+                'created_by' => auth()->id(),
+                'last_error' => null,
+            ],
+        );
+
+        AuditLog::record('platform.report_feed_enabled', [
+            'outcome' => 'success', 'auditable_type' => PlatformConnection::class, 'auditable_id' => $connection->id,
+            'request_payload' => ['platform' => $data['platform'], 'workspace_id' => $workspace->id, 'driver' => 'report_ingest'],
+        ]);
+
+        return back()->with('status', (config('qcomos.platforms.'.$data['platform'].'.name') ?? ucfirst($data['platform'])).' CSV report feed enabled for '.$workspace->name.'.');
+    }
+
+    private function safeBlinkitDiagnosticEndpoint(string $baseUrl): ?string
+    {
+        $parts = parse_url(rtrim($baseUrl, '/'));
+        if (! is_array($parts) || strtolower($parts['scheme'] ?? '') !== 'https') return null;
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        $hostAllowed = $host === 'sandbox-brands.blinkit.dev'
+            || $host === 'blinkit.com'
+            || str_ends_with($host, '.blinkit.com');
+        if (! $hostAllowed
+            || rtrim($parts['path'] ?? '', '/') !== '/adservice/api/v1'
+            || ! empty($parts['user']) || ! empty($parts['pass'])
+            || ! empty($parts['query']) || ! empty($parts['fragment'])
+            || (isset($parts['port']) && $parts['port'] !== 443)) {
+            return null;
+        }
+
+        return 'https://'.$host.'/adservice/api/v1/config';
+    }
+
     public function disconnect(PlatformConnection $connection): RedirectResponse
     {
         $connection->update(['status' => 'disabled', 'api_key_encrypted' => null]);
@@ -175,13 +303,37 @@ class SettingsController extends Controller
     public function billing(): View
     {
         $org = app('currentOrganization');
+        $activeSubscription = $org->activeSubscription();
+        $pendingSubscription = $org->subscriptions()->where('status', 'pending')->latest()->first();
+        $recoverySubscription = $org->subscriptions()->where('status', 'past_due')->latest()->first();
+        $subscription = $activeSubscription ?? $pendingSubscription ?? $recoverySubscription;
+        $paymentRecoveryUrl = null;
+        $candidateUrl = (string) ($pendingSubscription?->razorpay_subscription_url ?? $recoverySubscription?->razorpay_subscription_url ?? $subscription?->razorpay_subscription_url ?? '');
+        $urlParts = parse_url($candidateUrl);
+        $urlHost = strtolower((string) ($urlParts['host'] ?? ''));
+        if (filter_var($candidateUrl, FILTER_VALIDATE_URL)
+            && strtolower((string) ($urlParts['scheme'] ?? '')) === 'https'
+            && ($urlHost === 'rzp.io' || $urlHost === 'razorpay.com' || str_ends_with($urlHost, '.razorpay.com'))
+            && empty($urlParts['user']) && empty($urlParts['pass'])) {
+            $paymentRecoveryUrl = $candidateUrl;
+        }
+
+        $razorpayGateway = RazorpayGatewaySetting::query()->where('is_enabled', true)->first();
+        $renewalPlanCodes = $razorpayGateway && filled($razorpayGateway->webhook_secret)
+            ? array_keys($razorpayGateway->subscription_plan_ids ?? [])
+            : [];
         return view('app.settings.billing', [
             'organization' => $org,
             'plan' => $org->plan(),
             'plans' => config('qcomos.plans'),
             'invoices' => $org->invoices()->latest()->get(),
-            'subscription' => $org->activeSubscription(),
-            'razorpayEnabled' => \App\Models\RazorpayGatewaySetting::query()->where('is_enabled', true)->exists(),
+            'paymentEvents' => \App\Models\RazorpayPaymentEvent::where('organization_id', $org->id)->latest()->limit(50)->get(),
+            'subscription' => $subscription,
+            'pendingSubscription' => $pendingSubscription,
+            'recoverySubscription' => $recoverySubscription,
+            'paymentRecoveryUrl' => $paymentRecoveryUrl,
+            'renewalPlanCodes' => $renewalPlanCodes,
+            'razorpayEnabled' => (bool) $razorpayGateway,
         ]);
     }
 

@@ -60,6 +60,56 @@ class BlinkitConnectionSettingsTest extends TestCase
         $this->assertDatabaseMissing('platform_connections', ['workspace_id' => $workspace->id]);
     }
 
+    public function test_saved_blinkit_connection_can_be_diagnosed_without_resubmitting_its_key(): void
+    {
+        [$user, $workspace] = $this->ownerAndWorkspace();
+        $connection = PlatformConnection::withoutGlobalScopes()->create([
+            'organization_id' => $user->organization_id,
+            'workspace_id' => $workspace->id,
+            'platform' => 'blinkit',
+            'environment' => 'sandbox',
+            'base_url' => 'https://sandbox-brands.blinkit.dev/adservice/api/v1',
+            'status' => 'error',
+        ]);
+        $connection->setApiKey('sandbox-test-key-1234');
+        $connection->save();
+        Http::fake(['*' => Http::response(['data' => ['assets' => ['PRODUCT_LISTING']]], 200)]);
+
+        $this->actingAs($user)
+            ->post(route('app.settings.connections.test', $connection))
+            ->assertRedirect()
+            ->assertSessionHas('blinkit_diagnostic.http_status', 200)
+            ->assertSessionHas('blinkit_diagnostic.endpoint', 'https://sandbox-brands.blinkit.dev/adservice/api/v1/config');
+
+        Http::assertSent(fn ($request) => $request->url() === 'https://sandbox-brands.blinkit.dev/adservice/api/v1/config'
+            && $request->hasHeader('x-api-key', 'sandbox-test-key-1234'));
+        $this->assertDatabaseHas('platform_connections', ['id' => $connection->id, 'status' => 'connected']);
+    }
+
+    public function test_diagnostic_hides_credentials_embedded_in_an_invalid_legacy_url(): void
+    {
+        [$user, $workspace] = $this->ownerAndWorkspace();
+        $connection = PlatformConnection::withoutGlobalScopes()->create([
+            'organization_id' => $user->organization_id,
+            'workspace_id' => $workspace->id,
+            'platform' => 'blinkit',
+            'environment' => 'sandbox',
+            'base_url' => 'https://user:secret@sandbox-brands.blinkit.dev/adservice/api/v1?token=do-not-show',
+            'status' => 'error',
+        ]);
+        $connection->setApiKey('sandbox-test-key-1234');
+        $connection->save();
+        Http::fake();
+
+        $this->actingAs($user)
+            ->post(route('app.settings.connections.test', $connection))
+            ->assertRedirect()
+            ->assertSessionHas('blinkit_diagnostic.endpoint', 'Not shown: configured endpoint is invalid')
+            ->assertSessionHas('blinkit_diagnostic.message', fn ($message) => ! str_contains($message, 'secret'));
+
+        Http::assertNothingSent();
+    }
+
     public function test_sandbox_probe_uses_documented_base_url_and_api_key_header(): void
     {
         [$user, $workspace] = $this->ownerAndWorkspace();

@@ -26,6 +26,7 @@ class BlinkitClient
     private string $apiKey;
     private int $timeout;
     private BlinkitRateLimiter $limiter;
+    private ?int $lastHttpStatus = null;
 
     public function __construct(private readonly PlatformConnection $connection)
     {
@@ -66,6 +67,8 @@ class BlinkitClient
 
             return [
                 'valid' => true,
+                'http_status' => $this->lastHttpStatus,
+                'endpoint' => $this->configEndpoint(),
                 'remote_name' => $config['brand_name'] ?? $config['account_name'] ?? null,
                 'campaign_types' => $config['assets'] ?? [],
             ];
@@ -76,11 +79,16 @@ class BlinkitClient
                     'path' => '/config',
                     'status' => 401,
                 ]);
-                return ['valid' => false, 'http_status' => 401, 'remote_name' => null, 'campaign_types' => []];
+                return ['valid' => false, 'http_status' => 401, 'endpoint' => $this->configEndpoint(), 'remote_name' => null, 'campaign_types' => []];
             }
 
             throw $e;
         }
+    }
+
+    public function configEndpoint(): string
+    {
+        return $this->baseUrl.'/config';
     }
 
     public function config(): array
@@ -328,6 +336,7 @@ class BlinkitClient
 
         $response = $this->request()->get($this->baseUrl.$path, $query);
         $status = $response->status();
+        $this->lastHttpStatus = $status;
 
         if ($status === 204) {
             return $allowNoContent ? ['data' => null, 'pagination' => null] : [];

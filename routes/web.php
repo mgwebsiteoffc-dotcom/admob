@@ -12,6 +12,7 @@ use App\Http\Controllers\App\SettingsController;
 use App\Http\Controllers\App\SupportController;
 use App\Http\Controllers\App\TeamController;
 use App\Http\Controllers\App\MetaWhatsAppSettingsController;
+use App\Http\Controllers\App\MarketplaceChannelReportController;
 use App\Http\Controllers\App\RazorpayBillingController;
 use App\Http\Controllers\App\WhatsAppAutomationController;
 use App\Http\Controllers\SuperAdmin\RazorpaySettingsController;
@@ -96,8 +97,12 @@ Route::prefix('app')->name('app.')->middleware(['auth', 'tenant'])->group(functi
             Route::get('template', [SalesDashboardController::class, 'template'])->name('template');
             Route::get('backup', [SalesDashboardController::class, 'backup'])->name('backup');
             Route::post('import', [SalesDashboardController::class, 'import'])->name('import');
+            Route::get('channels', [MarketplaceChannelReportController::class, 'index'])->name('channels');
+            Route::get('channels/template', [MarketplaceChannelReportController::class, 'template'])->name('channels.template');
+            Route::post('channels/import', [MarketplaceChannelReportController::class, 'import'])->middleware('can:manage-tenant')->name('channels.import');
             Route::get('whatsapp-automation', [WhatsAppAutomationController::class, 'index'])->name('whatsapp-automation');
             Route::post('whatsapp-automation', [WhatsAppAutomationController::class, 'save'])->middleware('can:manage-tenant')->name('whatsapp-automation.save');
+            Route::post('whatsapp-automation/test', [WhatsAppAutomationController::class, 'simulate'])->middleware('can:manage-tenant')->name('whatsapp-automation.test');
             Route::patch('whatsapp-automation/{workflow}/toggle', [WhatsAppAutomationController::class, 'toggle'])->middleware('can:manage-tenant')->name('whatsapp-automation.toggle');
         });
 
@@ -162,6 +167,8 @@ Route::prefix('app')->name('app.')->middleware(['auth', 'tenant'])->group(functi
     Route::delete('settings/connections/meta-whatsapp', [MetaWhatsAppSettingsController::class, 'disconnect'])->middleware('can:manage-tenant')->name('settings.connections.meta-whatsapp.destroy');
     Route::post('settings/workspaces', [SettingsController::class, 'storeWorkspace'])->middleware('can:manage-tenant')->name('settings.workspaces.store');
     Route::post('settings/connections/blinkit', [SettingsController::class, 'connectBlinkit'])->middleware('can:manage-tenant')->name('settings.connections.blinkit');
+    Route::post('settings/connections/report-feed', [SettingsController::class, 'enableReportConnection'])->middleware('can:manage-tenant')->name('settings.connections.report');
+    Route::post('settings/connections/{connection}/test', [SettingsController::class, 'testBlinkitConnection'])->middleware('can:manage-tenant')->name('settings.connections.test');
     Route::delete('settings/connections/{connection}', [SettingsController::class, 'disconnect'])->middleware('can:manage-tenant')->name('settings.connections.destroy');
 
     Route::get('billing', [SettingsController::class, 'billing'])->name('billing');

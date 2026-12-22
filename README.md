@@ -71,16 +71,17 @@ The core product and tenant-isolation flows are present, but these items still n
 php artisan queue:work              # jobs: Blinkit sync, metrics, webhooks
 php artisan schedule:work           # sync every 15m, metrics 05:30 IST, automation 5m, billing daily
 php artisan qcomos:sync-blinkit     # manual full campaign sync
+php artisan qcomos:deploy-check     # migration/table/config health before enabling integrations
 php artisan test                    # feature + unit suite (SQLite in-memory)
 ```
 
 ## Razorpay billing & WhatsApp flows
 
 - Configure Razorpay in **Superadmin → Razorpay billing**. Key and webhook secrets are encrypted using the Laravel application key; leave a saved secret blank to retain it. Do not put live credentials in source control or chat.
-- Register `https://<your-domain>/api/webhooks/razorpay` with the `payment.captured` event and use the same webhook signing secret in Superadmin. Checkout verifies the payment signature and confirms capture server-to-server before activating the paid plan.
+- Register `https://<your-domain>/api/webhooks/razorpay` for `payment.captured`, `payment.failed`, `subscription.activated`, `subscription.charged`, `subscription.halted`, and `subscription.cancelled`; use the same webhook signing secret in Superadmin. One-time checkout verifies capture server-to-server. Automatic monthly renewal requires a Razorpay monthly plan for each paid QcomOS plan, with the GST-inclusive INR amount, mapped in Superadmin; the mapping is checked before subscription checkout. Unmapped plans retain one-time checkout.
 - Apply the new migrations before enabling checkout. Test mode should be exercised with Razorpay test credentials before switching to live mode.
 - Superadmins can configure the OpenAI model and API key under **AI assistant**. The key is encrypted at rest and is never displayed again. Customer message text is sent to OpenAI for intent, product, city, and language interpretation only; phone numbers and email addresses are redacted first. Enable the assistant only after reviewing the provider's data-processing terms.
-- Tenant admins can build Meta WhatsApp flows from **SalesPilot → WhatsApp flows**. A matching flow sends its configured reply steps. Otherwise, the AI interprets a customer request and QcomOS looks up verified availability from the latest saved inventory snapshot, replying in English or Hindi. The model does not receive inventory or sales records and cannot invent stock figures. Sales totals and other internal metrics are not exposed to customer numbers. When AI is unavailable, deterministic product/SKU matching remains as a fallback. Run outcomes appear in the reports table. The tenant must already have an active Meta WhatsApp Cloud API connection.
+- Tenant admins can build Meta WhatsApp flows from **SalesPilot → WhatsApp flows**, using message-keyword triggers, reply steps, and case-insensitive if/else phrase conditions with separate branch replies. The **Test a flow** panel evaluates a saved flow against sample text without contacting WhatsApp or changing live-run counts. Live run reports show sent, failed, and unanswered/handoff outcomes; daily counters are tenant-scoped. Otherwise, the AI interprets a customer request and QcomOS looks up verified catalog prices or the latest saved inventory availability, replying in English or Hindi. The model does not receive inventory or sales records and cannot invent stock figures. Sales totals and other internal metrics are not exposed to customer numbers. When AI is unavailable, deterministic product/SKU matching remains as a fallback. The tenant must already have an active Meta WhatsApp Cloud API connection.
 - This flow builder uses Meta's official WhatsApp Business Platform and remains separate from the scheduled daily team summary and its selected recipients.
 
 ## Layout

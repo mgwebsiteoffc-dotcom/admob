@@ -27,6 +27,9 @@ class RazorpaySettingsController extends Controller
             'key_id' => ['required', 'string', 'max:100', 'regex:/^rzp_(test|live)_[A-Za-z0-9]+$/'],
             'is_live' => ['nullable', 'boolean'],
             'is_enabled' => ['nullable', 'boolean'],
+            'subscription_plan_ids' => ['nullable', 'array'],
+            'subscription_plan_ids.*' => ['nullable', 'string', 'max:100', 'regex:/^plan_[A-Za-z0-9]+$/'],
+
         ]);
         $settings = RazorpayGatewaySetting::query()->first();
         if ($secret !== '' && strlen($secret) < 8) {
@@ -51,6 +54,12 @@ class RazorpaySettingsController extends Controller
         if ($webhookSecret !== '') $settings->webhook_secret = $webhookSecret;
         $settings->is_live = $isLive;
         $settings->is_enabled = $request->boolean('is_enabled');
+        $paidPlanCodes = collect(config('qcomos.plans'))->filter(fn (array $plan) => (int) ($plan['price'] ?? 0) > 0)->keys();
+        $settings->subscription_plan_ids = collect($data['subscription_plan_ids'] ?? [])
+            ->only($paidPlanCodes)
+            ->map(fn ($planId) => trim((string) $planId))
+            ->filter(fn ($planId) => $planId !== '')
+            ->all();
         $settings->save();
         AuditLog::record('billing.razorpay_settings_updated', ['outcome' => 'success', 'request_payload' => ['is_live' => $isLive, 'is_enabled' => $settings->is_enabled]]);
         return back()->with('status', 'Razorpay settings saved. Secret fields are encrypted at rest and are never shown again.');

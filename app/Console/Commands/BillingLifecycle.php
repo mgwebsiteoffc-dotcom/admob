@@ -36,13 +36,41 @@ class BillingLifecycle extends Command
         $suspend = Organization::withoutGlobalScopes()
             ->where('status', 'past_due')
             ->where('trial_ends_at', '<', now()->subDays($graceDays))
+            ->whereDoesntHave('subscriptions', function ($query) {
+                $query->where('status', 'past_due')->whereNotNull('grace_ends_at')->where('grace_ends_at', '>', now());
+            })
             ->get();
 
         foreach ($suspend as $org) {
             $org->update(['status' => 'suspended', 'suspended_at' => now(), 'suspension_reason' => 'Trial expired and invoice unpaid after grace period.']);
         }
 
-        $this->info(sprintf('Trials expired: %d, suspended: %d.', $expired->count(), $suspend->count()));
+        $paymentGraceExpired = Subscription::withoutGlobalScopes()
+            ->where('status', 'past_due')
+            ->whereNotNull('grace_ends_at')
+            ->where('grace_ends_at', '<', now())
+            ->get();
+        $paymentSuspended = 0;
+        foreach ($paymentGraceExpired->groupBy('organization_id') as $organizationId => $subscriptions) {
+            $hasActiveCoverage = Subscription::withoutGlobalScopes()
+                ->where('organization_id', $organizationId)
+                ->whereIn('status', ['active', 'trialing'])
+                ->where(function ($query) {
+                    $query->whereNull('current_period_end')->orWhere('current_period_end', '>', now());
+                })->exists();
+            if ($hasActiveCoverage) continue;
+            $org = Organization::withoutGlobalScopes()->find($organizationId);
+            $hasCurrentPlanDebt = $org && $subscriptions->contains(fn (Subscription $subscription) => $subscription->plan_code === $org->plan_code);
+            if ($hasCurrentPlanDebt && $org->status !== 'suspended') {
+                $org->update([
+                    'status' => 'suspended', 'suspended_at' => now(),
+                    'suspension_reason' => 'Razorpay renewal remained unpaid after the billing grace period.',
+                ]);
+                $paymentSuspended++;
+            }
+        }
+
+        $this->info(sprintf('Trials expired: %d, suspended after trial grace: %d, suspended after payment grace: %d.', $expired->count(), $suspend->count(), $paymentSuspended));
 
         return self::SUCCESS;
     }

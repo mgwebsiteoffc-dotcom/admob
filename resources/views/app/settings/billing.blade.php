@@ -9,6 +9,23 @@
     <a href="{{ route('app.billing') }}" class="active">Billing</a>
 </div>
 
+@if($recoverySubscription)
+<div class="flash err" role="alert" style="justify-content:space-between;align-items:center">
+    <div><strong>Payment needs attention for {{ config('qcomos.plans.'.$recoverySubscription->plan_code.'.name', $recoverySubscription->plan_code) }}.</strong> This subscription is past due{{ $recoverySubscription->grace_ends_at ? ' · service grace period ends '.$recoverySubscription->grace_ends_at->format('d M Y') : '' }}. Retry securely to restore billing.</div>
+    @can('manage-billing')
+        @if($paymentRecoveryUrl)
+            <a class="btn primary" href="{{ $paymentRecoveryUrl }}" target="_blank" rel="noopener noreferrer">Resume secure payment</a>
+        @elseif($razorpayEnabled)
+            <button class="btn primary razorpay-plan-btn" type="button" data-plan="{{ $recoverySubscription->plan_code }}">Retry payment</button>
+        @endif
+    @endcan
+</div>
+@endif
+
+@if($pendingSubscription)
+<div class="flash" role="status"><div><strong>Subscription checkout started.</strong> Payment confirmation is pending. This page updates after Razorpay confirms the subscription.</div>@if($paymentRecoveryUrl)<a class="btn sm" href="{{ $paymentRecoveryUrl }}" target="_blank" rel="noopener noreferrer">Continue secure checkout</a>@elseif($razorpayEnabled && auth()->user()?->can('manage-billing'))<button class="btn sm razorpay-plan-btn" type="button" data-plan="{{ $pendingSubscription->plan_code }}">Continue checkout</button>@endif</div>
+@endif
+
 @if($subscription)
 <div class="card" style="margin-bottom:20px">
     <div class="card-body" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">
@@ -21,7 +38,7 @@
             <div style="margin-top:6px"><x-status-badge :value="$subscription->status" /></div>
         </div>
         <div>
-            <div class="label" style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Renews</div>
+            <div class="label" style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">{{ $subscription->razorpay_subscription_id ? 'Next renewal' : 'Access through' }}</div>
             <div style="font-weight:600;margin-top:6px">{{ $subscription->current_period_end?->format('d M Y') ?? '—' }}</div>
         </div>
         @if($organization->isTrialing())
@@ -49,10 +66,10 @@
                 <li>{{ implode(', ', array_map(fn ($product) => config('qcomos.products.'.$product, ucfirst($product)), array_slice($p['products'], 0, 3))) }}</li>
                 @if(($p['recon_orders'] ?? 0) > 0)<li>{{ $p['recon_orders'] >= PHP_INT_MAX ? 'Unlimited' : number_format($p['recon_orders']) }} reconciled orders/mo</li>@endif
             </ul>
-            @if($organization->plan_code !== $code && $code !== 'enterprise')
+            @if($organization->plan_code !== $code && $code !== 'enterprise' && ! $pendingSubscription)
                 @if((int) $p['price'] > 0)
                     <button class="btn razorpay-plan-btn {{ $p['price'] > $plan['price'] ? 'primary' : '' }}" type="button" data-plan="{{ $code }}" style="width:100%;justify-content:center" {{ $razorpayEnabled ? '' : 'disabled' }}>
-                        {{ $razorpayEnabled ? (($p['price'] > $plan['price'] ? 'Upgrade' : 'Switch').' to '.$p['name']) : 'Online payment unavailable' }}
+                        {{ ! $razorpayEnabled ? 'Online payment unavailable' : (in_array($code, $renewalPlanCodes, true) ? (($p['price'] > $plan['price'] ? 'Subscribe to' : 'Switch to').' '.$p['name']) : 'Pay for one month of '.$p['name']) }}
                     </button>
                 @else
                     <form method="POST" action="{{ route('app.billing.plan') }}">
@@ -71,7 +88,7 @@
     <div class="card-head"><h2>Invoices</h2></div>
     <div class="table-wrap">
         <table class="tbl">
-            <thead><tr><th>Number</th><th>Period</th><th class="num">Subtotal</th><th class="num">GST (18%)</th><th class="num">Total</th><th>Status</th><th>Due</th></tr></thead>
+            <thead><tr><th>Invoice</th><th>Period</th><th class="num">Subtotal</th><th class="num">GST (18%)</th><th class="num">Total</th><th>Status</th><th>Payment reference</th><th>Paid / due</th></tr></thead>
             <tbody>
             @forelse($invoices as $invoice)
                 <tr>
@@ -81,10 +98,34 @@
                     <td class="num">₹{{ number_format($invoice->tax) }}</td>
                     <td class="num strong">₹{{ number_format($invoice->total) }}</td>
                     <td><x-status-badge :value="$invoice->isOverdue() ? 'overdue' : $invoice->status" /></td>
-                    <td class="dim">{{ $invoice->due_at?->format('d M Y') ?? '—' }}</td>
+                    <td class="mono" style="font-size:11px">{{ $invoice->razorpay_payment_id ?? '—' }}</td>
+                    <td class="dim">{{ $invoice->paid_at?->format('d M Y') ?? ($invoice->due_at?->format('d M Y') ?? '—') }}</td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="empty"><div class="big">No invoices yet</div>Invoices are issued at the start of each billing period.</td></tr>
+                <tr><td colspan="8" class="empty"><div class="big">No invoices yet</div>Invoices are issued at the start of each billing period.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mt-lg">
+    <div class="card-head"><h2>Payment history</h2><span class="sub">Recent captured payments and failed attempts</span></div>
+    <div class="table-wrap">
+        <table class="tbl">
+            <thead><tr><th>Date</th><th>Payment reference</th><th>Plan</th><th class="num">Amount</th><th>Status</th><th>Details</th></tr></thead>
+            <tbody>
+            @forelse($paymentEvents as $paymentEvent)
+                <tr>
+                    <td class="dim">{{ ($paymentEvent->paid_at ?? $paymentEvent->created_at)?->format('d M Y H:i') ?? '—' }}</td>
+                    <td class="mono">{{ $paymentEvent->razorpay_payment_id }}</td>
+                    <td>{{ $paymentEvent->plan_code ? (config('qcomos.plans.'.$paymentEvent->plan_code.'.name') ?? $paymentEvent->plan_code) : 'Plan payment' }}</td>
+                    <td class="num">₹{{ number_format($paymentEvent->amount / 100, 2) }}</td>
+                    <td><x-status-badge :value="$paymentEvent->status" /></td>
+                    <td class="dim">{{ $paymentEvent->failure_description ? \Illuminate\Support\Str::limit($paymentEvent->failure_description, 180) : '—' }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="6" class="empty"><div class="big">No payment attempts yet</div>Payment attempts and renewal outcomes will appear here.</td></tr>
             @endforelse
             </tbody>
         </table>
@@ -102,8 +143,13 @@ document.querySelectorAll('.razorpay-plan-btn').forEach((button) => button.addEv
             body: JSON.stringify({plan_code: button.dataset.plan})
         });
         const order = await orderResponse.json(); if (!orderResponse.ok) throw new Error(order.message || 'Could not start checkout.');
-        const checkout = new Razorpay({key:order.key, amount:order.amount, currency:order.currency, name:order.name, description:order.description, order_id:order.order_id,
+        const checkout = new Razorpay({key:order.key, amount:order.amount, currency:order.currency, name:order.name, description:order.description,
+            ...(order.mode === 'subscription' ? {subscription_id:order.subscription_id} : {order_id:order.order_id}),
             handler: async (payment) => {
+                if (order.mode === 'subscription') {
+                    alert('Payment submitted. Razorpay will confirm your subscription shortly; refresh Billing in a moment.');
+                    window.location.reload(); return;
+                }
                 try {
                     const verified = await fetch(@json(route('app.billing.razorpay.verify')), {
                         method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrf},
