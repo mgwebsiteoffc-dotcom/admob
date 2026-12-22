@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'meta' => [
+        'graph_api_version' => env('META_GRAPH_API_VERSION'),
+        'whatsapp_app_secret' => env('META_WHATSAPP_APP_SECRET'),
+        'whatsapp_verify_token' => env('META_WHATSAPP_VERIFY_TOKEN'),
+    ],
     'postmark' => ['token' => env('POSTMARK_TOKEN')],
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),

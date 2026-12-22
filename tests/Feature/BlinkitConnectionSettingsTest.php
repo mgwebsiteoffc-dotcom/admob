@@ -72,7 +72,7 @@ class BlinkitConnectionSettingsTest extends TestCase
         ], 200)]);
 
         $this->actingAs($user)->post(route('app.settings.connections.blinkit'), [
-            'api_key' => 'correct-live-key-1234',
+            'api_key' => "  correct-live-key-1234\n",
             'environment' => 'production',
             'workspace_id' => $workspace->id,
             'base_url' => $baseUrl,
@@ -81,7 +81,7 @@ class BlinkitConnectionSettingsTest extends TestCase
         Http::assertSent(fn ($request) => str_starts_with(
             $request->url(),
             'https://acme.brands.blinkit.com/adservice/api/v1/config'
-        ));
+        ) && $request->hasHeader('x-api-key', 'correct-live-key-1234'));
 
         $this->assertDatabaseHas('platform_connections', [
             'workspace_id' => $workspace->id,

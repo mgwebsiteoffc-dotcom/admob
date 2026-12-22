@@ -3,6 +3,7 @@
 use App\Http\Controllers\App\AutomationController;
 use App\Http\Controllers\App\CampaignController;
 use App\Http\Controllers\App\DashboardController;
+use App\Http\Controllers\App\InventoryController;
 use App\Http\Controllers\App\ReconciliationController;
 use App\Http\Controllers\App\ProductHubController;
 use App\Http\Controllers\App\ReportController;
@@ -10,6 +11,12 @@ use App\Http\Controllers\App\SalesDashboardController;
 use App\Http\Controllers\App\SettingsController;
 use App\Http\Controllers\App\SupportController;
 use App\Http\Controllers\App\TeamController;
+use App\Http\Controllers\App\MetaWhatsAppSettingsController;
+use App\Http\Controllers\App\RazorpayBillingController;
+use App\Http\Controllers\App\WhatsAppAutomationController;
+use App\Http\Controllers\SuperAdmin\RazorpaySettingsController;
+use App\Http\Controllers\SuperAdmin\AiSettingsController;
+use App\Http\Controllers\App\OnboardingTourController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SuperAdmin\BlogPostController;
@@ -47,12 +54,13 @@ Route::get('robots.txt', [SiteController::class, 'robots'])->name('site.robots')
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('login', [AuthController::class, 'login'])->name('login.attempt');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
     Route::get('register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('register', [AuthController::class, 'register'])->name('register.store');
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
 });
 
 Route::post('logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::post('onboarding/tour/complete', [OnboardingTourController::class, 'complete'])->middleware(['auth', 'throttle:10,1'])->name('onboarding.complete');
 
 /*
 |--------------------------------------------------------------------------
@@ -81,8 +89,16 @@ Route::prefix('app')->name('app.')->middleware(['auth', 'tenant'])->group(functi
         // SalesPilot
         Route::middleware('product:salespilot')->prefix('sales')->name('sales.')->group(function () {
             Route::get('/', [SalesDashboardController::class, 'index'])->name('dashboard');
+            Route::get('inventory', [InventoryController::class, 'index'])->name('inventory');
+            Route::get('inventory/backup', [InventoryController::class, 'backup'])->name('inventory.backup');
+            Route::get('inventory/template', [InventoryController::class, 'template'])->name('inventory.template');
+            Route::post('inventory/import', [InventoryController::class, 'import'])->name('inventory.import');
             Route::get('template', [SalesDashboardController::class, 'template'])->name('template');
+            Route::get('backup', [SalesDashboardController::class, 'backup'])->name('backup');
             Route::post('import', [SalesDashboardController::class, 'import'])->name('import');
+            Route::get('whatsapp-automation', [WhatsAppAutomationController::class, 'index'])->name('whatsapp-automation');
+            Route::post('whatsapp-automation', [WhatsAppAutomationController::class, 'save'])->middleware('can:manage-tenant')->name('whatsapp-automation.save');
+            Route::patch('whatsapp-automation/{workflow}/toggle', [WhatsAppAutomationController::class, 'toggle'])->middleware('can:manage-tenant')->name('whatsapp-automation.toggle');
         });
 
         // Advertising (AdPilot)
@@ -142,12 +158,16 @@ Route::prefix('app')->name('app.')->middleware(['auth', 'tenant'])->group(functi
 
     Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::patch('settings/organization', [SettingsController::class, 'updateOrganization'])->middleware('can:manage-tenant')->name('settings.organization');
+    Route::post('settings/connections/meta-whatsapp', [MetaWhatsAppSettingsController::class, 'save'])->middleware('can:manage-tenant')->name('settings.connections.meta-whatsapp');
+    Route::delete('settings/connections/meta-whatsapp', [MetaWhatsAppSettingsController::class, 'disconnect'])->middleware('can:manage-tenant')->name('settings.connections.meta-whatsapp.destroy');
     Route::post('settings/workspaces', [SettingsController::class, 'storeWorkspace'])->middleware('can:manage-tenant')->name('settings.workspaces.store');
     Route::post('settings/connections/blinkit', [SettingsController::class, 'connectBlinkit'])->middleware('can:manage-tenant')->name('settings.connections.blinkit');
     Route::delete('settings/connections/{connection}', [SettingsController::class, 'disconnect'])->middleware('can:manage-tenant')->name('settings.connections.destroy');
 
     Route::get('billing', [SettingsController::class, 'billing'])->name('billing');
     Route::post('billing/plan', [SettingsController::class, 'changePlan'])->middleware('can:manage-billing')->name('billing.plan');
+    Route::post('billing/razorpay/order', [RazorpayBillingController::class, 'createOrder'])->middleware('can:manage-billing')->name('billing.razorpay.order');
+    Route::post('billing/razorpay/verify', [RazorpayBillingController::class, 'verify'])->middleware('can:manage-billing')->name('billing.razorpay.verify');
 
     Route::get('support', [SupportController::class, 'index'])->name('support.index');
     Route::post('support', [SupportController::class, 'store'])->name('support.store');
@@ -206,6 +226,10 @@ Route::prefix('superadmin')->name('superadmin.')->middleware(['auth', 'superadmi
     Route::delete('announcements/{announcement}', [OperationsController::class, 'destroyAnnouncement'])->name('announcements.destroy');
     Route::get('jobs', [OperationsController::class, 'jobs'])->name('jobs');
     Route::post('jobs/{job}/retry', [OperationsController::class, 'retryJob'])->name('jobs.retry');
+    Route::get('ai-settings', [AiSettingsController::class, 'edit'])->name('ai-settings');
+    Route::put('ai-settings', [AiSettingsController::class, 'update'])->name('ai-settings.update');
+    Route::get('billing/razorpay', [RazorpaySettingsController::class, 'edit'])->name('billing.razorpay');
+    Route::put('billing/razorpay', [RazorpaySettingsController::class, 'update'])->name('billing.razorpay.update');
     Route::get('feature-flags', [OperationsController::class, 'featureFlags'])->name('feature-flags');
     Route::patch('feature-flags/{flag}', [OperationsController::class, 'toggleFlag'])->name('feature-flags.toggle');
 });

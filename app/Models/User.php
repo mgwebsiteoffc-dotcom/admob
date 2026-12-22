@@ -24,6 +24,8 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
             'invited_at' => 'datetime',
             'accepted_at' => 'datetime',
+            'tour_completed_version' => 'integer',
+            'tour_completed_at' => 'datetime',
             'password' => 'hashed',
             'is_superadmin' => 'boolean',
             'is_active' => 'boolean',

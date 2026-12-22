@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\PlatformConnection;
 use App\Models\Workspace;
+use App\Models\MetaWhatsAppConnection;
 use App\Services\Blinkit\BlinkitClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,11 +17,15 @@ class SettingsController extends Controller
 {
     public function index(): View
     {
+        $organization = app('currentOrganization')->load('workspaces');
+
         return view('app.settings.index', [
-            'organization' => app('currentOrganization')->load('workspaces'),
+            'organization' => $organization,
             'connections' => PlatformConnection::get(),
             'platforms' => config('qcomos.platforms'),
-            'plan' => app('currentOrganization')->plan(),
+            'plan' => $organization->plan(),
+            'metaWhatsAppConnection' => MetaWhatsAppConnection::where('organization_id', $organization->id)->first(),
+            'teamMembers' => $organization->users()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'email', 'phone']),
         ]);
     }
 
@@ -72,6 +77,13 @@ class SettingsController extends Controller
             'base_url.url' => 'Enter a valid Blinkit live address.',
         ]);
 
+        // Browser copy/paste commonly adds a trailing newline or spaces to an API
+        // key. Never send that whitespace to Blinkit's authentication gateway.
+        $data['api_key'] = trim($data['api_key']);
+        if (strlen($data['api_key']) < 8) {
+            return back()->withErrors(['api_key' => 'Enter the complete Blinkit API key without surrounding spaces.']);
+        }
+
         $baseUrl = $data['environment'] === 'production'
             ? rtrim($data['base_url'], '/')
             : config('qcomos.blinkit.sandbox_base');
@@ -108,7 +120,11 @@ class SettingsController extends Controller
 
             if (! $validation['valid']) {
                 $connection->markError('Blinkit access key could not be validated.');
-                return back()->withErrors(['api_key' => 'Blinkit could not verify this access key. Check it in your Blinkit Brands account and try again.']);
+                $environmentHint = $data['environment'] === 'production'
+                    ? 'Confirm this is the live API key and the exact live address Blinkit issued for your brand.'
+                    : 'Confirm this is a sandbox/test API key; live keys do not work against the test server.';
+
+                return back()->withErrors(['api_key' => 'Blinkit returned 401 (unauthorized). '.$environmentHint]);
             }
 
             $connection->forceFill([
@@ -153,6 +169,7 @@ class SettingsController extends Controller
             'plans' => config('qcomos.plans'),
             'invoices' => $org->invoices()->latest()->get(),
             'subscription' => $org->activeSubscription(),
+            'razorpayEnabled' => \App\Models\RazorpayGatewaySetting::query()->where('is_enabled', true)->exists(),
         ]);
     }
 
@@ -180,6 +197,12 @@ class SettingsController extends Controller
     {
         $data = $request->validate(['plan_code' => ['required', 'string', 'in:'.implode(',', array_keys(config('qcomos.plans')))]]);
         $org = app('currentOrganization');
+        if (($data['plan_code'] !== 'enterprise') && (int) (config('qcomos.plans.'.$data['plan_code'].'.price') ?? 0) > 0) {
+            return back()->withErrors(['plan_code' => 'Paid plan changes must be completed through secure Razorpay checkout.']);
+        }
+        if ($data['plan_code'] === 'enterprise') {
+            return back()->withErrors(['plan_code' => 'Contact the QcomOS team for Enterprise plan setup.']);
+        }
         $org->update(['plan_code' => $data['plan_code']]);
         $org->recalculateMrr();
 

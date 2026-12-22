@@ -42,21 +42,25 @@
                 <span class="badge brand" style="position:absolute;top:14px;right:14px">Current</span>
             @endif
             <h3>{{ $p['name'] }}</h3>
-            <div class="price">{{ $code === 'enterprise' ? 'Custom' : ($p['price'] > 0 ? '₹'.number_format($p['price']) : 'Free') }}@if($code !== 'enterprise' && $p['price'] > 0)<span style="font-size:13px;font-weight:500;color:var(--muted)">/mo</span>@endif</div>
+            <div class="price">{{ $code === 'enterprise' ? 'Custom' : ($p['price'] > 0 ? '₹'.number_format($p['price']) : 'Free') }}@if($code !== 'enterprise' && $p['price'] > 0)<span style="font-size:13px;font-weight:500;color:var(--muted)">/mo</span><div style="font-size:11px;color:var(--muted);font-weight:500">+ 18% GST</div>@endif</div>
             <ul>
                 <li>{{ $p['platforms'] >= 99 ? 'Unlimited' : $p['platforms'] }} selling platform{{ $p['platforms'] === 1 ? '' : 's' }} · {{ $p['workspaces'] >= 99 ? 'Unlimited' : $p['workspaces'] }} brand workspace{{ $p['workspaces'] === 1 ? '' : 's' }}</li>
                 <li>{{ ($p['seats'] ?? 5) >= 999 ? 'Unlimited' : ($p['seats'] ?? 5) }} team members included</li>
                 <li>{{ implode(', ', array_map(fn ($product) => config('qcomos.products.'.$product, ucfirst($product)), array_slice($p['products'], 0, 3))) }}</li>
                 @if(($p['recon_orders'] ?? 0) > 0)<li>{{ $p['recon_orders'] >= PHP_INT_MAX ? 'Unlimited' : number_format($p['recon_orders']) }} reconciled orders/mo</li>@endif
             </ul>
-            @if($organization->plan_code !== $code)
-                <form method="POST" action="{{ route('app.billing.plan') }}">
-                    @csrf
-                    <input type="hidden" name="plan_code" value="{{ $code }}">
-                    <button class="btn {{ $p['price'] > $plan['price'] ? 'primary' : '' }}" type="submit" style="width:100%;justify-content:center">
-                        {{ $p['price'] > $plan['price'] ? 'Upgrade' : 'Switch' }} to {{ $p['name'] }}
+            @if($organization->plan_code !== $code && $code !== 'enterprise')
+                @if((int) $p['price'] > 0)
+                    <button class="btn razorpay-plan-btn {{ $p['price'] > $plan['price'] ? 'primary' : '' }}" type="button" data-plan="{{ $code }}" style="width:100%;justify-content:center" {{ $razorpayEnabled ? '' : 'disabled' }}>
+                        {{ $razorpayEnabled ? (($p['price'] > $plan['price'] ? 'Upgrade' : 'Switch').' to '.$p['name']) : 'Online payment unavailable' }}
                     </button>
-                </form>
+                @else
+                    <form method="POST" action="{{ route('app.billing.plan') }}">
+                        @csrf
+                        <input type="hidden" name="plan_code" value="{{ $code }}">
+                        <button class="btn" type="submit" style="width:100%;justify-content:center">Switch to {{ $p['name'] }}</button>
+                    </form>
+                @endif
             @endif
         </div>
     @endforeach
@@ -86,4 +90,34 @@
         </table>
     </div>
 </div>
+@if($razorpayEnabled)
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.querySelectorAll('.razorpay-plan-btn').forEach((button) => button.addEventListener('click', async () => {
+    const original = button.textContent.trim(); button.disabled = true; button.textContent = 'Starting secure checkout…';
+    try {
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const orderResponse = await fetch(@json(route('app.billing.razorpay.order')), {
+            method: 'POST', headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrf},
+            body: JSON.stringify({plan_code: button.dataset.plan})
+        });
+        const order = await orderResponse.json(); if (!orderResponse.ok) throw new Error(order.message || 'Could not start checkout.');
+        const checkout = new Razorpay({key:order.key, amount:order.amount, currency:order.currency, name:order.name, description:order.description, order_id:order.order_id,
+            handler: async (payment) => {
+                try {
+                    const verified = await fetch(@json(route('app.billing.razorpay.verify')), {
+                        method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrf},
+                        body:JSON.stringify(payment)
+                    });
+                    const result = await verified.json(); if (!verified.ok) throw new Error(result.message || 'Payment verification failed.');
+                    window.location.reload();
+                } catch (error) { alert(error.message); button.disabled=false; button.textContent=original; }
+            }, modal:{ondismiss:()=>{button.disabled=false;button.textContent=original;}}
+        });
+        checkout.on('payment.failed', (event) => { alert(event.error?.description || 'Payment failed.'); button.disabled=false; button.textContent=original; });
+        checkout.open();
+    } catch (error) { alert(error.message); button.disabled=false; button.textContent=original; }
+}));
+</script>
+@endif
 @endsection

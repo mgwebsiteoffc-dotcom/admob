@@ -42,7 +42,7 @@
 </div>
 
 @can('manage-team')
-<div class="card mt-lg">
+<div class="card mt-lg" data-tour="team-invite">
     <div class="card-head"><h2>Add member</h2></div>
     <div class="card-body">
         <form method="POST" action="{{ route('app.team.store') }}">
@@ -61,10 +61,8 @@
                 <div>
                     <label class="fl">Role</label>
                     <select class="input" name="role">
-                        @foreach($roles as $value => $label)
-                            @if($value !== 'owner')
-                                <option value="{{ $value }}">{{ $label }}</option>
-                            @endif
+                        @foreach($assignableRoles as $value => $label)
+                            <option value="{{ $value }}">{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>

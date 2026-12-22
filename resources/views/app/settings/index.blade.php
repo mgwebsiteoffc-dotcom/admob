@@ -81,6 +81,85 @@
     </div>
 </div>
 
+<div class="card mt-lg" id="meta-whatsapp" data-tour="whatsapp-setup">
+    <div class="card-head">
+        <h2>Meta WhatsApp Cloud API</h2>
+        @if($metaWhatsAppConnection)
+            <span class="badge green">Connected</span>
+        @else
+            <span class="badge gray">Not connected</span>
+        @endif
+    </div>
+    <div class="card-body" style="display:grid;gap:14px">
+        <p class="dim" style="margin:0">Connect your official Meta WhatsApp Business Account (WABA). Selected active team members can ask about saved sales and inventory, and receive a daily summary at 8:00 AM in the organization timezone.</p>
+        <div class="form-hint">Configure the Meta app webhook callback as <code>{{ url('/api/webhooks/meta/whatsapp') }}</code>, subscribe it to <code>messages</code>, and set <code>META_GRAPH_API_VERSION</code>, <code>META_WHATSAPP_APP_SECRET</code>, and <code>META_WHATSAPP_VERIFY_TOKEN</code> in the server environment.</div>
+        @if($metaWhatsAppConnection)
+            <div class="form-hint">Access token is encrypted and hidden. Leave it blank to keep it. Sender: {{ $metaWhatsAppConnection->display_phone_number ?: $metaWhatsAppConnection->phone_number_id }} · WABA ID: {{ $metaWhatsAppConnection->waba_id }}.</div>
+        @endif
+        @can('manage-tenant')
+            <form method="POST" action="{{ route('app.settings.connections.meta-whatsapp') }}" style="border-top:1px dashed var(--line);padding-top:16px">
+                @csrf
+                <div class="form-row cols-2">
+                    <div>
+                        <label class="fl">Meta system-user access token</label>
+                        <input class="input" type="password" name="access_token" minlength="20" maxlength="5000" autocomplete="new-password" placeholder="{{ $metaWhatsAppConnection ? 'Leave blank to keep saved token' : 'Paste the Meta system-user token' }}" {{ $metaWhatsAppConnection ? '' : 'required' }}>
+                        <div class="form-hint">Stored encrypted and never shown again. Use a Meta system-user token with WhatsApp Business permissions.</div>
+                    </div>
+                    <div>
+                        <label class="fl">WhatsApp Business Account ID (WABA ID)</label>
+                        <input class="input" name="waba_id" required maxlength="64" pattern="[0-9]+" value="{{ old('waba_id', $metaWhatsAppConnection?->waba_id) }}">
+                        <div class="form-hint">Meta verifies that the selected phone number belongs to this WABA.</div>
+                    </div>
+                </div>
+                <div class="form-row cols-2">
+                    <div>
+                        <label class="fl">Phone Number ID</label>
+                        <input class="input" name="phone_number_id" required maxlength="64" pattern="[0-9]+" value="{{ old('phone_number_id', $metaWhatsAppConnection?->phone_number_id) }}">
+                    </div>
+                    <div>
+                        <label class="fl">Approved utility template name</label>
+                        <input class="input" name="template_name" required maxlength="120" pattern="[A-Za-z0-9_]+" value="{{ old('template_name', $metaWhatsAppConnection?->template_name) }}" placeholder="For example, qcomos_daily_summary">
+                    </div>
+                </div>
+                <div class="form-row" style="max-width:360px">
+                    <div>
+                        <label class="fl">Template language code</label>
+                        <input class="input" name="template_language" required maxlength="24" value="{{ old('template_language', $metaWhatsAppConnection?->template_language ?? 'en_US') }}" placeholder="en_US">
+                        <div class="form-hint">Use the exact language code shown for the approved Meta template.</div>
+                    </div>
+                </div>
+                <div class="form-hint" style="margin-bottom:12px">The approved utility template must have exactly four body placeholders, ordered as: date, sales total/record count, units sold/cities, and latest inventory date/quantity. Meta validates the WABA, phone number, token permissions, and template before saving.</div>
+                <div style="font-weight:700;margin:6px 0 8px">Daily summary and inbound Q&amp;A recipients</div>
+                <div class="form-hint" style="margin-bottom:8px">Select only team members who have agreed to receive WhatsApp updates from your business.</div>
+                <div style="display:grid;gap:8px;max-width:700px">
+                    @php
+                        $selectedRecipientIds = collect(old('recipient_user_ids', $metaWhatsAppConnection?->recipient_user_ids ?? []))->map(fn ($id) => (int) $id)->all();
+                    @endphp
+                    @forelse($teamMembers as $member)
+                        <label style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:10px 12px">
+                            <input type="checkbox" name="recipient_user_ids[]" value="{{ $member->id }}" @checked(in_array($member->id, $selectedRecipientIds, true))>
+                            <span><span class="strong">{{ $member->name }}</span><span class="dim" style="display:block;font-size:12px">{{ $member->phone ? 'Phone: '.$member->phone : 'Add a phone number with country code in Team settings' }}</span></span>
+                        </label>
+                    @empty
+                        <div class="form-hint">Add active team members first. Each recipient needs a phone number with country code.</div>
+                    @endforelse
+                </div>
+                <div class="btn-row" style="margin-top:14px">
+                    <button class="btn primary" type="submit">{{ $metaWhatsAppConnection ? 'Save Meta WhatsApp settings' : 'Connect Meta WhatsApp' }}</button>
+                </div>
+            </form>
+            @if($metaWhatsAppConnection)
+                <form method="POST" action="{{ route('app.settings.connections.meta-whatsapp.destroy') }}" onsubmit="return confirm('Disconnect Meta WhatsApp and remove its saved access token?')">
+                    @csrf @method('DELETE')
+                    <button class="btn sm danger" type="submit">Disconnect Meta WhatsApp</button>
+                </form>
+            @endif
+        @else
+            <div class="form-hint">Only organization admins can configure this connection. Team members can update their phone numbers in Team settings.</div>
+        @endcan
+    </div>
+</div>
+
 <div class="card mt-lg" id="connections">
     <div class="card-head"><h2>Connected accounts</h2><span class="sub">Your Blinkit access key is stored securely and never shown again.</span></div>
     <div class="card-body" style="display:grid;gap:12px">
@@ -126,14 +205,16 @@
                     </div>
                     <div>
                         <label class="fl">Account type</label>
-                        <select class="input" name="environment">
-                            <option value="sandbox">Test account</option>
-                            <option value="production">Live account</option>
+                        <select class="input" name="environment" required>
+                            <option value="" disabled selected>Select to match your Blinkit key</option>
+                            <option value="sandbox">Sandbox / test key</option>
+                            <option value="production">Production / live key</option>
                         </select>
                     </div>
                     <div>
                         <label class="fl">Blinkit access key</label>
                         <input class="input" name="api_key" required minlength="8" placeholder="Find this in your Blinkit Brands account">
+                        <div class="form-hint">Use a sandbox key with Test account, or the live key issued for this brand with Live account. Surrounding spaces are removed.</div>
                     </div>
                 </div>
                 <div class="form-row" style="max-width:720px">

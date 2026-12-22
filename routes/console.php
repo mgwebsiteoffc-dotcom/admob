@@ -19,3 +19,7 @@ Schedule::command('qcomos:run-automation')->everyFiveMinutes()->withoutOverlappi
 
 // Trial expiry, past_due and suspension transitions.
 Schedule::command('qcomos:billing-lifecycle')->dailyAt('06:30');
+
+// Per-tenant timezone gating occurs inside the command; failed recipients retry
+// without duplicating already-delivered recipients for the report date.
+Schedule::command('qcomos:send-meta-whatsapp-daily-summary')->everyFiveMinutes()->withoutOverlapping();

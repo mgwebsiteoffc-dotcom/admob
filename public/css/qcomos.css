@@ -828,3 +828,27 @@ textarea.input { resize: vertical; min-height: 90px; }
 .article-cta { margin-top:42px;padding:26px;border-radius:16px;background:#F2F1FF; }
 .article-cta p { color:var(--muted);margin:0 0 18px; }
 .article-tags { margin:8px 0 12px; }
+
+/* Accessible first-run and replayable guided walkthrough. */
+.tour-help-button { display:inline-flex;align-items:center;gap:7px; }
+.tour-help-button:first-letter { font-weight:800; }
+.guided-tour[hidden] { display:none!important; }
+.guided-tour { position:fixed;inset:0;z-index:10000; }
+.guided-tour-backdrop { position:absolute;inset:0;background:rgba(9,13,29,.66);backdrop-filter:blur(2px); }
+.guided-tour-card { position:fixed;right:24px;bottom:24px;width:min(460px,calc(100vw - 32px));padding:22px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 80px rgba(5,9,25,.32);z-index:1; }
+.guided-tour-kicker { display:flex;justify-content:space-between;gap:12px;color:var(--brand);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase; }
+.guided-tour-kicker span:last-child { color:var(--muted);letter-spacing:0;font-weight:650;text-transform:none; }
+.guided-tour-card h2 { margin:12px 0 7px;font-size:20px;line-height:1.3; }
+.guided-tour-card p { color:var(--muted);font-size:13.5px;line-height:1.65; }
+.guided-tour-progress { height:4px;margin:18px 0;background:#ECECF5;border-radius:10px;overflow:hidden; }
+.guided-tour-progress span { display:block;height:100%;width:0;background:var(--brand);border-radius:10px;transition:width .2s ease; }
+.guided-tour-actions { display:flex;justify-content:space-between;align-items:center;gap:12px; }
+.guided-tour-actions-right { display:flex;gap:8px; }
+.guided-tour-actions button:disabled { opacity:.5;cursor:not-allowed; }
+.tour-highlight { outline:3px solid #7069F0!important;outline-offset:3px!important;border-radius:8px!important;scroll-margin:100px; }
+@media(max-width:700px) {
+  .tour-help-button span { display:none; }
+  .guided-tour-card { right:12px;bottom:12px;left:12px;width:auto;padding:18px; }
+  .guided-tour-actions { align-items:flex-end; }
+}
+@media(prefers-reduced-motion:reduce) { .guided-tour-progress span { transition:none; } }

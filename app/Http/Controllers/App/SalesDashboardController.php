@@ -19,8 +19,9 @@ class SalesDashboardController extends Controller
     {
         $records = SalesRecord::query()
             ->orderBy('sale_date')
-            ->get(['sale_date', 'item_name', 'city_name', 'category', 'qty_sold', 'sales_value'])
+            ->get(['id', 'sale_date', 'item_name', 'city_name', 'category', 'qty_sold', 'sales_value'])
             ->map(fn (SalesRecord $record) => [
+                'id' => (int) $record->id,
                 'date' => $record->sale_date->format('Y-m-d'),
                 'item' => $record->item_name,
                 'city' => $record->city_name,
@@ -34,6 +35,29 @@ class SalesDashboardController extends Controller
             'records' => $records,
             'recordCount' => count($records),
         ]);
+    }
+
+    public function backup(): StreamedResponse
+    {
+        $filename = 'salespilot-backup-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () {
+            $output = fopen('php://output', 'w');
+            fputcsv($output, ['item_name', 'city_name', 'category', 'date', 'qty_sold', 'mrp']);
+
+            foreach (SalesRecord::query()->orderBy('sale_date')->orderBy('id')->cursor() as $record) {
+                fputcsv($output, [
+                    $record->item_name,
+                    $record->city_name,
+                    $record->category,
+                    $record->sale_date->format('Y-m-d'),
+                    $record->qty_sold,
+                    $record->sales_value,
+                ]);
+            }
+
+            fclose($output);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function template(): StreamedResponse
@@ -52,6 +76,10 @@ class SalesDashboardController extends Controller
             'file' => ['required', 'file', 'mimes:csv,txt', 'max:20480'],
             'mode' => ['required', 'in:dates,append,replace'],
         ]);
+
+        if ($data['mode'] === 'replace' && ! $request->user()->can('manage-tenant')) {
+            abort(403, 'Only an organization owner or admin can replace all saved sales records.');
+        }
 
         $handle = fopen($request->file('file')->getRealPath(), 'r');
         if (! $handle) {

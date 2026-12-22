@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\BlinkitWebhookController;
+use App\Http\Controllers\Api\MetaWhatsAppWebhookController;
+use App\Http\Controllers\App\RazorpayBillingController;
 use App\Http\Controllers\Api\V1\CampaignApiController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::post('webhooks/blinkit', [BlinkitWebhookController::class, 'receive'])->name('webhooks.blinkit');
+Route::get('webhooks/meta/whatsapp', [MetaWhatsAppWebhookController::class, 'verify'])->name('webhooks.meta-whatsapp.verify');
+Route::post('webhooks/meta/whatsapp', [MetaWhatsAppWebhookController::class, 'receive'])->name('webhooks.meta-whatsapp.receive');
+Route::post('webhooks/razorpay', [RazorpayBillingController::class, 'webhook'])->name('webhooks.razorpay');
 
 /*
 |--------------------------------------------------------------------------
