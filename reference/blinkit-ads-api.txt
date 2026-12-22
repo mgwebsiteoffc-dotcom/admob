@@ -1,0 +1,1794 @@
+
+===== PAGE 1 =====
+Blinkit Ads API (Baelish External API v1.0.0) 
+— Developer Reference
+ Nov 21, 2026  ·  @Ashutosh
+Overview
+The Blinkit Ads API (internally "Baelish External API", v1.0.0) lets advertiser tools create
+and manage Blinkit ad campaigns, look up targeting and bids, upload creatives, manage
+collections, read analytics and download month-to-date reports. It exposes 25 endpoints
+across 9 groups, all JSON over HTTPS, authenticated with one API key.
+This reference is compiled from the Brand Central API docs page
+(brands.blinkit.com/dashboard/settings/api-docs) as scraped on 21 Nov 2026. Field tables
+for the larger campaign-write schemas were not captured by the scrape; those parts are
+documented from the official request/response examples and are marked as such.
+Every path below is relative to the base URL.
+Quick start
+export BLINKIT_API_KEY="<your key>"
+export BASE="https://sandbox-brands.blinkit.dev/adservice/api/v1"
+curl -X GET "https://sandbox-
+brands.blinkit.dev/adservice/api/v1/advertiser/catalogue" \
+  -H "x-api-key: $BLINKIT_API_KEY"
+Endpoint index
+Environment Base URL
+Sandbox https://sandbox-
+brands.blinkit.dev/adservice/api/v1
+Production Shared by Blinkit at onboarding
+Group Method Path Purpose
+Targeting
+suggestions
+GET /targeting/suggestions/keywords Bid ranges for up to
+10 keywords you
+choose
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 1 of 45
+===== PAGE 2 =====
+Group Method Path Purpose
+Targeting
+suggestions
+POST /targeting/suggestions/keywords Suggested
+keywords for your
+products (paged)
+Targeting
+suggestions
+GET /targeting/suggestions/categories Bid ranges for up to
+10 categories you
+choose
+Targeting
+suggestions
+POST /targeting/suggestions/categories Suggested
+categories for your
+products (paged)
+Targeting
+suggestions
+POST /recommendation/bids Suggested CPM per
+recommendation
+slot
+Catalogue GET /advertiser/catalogue Your product
+catalogue
+Catalogue GET /advertiser/brands Your brands that
+have products
+Campaigns
+(read)
+POST /campaigns/search Filtered, paged
+campaign list
+Campaigns
+(read)
+GET /campaigns/{campaign_id} One campaign with
+targeting and
+analytics
+Campaigns
+(write)
+POST /campaigns Bulk create (1–10
+campaigns)
+Campaigns
+(write)
+PATCH /campaigns Bulk update or
+restart (1–10)
+Campaigns
+(write)
+POST /campaigns/stop Bulk stop (1–10)
+Configuration GET /config Active cities and
+supported campaign
+types
+Reports GET /campaigns/mtd-report Signed link to the
+month-to-date
+report
+Assets POST /assets Upload a creative
+image
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 2 of 45
+===== PAGE 3 =====
+Authentication and rate limits
+Send your issued API key in the x-api-key  header on every request. The gateway
+validates it and passes your advertiser identity to the service, so no request body ever
+carries an advertiser_id . Treat the key as a secret and rotate it through the onboarding
+process.
+Missing or invalid key, or a key whose access has expired → 401 {"success": false,
+"message": "Unauthorized"}  (the gateway's body can differ).
+Advertiser account not active → every route answers 403 Advertiser is not
+active .
+Group Method Path Purpose
+Brand pages GET /brand-pages List collections
+Brand pages POST /brand-pages Create a collection
+Brand pages GET /brand-pages/{brand_page_id} One collection
+Visual
+targeting
+GET /targeting/visual/attributes Layouts, cohorts,
+categories and base
+CPMs
+Visual
+targeting
+POST /targeting/suggestions/budget Suggested budgets
+for a visual
+campaign
+Visual
+targeting
+GET /targeting/visual/retargeting-
+options
+Link options for
+retargeting cohorts
+Checkout
+spotlight
+GET /targeting/keyterms Keyterms (themes),
+paged by 500
+Checkout
+spotlight
+POST /targeting/keyterms/relevance Check product–
+keyterm relevance
+Header When Value
+x-api-key Every request
+(required)
+Issued API key
+Content-
+Type
+Requests with a body application/json  (all bodies) or
+multipart/form-data  ( POST /assets  only)
+Accept Optional application/json
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 3 of 45
+===== PAGE 4 =====
+Rate limit. 200 requests per minute per API key, counted separately for each method +
+path. All GET /campaigns/{campaign_id}  calls count as one path. The window is the
+clock minute. Above the limit the API returns 429  with a Retry-After  header giving the
+seconds left in the minute:
+{ "success": false, "message": "Rate limit exceeded: 200/200 requests in 60s 
+window" }
+Conventions
+Dates and times
+Dates are MM/DD/YYYY  (not ISO 8601) and days are India days (IST).
+Where Fields Format
+Campaign read
+inputs
+from_date , to_date  (search
+body, campaign-detail query)
+MM/DD/YYYY; to_date  not before
+from_date  and at most 30 days
+after it
+Report input report_date MM/DD/YYYY, 08/29/2025 or later
+Campaign write
+bodies
+campaign_start ,
+campaign_end
+MM/DD/YYYY; runs 00:00:00 IST on
+start day to 23:59:59 IST on end day
+Budget
+suggestion body
+campaign_start ,
+campaign_end
+MM/DD/YYYY
+Campaign
+responses
+campaign_start ,
+campaign_end
+MM/DD/YYYY; 12/31/9999  for an
+infinite campaign
+Campaign
+responses
+start_ts , end_ts Text timestamp with UTC offset, e.g.
+2026-11-09
+18:30:07.418265+00:00 , or null
+until activated / completed
+Per-day analytics
+rows
+date_ist YYYY-MM-DD ; empty string in
+aggregated rows
+Collections created_on , updated_on Text timestamp with UTC offset
+Schedules timeslots HHMM-HHMM , IST
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 4 of 45
+===== PAGE 5 =====
+Requests
+Send JSON bodies with Content-Type: application/json ; any other body is read as
+empty.
+Unlisted fields are ignored, except in these places where an unknown field is a 400 :
+campaign_targeting  of PRODUCT_LISTING, PRODUCT_RECOMMENDATION,
+BRAND_BOOSTER and BANNER_LISTING; each filter in filters  of POST /brand-
+pages ; each entry of keyterm_products  in POST /targeting/keyterms/relevance .
+Response envelopes
+Envelope Body Used for
+SuccessEnvelope {"success":
+true, "data":
+..., "message":
+...}
+Every 2xx with a body. POST
+/assets , POST /brand-pages  (201)
+and POST
+/targeting/suggestions/budget
+omit message
+(none) no body 204
+ErrorEnvelope {"success":
+false,
+"message":
+"...", "data":
+null}
+Business-rule 400s, 403, 409, 503
+AbortEnvelope {"success":
+false,
+"message":
+"..."}
+Request-schema 400s (message =
+field error map as text), 401, 404,
+405, 429, 500
+ErrorEnvelopeWithMessageList {"success":
+false,
+"message":
+["..."],
+"data": null}
+Some targeting errors of the
+budget suggestion
+ErrorEnvelopeWithErrorMap {"success":
+false,
+"message":
+"...", "data":
+{"<row key>":
+<errors>}}
+Per-row errors of POST and PATCH
+/campaigns
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 5 of 45
+===== PAGE 6 =====
+Campaign types (asset_type)
+GET /config  lists the nine types the API supports; your advertiser must also have a type
+enabled before you can create it.
+With DAILY  pacing, total_budget  is the budget per day; with NONPACED  it is the budget
+for the whole campaign.
+Envelope Body Used for
+VisualAttributesResponse {"status":
+true,
+"message":
+"success",
+"data": ...}
+GET
+/targeting/visual/attributes
+only
+asset_type Dashboard name Kind Creative
+review
+total_budget (₹)
+PRODUCT_LISTING Product Booster performance no up to 5,000,000; at
+least the lower of
+500 and the lowest
+EXACT keyword or
+category bid
+PRODUCT_RECOMMENDATION Recommendation
+Ads
+performance no up to 5,000,000; at
+least the lower of
+200 and the lowest
+slot bid
+PRODUCT_INJECTION_DIY Checkout
+spotlight
+performance no 15,000 to 5,000,000
+BRAND_BOOSTER Brand Booster performance no up to 5,000,000; at
+least the lower of
+500 and the lowest
+EXACT keyword or
+category bid
+BANNER_DIY Prime Banner visual yes 1,000 to 5,000,000
+SHELF_DIY Product Shelf visual yes 1,000 to 5,000,000
+STORY_DIY Stories visual yes 1,000 to 5,000,000
+BRAND_SPOTLIGHT_DIY Brand Spotlight visual yes 1,000 to 5,000,000
+BANNER_LISTING Listing Spotlight visual yes 1 to 5,000,000
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 6 of 45
+===== PAGE 7 =====
+Campaign statuses
+Lifecycle: performance campaigns go DRAFT → SCHEDULED (or INVALID) → ACTIVE.
+Visual campaigns go UNDER_REVIEW → SCHEDULED on approval → ACTIVE; a row that
+reuses an approved creative ( campaign_data.creative_components.creative_id ) is
+SCHEDULED at once.
+Asynchronous writes
+Performance campaigns (PRODUCT_LISTING, PRODUCT_RECOMMENDATION,
+PRODUCT_INJECTION_DIY, BRAND_BOOSTER): on POST /campaigns  the campaign
+row and budget are written before the response, so the id returns at once; targeting is
+built in the background. A 200  confirms the campaign and budget, not that targeting
+can be read yet.
+On PATCH /campaigns , budget and campaign fields are saved before the response;
+targeting changes follow in the background.
+A per-campaign lock serializes this work. A PATCH that includes a campaign with work
+in progress returns 409  with Retry-After: 5  and changes nothing. If the
+background step fails, the lock clears by itself within 20 minutes.
+POST /campaigns/stop  checks status first: a new campaign still in DRAFT, or a
+restart still STOPPED/COMPLETED, returns 400 ; only an ACTIVE, ON_HOLD or
+SCHEDULED campaign with work in progress returns 409 .
+Status Meaning
+DRAFT New performance campaign while its targeting is
+built in the background
+UNDER_REVIEW Visual campaign whose creative awaits Blinkit
+review
+SCHEDULED Ready; becomes ACTIVE on campaign_start
+ACTIVE Serving
+ON_HOLD Paused for now, e.g. outside its days/timeslots or
+day's budget spent
+COMPLETED Ended
+STOPPED Stopped by you or by Blinkit
+INVALID Targeting of a new performance campaign could
+not be built
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 7 of 45
+===== PAGE 8 =====
+Visual campaigns (BANNER_DIY, SHELF_DIY, STORY_DIY, BRAND_SPOTLIGHT_DIY,
+BANNER_LISTING) are written in full before the response.
+Send each campaign id at most once per request.
+Images
+Image fields of visual campaigns accept only URLs returned by POST /assets ; other
+hosts are rejected.
+Upload accepts files up to 5 MB, but campaign image fields allow at most 400 KB (200
+KB for collection story images, 1 MB for preview_image_url ) and check the aspect
+ratio where a field lists one.
+Blinkit serves your images as sent and does not render creatives, so upload the
+finished image.
+Errors and status codes
+Every error body has "success": false  and a message ; bulk writes on /campaigns  add
+a per-row error map in data .
+Status When Body
+200 Success, including POST and PATCH
+/campaigns  (never 201 there)
+SuccessEnvelope
+201 POST /assets , POST /brand-pages SuccessEnvelope without message
+204 POST /campaigns/search  with no match
+on the page; GET
+/campaigns/{campaign_id}  for a
+campaign that doesn't exist or isn't yours
+no body
+400 Request-schema error; business-rule
+error; per-row errors on POST/PATCH
+/campaigns
+AbortEnvelope; ErrorEnvelope;
+ErrorEnvelopeWithErrorMap
+401 Missing/invalid x-api-key , or expired
+key
+{"success": false, "message":
+"Unauthorized"}
+403 Advertiser not active (every route); MTD
+report not enabled; POST /brand-pages
+when the dashboard user behind your
+API client is not active
+ErrorEnvelope
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 8 of 45
+===== PAGE 9 =====
+Retry policy. Retry reads (including POST /campaigns/search  and the suggestion
+POSTs) with backoff. Never retry a write automatically: after a 500, a gateway timeout
+(504) or a lost response, it may be saved in full or in part. Check with POST
+/campaigns/search  or GET /campaigns/{campaign_id}  first.
+Request-schema errors carry the field error map as text in message :
+{ "success": false, "message": "{'product_ids': ['Max 50 products are allowed 
+at a time for suggestions.']}" }
+Business-rule errors:
+{ "success": false, "message": "Unknown category_ids: 99999999", "data": null 
+}
+Per-row errors (POST and PATCH /campaigns)
+message  is plain text and data  is keyed by row:
+POST: <asset_type>_<row>  (e.g. PRODUCT_LISTING_1 ), or <row>  alone when
+asset_type  is missing. <row>  is the 1-based position in campaigns_data .
+Status When Body
+404 GET /brand-pages/{brand_page_id}  for
+a collection that doesn't exist or isn't
+yours
+AbortEnvelope
+405 Method not supported on the path, e.g.
+"POST Method Not Allowed"
+AbortEnvelope
+409 PATCH /campaigns  or stop while
+background work runs on a campaign;
+Retry-After: 5
+ErrorEnvelope
+429 More than 200 requests in the minute for
+this method + path
+AbortEnvelope + Retry-After
+500 Unexpected error; may return only
+{"message": "Internal Server
+Error"}
+AbortEnvelope
+503 GET /advertiser/brands  when brand
+details are unavailable; POST
+/targeting/keyterms/relevance  when
+the relevance model or a product service
+fails; Retry-After: 5
+ErrorEnvelope
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 9 of 45
+===== PAGE 10 =====
+PATCH: campaign_<row>  (e.g. campaign_2 ).
+campaign_ids : present when a visual row failed after earlier rows were saved; the
+saved ids in request order. Do not create those again.
+A row's value is an object nested like the request (list entries keyed by their 0-based index
+as text; cross-field checks under _custom_validation , builder checks under _error ), or,
+for visual rows, a list of messages or one message. Some errors name the stored field
+rather than the request field (e.g. mobile_image_url  for BANNER_LISTING image_url ,
+header_title  for a text shelf title ). Rows without errors can appear as {} .
+{
+  "success": false,
+  "message": "Invalid campaign data. See data for the errors of each 
+campaign.",
+  "data": {
+    "PRODUCT_LISTING_1": { "campaign_data": { "products": "Field products is 
+required" } },
+    "PRODUCT_RECOMMENDATION_2": { "campaign_targeting": { 
+"_custom_validation": "Unsupported campaign_targeting fields: 
+continue_browsing_recommendation" } },
+    "PRODUCT_LISTING_3": { "campaign_targeting": { "keyword_targeting": { 
+"1": { "_custom_validation": "bids are required for keyword 'soap holder'" } 
+} } },
+    "PRODUCT_LISTING_4": { "_error": "total_budget must be at least 400" }
+  }
+}
+Other documented row-error examples:
+Case Body (data)
+Visual row failed after row 1 saved {"BANNER_DIY_2": {"campaign_data":
+{"banner_image_url": "The aspect ratio of
+the image is incorrect"}}, "campaign_ids":
+[702410]}
+Visual row error as messages {"BANNER_DIY_1": ["Brand page not found for
+id: 99999999, advertiser_id: 18818"]}
+Type not enabled / not supported {"NEW_LAUNCH_1": {"asset_type": "Asset type
+is not enabled for advertiser"}}
+PATCH row 2 invalid {"campaign_1": {}, "campaign_2":
+{"campaign_start": "Start Date of Campaign
+is not allowed to be changed"}}
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 10 of 45
+===== PAGE 11 =====
+Pagination
+List endpoints return a next-page hint, not a total count. Request page_number  1, then 2,
+3… while has_more_entities  is true. Pages are 1-based; a page below 1 is a 400 .
+{ "page_number": 1, "entities_per_page_number": 10, "has_more_entities": true 
+}
+A page past the last returns empty lists with has_more_entities: false ; POST
+/campaigns/search  answers 204  instead.
+On GET /campaigns/{campaign_id}  only targeting_level_details  is paged;
+campaign-level fields are identical on every page.
+Case Body (data)
+PATCH nested targeting error {"campaign_1": {"campaign_targeting":
+{"keyword_targeting": {"0": {"mode":
+"Invalid value 'remove'. Must be one of
+[UPSERT, REMOVE]."}}}}}
+PATCH id not yours message Campaign ids [702999] are not
+mapped to advertiser 18818 , data: {}
+More than 10 rows AbortEnvelope: {'campaigns_data':
+['campaigns_data must contain between 1 and
+10 campaigns.']}
+Endpoint Page parameter Page size Order
+POST /campaigns/search page_number  (body,
+required)
+10 campaign id,
+ascending
+POST
+/targeting/suggestions/keywords
+page_number  (body, default
+1)
+10 keyword, A–Z
+POST
+/targeting/suggestions/categories
+page_number  (body, default
+1)
+10 category id,
+ascending
+GET /campaigns/{campaign_id} targeting_page_number
+(query, required)
+20
+consumed
+targets
+—
+GET /targeting/keyterms page_number  (query, default
+1)
+500 L0 category
+name, then
+keyterm name
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 11 of 45
+===== PAGE 12 =====
+All other list endpoints return everything at once. POST /recommendation/bids
+accepts page_number  and ignores it.
+Targeting suggestions
+Keywords, categories and bid ranges for performance campaigns. Unless noted, each
+endpoint returns the standard errors: 400, 401, 403, 429, 500. Bid values are CPM in ₹.
+GET /targeting/suggestions/keywords
+Bid ranges and search volume for up to 10 keywords you choose, in the same item shape
+as the suggestions. Keywords are compared lower-cased and trimmed; repeats return
+once. A keyword restricted for your advertiser returns 400 These keywords are not
+allowed: <keywords> . No pagination.
+Response data : KeywordBidRangesData ( keywords[]  of KeywordAttribute).
+curl -X GET "$BASE/targeting/suggestions/keywords?
+keywords=bath%20soap%20case,soap%20holder&campaign_type=PRODUCT_LISTING&city_
+ids=1,3" \
+  -H "x-api-key: $BLINKIT_API_KEY"
+Query param Type Required Description
+keywords string yes 1–10 comma-separated keywords
+campaign_type string yes PRODUCT_LISTING
+city_ids string no Comma-separated city ids from GET /config
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 12 of 45
+===== PAGE 13 =====
+{
+  "success": true,
+  "data": {
+    "keywords": [
+      {
+        "keyword": "bath soap case",
+        "bid_range": {
+          "exact_match": { "min": 200, "max": 6000, "suggested_min": 312, 
+"suggested_max": 405, "min_for_boost": 371 },
+          "smart_match": { "min": 200, "max": 5000, "suggested_min": 260, 
+"suggested_max": 338 }
+        },
+        "keyword_searches": 4120
+      }
+    ]
+  },
+  "message": null
+}
+suggested_min , suggested_max  and keyword_searches  can be null  when there is not
+enough data.
+POST /targeting/suggestions/keywords
+Suggested keywords for the given products, with bid ranges and search volume. Paged, 10
+per page. Every product id must be in your catalogue, otherwise 400 . campaign_type
+must be PRODUCT_LISTING ; use POST /recommendation/bids  for recommendation
+campaigns.
+Request body: SuggestedTargetingRequest
+Response data : KeywordSuggestionsData ( keywords[]  + pagination ).
+Field Type Required Description
+product_ids integer[] yes Ids from your catalogue; 1–50 items
+city_ids integer[] no Cities to scope bids and search counts to;
+default all of India
+campaign_type string yes PRODUCT_LISTING
+page_number integer no 1-based; default 1
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 13 of 45
+===== PAGE 14 =====
+curl -X POST "$BASE/targeting/suggestions/keywords" \
+  -H "x-api-key: $BLINKIT_API_KEY" -H "Content-Type: application/json" \
+  -d '{ "product_ids": [523812, 523815], "city_ids": [1, 3], "campaign_type": 
+"PRODUCT_LISTING", "page_number": 1 }'
+GET /targeting/suggestions/categories
+Bid ranges, search volume and names for up to 10 category ids you choose. An id that is
+not a Blinkit category returns 400 Unknown category_ids: <ids> . No pagination.
+{
+  "success": true,
+  "data": {
+    "categories": [
+      {
+        "category_id": 1014,
+        "category_name": "Bathroom Essentials",
+        "bid_range": { "min": 200, "max": 5000, "suggested_min": 318, 
+"suggested_max": 413, "secondary_suggested_min": null, 
+"secondary_suggested_max": null },
+        "searches": 18450
+      }
+    ]
+  },
+  "message": null
+}
+POST /targeting/suggestions/categories
+Suggested categories for the given products, paged 10 per page. Same body as the
+keyword POST (SuggestedTargetingRequest, campaign_type: PRODUCT_LISTING ). When
+nothing matches, categories  is an empty list. Response data :
+CategorySuggestionsData ( categories[]  + pagination ).
+Query param Type Required Description
+category_ids string yes 1–10 comma-separated category ids
+campaign_type string yes PRODUCT_LISTING
+city_ids string no Comma-separated city ids
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 14 of 45
+===== PAGE 15 =====
+POST /recommendation/bids
+Suggested CPM range per recommendation slot for the given products and optional
+cities. data  is an object keyed by slot. product_shelf  is returned for reference only: it is
+not a targetable slot, and a create or update that sends it gets 400 .
+Request body: RecommendationBidsRequest
+{
+  "success": true,
+  "data": {
+    "retargeting":                     { "bid_range": { "min": 200, "max": 
+5000, "suggested_min": 336, "suggested_max": 369 }, "cpm": null, 
+"brand_impressions": 51230 },
+    "repeat_order_suggestion":         { "bid_range": { "min": 200, "max": 
+5000, "suggested_min": 260, "suggested_max": 286 }, "cpm": null, 
+"brand_impressions": 128440 },
+    "recommendation":                  { "bid_range": { "min": 200, "max": 
+5000, "suggested_min": 310, "suggested_max": 341 }, "cpm": null, 
+"brand_impressions": 96100 },
+    "product_shelf":                   { "bid_range": { "min": 200, "max": 
+5000, "suggested_min": 200, "suggested_max": 220 }, "cpm": null, 
+"brand_impressions": 0 },
+    "next_product_recommendation":     { "bid_range": { "min": 200, "max": 
+5000, "suggested_min": 280, "suggested_max": 308 }, "cpm": null, 
+"brand_impressions": 40210 },
+    "similar_products_recommendation": { "bid_range": { "min": 200, "max": 
+5000, "suggested_min": 300, "suggested_max": 330 }, "cpm": null, 
+"brand_impressions": 63870 }
+  },
+  "message": null
+}
+Field Type Required Description
+product_ids integer[] yes 1–50 ids; uses live bids of campaigns whose
+products share these types; ids outside your
+catalogue are ignored
+city_ids integer[] no Scope for suggestion and brand_impressions
+campaign_type string yes PRODUCT_RECOMMENDATION
+page_number integer no Accepted but unused
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 15 of 45
+===== PAGE 16 =====
+Targetable slots: retargeting , repeat_order_suggestion , recommendation ,
+next_product_recommendation , similar_products_recommendation .
+Catalogue
+GET /advertiser/catalogue
+Returns the products mapped to your advertiser, served from a server-side cache. No
+pagination, sort or filter. Empty list when no catalogue is cached. Each row carries only
+id , name , unit , brand_id . Errors: 401, 403, 405, 429, 500.
+{
+  "success": true,
+  "data": [
+    { "id": 523812, "name": "Adhesive Soap Holder", "unit": "1 unit", 
+"brand_id": 1587 },
+    { "id": 523815, "name": "Bath Soap Case", "unit": "1 unit", "brand_id": 
+1587 }
+  ],
+  "message": null
+}
+GET /advertiser/brands
+Lists the brands mapped to your advertiser that have at least one product, sorted by
+name. Use these ids in collection filters ( POST /brand-pages ), in brand booster
+campaign_data.brand_ids  and in dynamic cohort brand_ids . Brand names and logos
+come from a separate service; when it cannot answer, the call returns 503  with Retry-
+After: 5 .
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 16 of 45
+===== PAGE 17 =====
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1587,
+      "name": "Bathline",
+      "number_of_products": 42,
+      "logo": "https://cdn.grofers.com/app/images/brands/1587.png",
+      "bestseller_product": 523812,
+      "newly_launched_product": null
+    }
+  ],
+  "message": null
+}
+Campaigns (read)
+POST /campaigns/search
+Lists your campaigns of the given types and statuses whose schedule overlaps the date
+window. Page size 10, ordered by campaign id; 204  when nothing matches (including a
+page past the last). Rows carry campaign-level fields and campaign_level_consumption
+only; read targeting with GET /campaigns/{campaign_id} . A campaign created a
+moment ago can take a few seconds to appear.
+Request body: CampaignsListRequest
+Field Type Required Description
+from_date MM/DD/YYYY yes Window start
+to_date MM/DD/YYYY yes Not before from_date , at most 30
+days after it
+campaign_types AssetType[] yes At least one; each must be enabled for
+you, else 400 ['<TYPE>'] are not
+enabled for given advertiser .
+Never send []  (see Known
+limitations)
+status CampaignStatus[] yes Statuses to list
+page_number integer yes 1-based
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 17 of 45
+===== PAGE 18 =====
+curl -X POST "$BASE/campaigns/search" \
+  -H "x-api-key: $BLINKIT_API_KEY" -H "Content-Type: application/json" \
+  -d '{ "from_date": "11/01/2026", "to_date": "11/30/2026",
+        "campaign_types": ["PRODUCT_LISTING", "STORY_DIY"],
+        "status": ["ACTIVE", "SCHEDULED", "UNDER_REVIEW"], "page_number": 1 
+}'
+{
+  "success": true,
+  "data": {
+    "campaigns": [
+      {
+        "campaign_id": 702410,
+        "targeted_pids": [523812, 523815],
+        "targeted_city_ids": [1, 3],
+        "days_of_week": [0, 1, 2, 3, 4, 5, 6],
+        "timeslots": ["0600-1200", "1800-2359"],
+        "campaign_type": "PRODUCT_LISTING",
+        "campaign_name": "Soap case search Nov",
+        "pacing_type": "DAILY",
+        "start_ts": "2026-11-09 18:30:07.418265+00:00",
+        "end_ts": null,
+        "campaign_start": "11/10/2026",
+        "campaign_end": "11/30/2026",
+        "campaign_status": "ACTIVE",
+        "campaign_budget": 5000,
+        "campaign_level_consumption": [
+          {
+            "date_ist": "", "impressions_served": 12840, "clicks": 214, 
+"ctr": 2.35,
+            "direct_atc": 96, "indirect_atc": 41,
+            "direct_sales": 18240, "indirect_sales": 6150, "total_sales": 
+24390,
+            "direct_quantities_sold": 112, "indirect_quantities_sold": 48,
+            "budget_consumed": 5778, "campaign_dau": 9120, "reach": 9120,
+            "new_users_acquired": 37, "most_viewed_position": 2,
+            "direct_roas": 3.16, "indirect_roas": 1.06, "total_roas": 4.22, 
+"recall": 0
+          }
+        ]
+      }
+    ],
+    "pagination": { "page_number": 1, "entities_per_page_number": 10, 
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 18 of 45
+===== PAGE 19 =====
+"has_more_entities": false }
+  },
+  "message": null
+}
+A visual campaign row has targeted_pids: [] , targeted_city_ids: [-1]  (all India)
+and an empty campaign_level_consumption  until it serves.
+GET /campaigns/{campaign_id}
+One campaign with analytics for the window, paged targeting consumption and current
+configured targeting. 204  when the campaign doesn't exist or isn't yours.
+Response data  (CampaignDetail):
+Campaign-level fields, same as in POST /campaigns/search .
+targeting_level_details : one page (20 targets) of targeting with consumption in
+the window — keywords[] , categories[] , recommendation_targeting[] ,
+pagination  — each target with per-day targeting_level_consumption  rows.
+Targets with no consumption are omitted.
+configured_targeting : current targeting in the shape a PATCH sends, whether or
+not it has served. After a PATCH of a performance campaign,
+keyword/category/slot/keyterm changes appear once the background update
+finishes; negative keywords and campaign-level fields update at once, so a read can
+briefly mix old and new.
+Visual campaigns also return preview_image_url  and campaign_data  (the creative,
+without fields Blinkit fills from the collection; a collection story also omits badge ).
+Brand booster returns campaign_data.brand_ids .
+Param In Type Required Description
+campaign_id path integer yes Campaign id (min 1)
+from_date query MM/DD/YYYY yes Analytics window start
+(inclusive)
+to_date query MM/DD/YYYY yes Window end (inclusive);
+≤ 30 days after
+from_date
+targeting_page_number query integer yes 1-based page of
+consumed targeting; 20
+per page
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 19 of 45
+===== PAGE 20 =====
+curl -X GET "$BASE/campaigns/702410?
+from_date=11/01/2026&to_date=11/30/2026&targeting_page_number=1" \
+  -H "x-api-key: $BLINKIT_API_KEY"
+Example data  for an active PRODUCT_LISTING (campaign-level fields abbreviated):
+{
+  "campaign_id": 702410,
+  "campaign_type": "PRODUCT_LISTING",
+  "campaign_status": "ACTIVE",
+  "campaign_budget": 5000,
+  "campaign_level_consumption": [ { "date_ist": "", "impressions_served": 
+5790, "budget_consumed": 2526, "total_sales": 10500, "total_roas": 4.16 } ],
+  "targeting_level_details": {
+    "keywords": [
+      {
+        "keyword": "bath soap case", "match_type": "EXACT", "cpm": 450,
+        "targeting_level_consumption": [
+          { "date_ist": "2026-11-10", "impression_served": 4210, "clicks": 
+71, "campaign_dau": 3050,
+            "new_users_acquired": 12, "direct_atc": 33, "indirect_atc": 14, 
+"direct_sales": 6120,
+            "indirect_sales": 2010, "budget_consumed": 1894, 
+"direct_quantities_sold": 38,
+            "indirect_quantities_sold": 16, "total_sales": 8130, "reach": 
+3050, "direct_roas": 3.23,
+            "indirect_roas": 1.06, "total_roas": 4.29, "recall": 1.38, "ctr": 
+2.33 }
+        ]
+      }
+    ],
+    "categories": [ { "category_id": 1014, "category_name": "Bathroom 
+Essentials", "cpm": 400, "targeting_level_consumption": [] } ],
+    "recommendation_targeting": [],
+    "pagination": { "page_number": 1, "entities_per_page_number": 20, 
+"has_more_entities": false }
+  },
+  "configured_targeting": {
+    "keyword_targeting": [
+      { "keyword": "bath soap case", "bids": [ { "match_type": "EXACT", 
+"cpm": 450, "max_boost": 20 }, { "match_type": "SMART", "cpm": 300, 
+"max_boost": null } ] }
+    ],
+    "category_targeting": [
+      { "category_name": "Bathroom Essentials", "category_id": 1014, 
+"bidding_strategy": { "cpm": 400, "max_boost": null }, "is_category_enabled": 
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 20 of 45
+===== PAGE 21 =====
+true }
+    ],
+    "negative_keywords": ["soap dish"]
+  }
+}
+Note: per-day rows use impression_served  (singular); campaign-level rows use
+impressions_served .
+Example extra fields for a STORY_DIY product story under review:
+{
+  "preview_image_url": 
+"https://cdn.blinkit.dev/banners/external/18818/...png",
+  "campaign_data": { "asset_variation": "PRODUCT", "pid": 750916, 
+"story_title": "Fresh mints", "pdp_theme": "SKYBLUE", "badge": "FEATURED" },
+  "configured_targeting": { "is_extendable": false, "layout_targeting": [ { 
+"id": "feed", "cpm": 1000, "cohorts": [] } ] }
+}
+Campaigns (write)
+All three write endpoints take 1–10 campaigns per call and return 200  (never 201) with
+the affected ids in request order. Errors: 400 (AbortEnvelope or
+ErrorEnvelopeWithErrorMap), 401, 403, 409 (PATCH and stop), 429, 500.
+POST /campaigns — bulk create
+Body: {"campaigns_data": [CampaignCreateItem, ...]}  (1–10 items). Success:
+{ "success": true, "data": [702410, 702414], "message": "Successfully Created 
+Campaigns" }
+How rows are processed
+1. Performance rows (PRODUCT_LISTING, PRODUCT_RECOMMENDATION,
+PRODUCT_INJECTION_DIY, BRAND_BOOSTER) are validated together first. If any
+has an error, the call returns 400  with every row's errors and creates nothing.
+2. Visual rows (BANNER_DIY, SHELF_DIY, STORY_DIY, BRAND_SPOTLIGHT_DIY,
+BANNER_LISTING) are then saved one at a time, in request order. The first visual row
+that fails stops the request with 400 ; rows saved before it stay saved and their ids
+come back in data.campaign_ids .
+Common fields of a create row (field tables for these schemas were not in the scrape;
+this list is compiled from the official examples)
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 21 of 45
+===== PAGE 22 =====
+Per-type campaign_data and campaign_targeting
+Field Type Applies to Notes
+asset_type AssetType all One of the nine
+campaign types
+campaign_name string all
+campaign_start MM/DD/YYYY all Cannot be changed
+later
+campaign_end MM/DD/YYYY all
+infinite_campaign boolean all Responses show
+12/31/9999  as end
+bidding_strategy.pacing_type DAILY  |
+NONPACED
+all Cannot be changed
+later
+bidding_strategy.total_budget number (₹) all Per day (DAILY) or
+whole campaign
+(NONPACED); limits
+per type in
+Conventions
+campaign_data object all Products / brands /
+creative — varies by
+type (below)
+campaign_targeting object all Cities, schedule and
+targets — varies by
+type (below)
+campaign_targeting.city_ids integer[] all City ids from GET
+/config ; [-1]  = all
+India
+campaign_targeting.days_of_week integer[] listing, checkout
+spotlight, banners,
+stories
+0 – 6 ; []  = every
+day
+campaign_targeting.timeslots string[] same HHMM-HHMM  IST; []  =
+all day
+negative_keywords string[] PRODUCT_LISTING,
+BANNER_LISTING
+Top-level on the row
+preview_image_url URL visual types From POST /assets ,
+≤ 1 MB
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 22 of 45
+===== PAGE 23 =====
+Layout ids, cohorts and base CPMs come from GET /targeting/visual/attributes .
+Example values seen: theme: LIGHT , pdp_theme: SKYBLUE , badge: FEATURED ,
+user_action: BOUGHT , period: PERIOD_3M . BANNER_DIY with asset_variation:
+VIDEO_BASED  is not available through the API yet.
+Example — PRODUCT_LISTING with keywords and a category
+asset_type campaign_data campaign_targeting (besides cities/schedule)
+PRODUCT_LISTING products[] : {id, is_star_product,
+order?}
+keyword_targeting[] : {keyword, bids[]:
+{match_type: EXACT|SMART, cpm,
+max_boost?}} ; category_targeting[] :
+{category_id, bidding_strategy: {cpm,
+max_boost?}}
+PRODUCT_RECOMMENDATION products[] One object per slot: retargeting ,
+repeat_order_suggestion , recommendation ,
+next_product_recommendation ,
+similar_products_recommendation , each
+{bidding_strategy: {cpm}} . product_shelf
+is rejected
+PRODUCT_INJECTION_DIY products[] cpm ; keyterm_products[] : {keyterm_id,
+pids[]}  (keyterms from GET
+/targeting/keyterms )
+BRAND_BOOSTER brand_ids[]  (from GET
+/advertiser/brands )
+keyword_targeting[] ,
+category_targeting[]  as PRODUCT_LISTING
+BANNER_DIY brand_page_id , asset_variation:
+IMAGE_BASED , banner_image_url ,
+creative_components: {bg_image_url,
+brand_logo_url, title, sub_title,
+theme}
+is_extendable , layout_targeting[] : {id,
+cpm, cohorts? /
+dynamic_cohort_parameters? /
+retargeting_cohort_parameters?} ; optional
+category_targeting
+SHELF_DIY (text) brand_page_id , asset_variation:
+TEXT_BASED , title
+layout_targeting[]
+SHELF_DIY (image) brand_page_id , asset_variation:
+IMAGE_BASED , header_bg_image_url ,
+header_bg_image_with_cta_url ,
+bg_color_light , bg_color_dark , theme ,
+creative_components: {bg_image_url,
+title, sub_title, brand_logo}
+layout_targeting[]
+STORY_DIY (product) asset_variation: PRODUCT , pid ,
+story_title , pdp_theme , badge
+is_extendable , layout_targeting[]
+STORY_DIY (collection) asset_variation: LAYOUT , brand_page_id ,
+story_page_header , key_image_url ,
+overlay_brand_logo_url , brand_logo_url ,
+badge
+layout_targeting[]
+BRAND_SPOTLIGHT_DIY brand_page_id , brand_name ,
+brand_logo_url
+layout_targeting[]  (e.g. with
+dynamic_cohort_parameters: {user_action,
+period, brand_ids} )
+BANNER_LISTING brand_page_id , image_url  — or
+creative_components: {creative_id}  to
+reuse an approved creative
+keyword_targeting[]  as PRODUCT_LISTING
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 23 of 45
+===== PAGE 24 =====
+{
+  "campaigns_data": [
+    {
+      "asset_type": "PRODUCT_LISTING",
+      "campaign_name": "Soap case search Nov",
+      "campaign_start": "11/10/2026",
+      "campaign_end": "11/30/2026",
+      "infinite_campaign": false,
+      "campaign_data": {
+        "products": [ { "id": 523812, "is_star_product": true, "order": 1 }, 
+{ "id": 523815, "is_star_product": false } ]
+      },
+      "bidding_strategy": { "pacing_type": "DAILY", "total_budget": 5000 },
+      "campaign_targeting": {
+        "city_ids": [1, 3],
+        "days_of_week": [0, 1, 2, 3, 4, 5, 6],
+        "timeslots": ["0600-1200", "1800-2359"],
+        "keyword_targeting": [
+          { "keyword": "bath soap case", "bids": [ { "match_type": "EXACT", 
+"cpm": 450, "max_boost": 20 }, { "match_type": "SMART", "cpm": 300 } ] }
+        ],
+        "category_targeting": [ { "category_id": 1014, "bidding_strategy": { 
+"cpm": 400 } } ]
+      },
+      "negative_keywords": ["soap dish"]
+    }
+  ]
+}
+Example — PRODUCT_RECOMMENDATION with two slots
+{ "campaigns_data": [ {
+  "asset_type": "PRODUCT_RECOMMENDATION", "campaign_name": "Soap case reco 
+Nov",
+  "campaign_start": "11/10/2026", "campaign_end": "11/30/2026",
+  "campaign_data": { "products": [ { "id": 523812, "is_star_product": false } 
+] },
+  "bidding_strategy": { "pacing_type": "NONPACED", "total_budget": 60000 },
+  "campaign_targeting": {
+    "city_ids": [-1],
+    "retargeting": { "bidding_strategy": { "cpm": 350 } },
+    "recommendation": { "bidding_strategy": { "cpm": 300 } }
+  }
+} ] }
+Example — PRODUCT_INJECTION_DIY (checkout spotlight)
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 24 of 45
+===== PAGE 25 =====
+{ "campaigns_data": [ {
+  "asset_type": "PRODUCT_INJECTION_DIY", "campaign_name": "Soap case checkout 
+Nov",
+  "campaign_start": "11/10/2026", "campaign_end": "11/30/2026",
+  "campaign_data": { "products": [ { "id": 523812, "is_star_product": false } 
+] },
+  "bidding_strategy": { "pacing_type": "DAILY", "total_budget": 15000 },
+  "campaign_targeting": { "city_ids": [1], "cpm": 450, "keyterm_products": [ 
+{ "keyterm_id": 12873, "pids": [523812] } ] }
+} ] }
+Example — BRAND_BOOSTER
+{ "campaigns_data": [ {
+  "asset_type": "BRAND_BOOSTER", "campaign_name": "Bathline boost Nov",
+  "campaign_start": "11/10/2026", "campaign_end": "11/30/2026",
+  "bidding_strategy": { "pacing_type": "DAILY", "total_budget": 50000 },
+  "campaign_data": { "brand_ids": [1587] },
+  "campaign_targeting": {
+    "city_ids": [1],
+    "keyword_targeting": [ { "keyword": "soap holder", "bids": [ { 
+"match_type": "EXACT", "cpm": 2200, "max_boost": 10 } ] } ],
+    "category_targeting": [ { "category_id": 1014, "bidding_strategy": { 
+"cpm": 500 } } ]
+  }
+} ] }
+Example — BANNER_DIY image banner
+{ "campaigns_data": [ {
+  "asset_type": "BANNER_DIY", "campaign_name": "Bathline prime banner",
+  "campaign_start": "11/12/2026", "campaign_end": "11/30/2026",
+  "preview_image_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.png",
+  "bidding_strategy": { "pacing_type": "DAILY", "total_budget": 100000 },
+  "campaign_data": {
+    "brand_page_id": 44382,
+    "asset_variation": "IMAGE_BASED",
+    "banner_image_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.png",
+    "creative_components": {
+      "bg_image_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.png",
+      "brand_logo_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.png",
+      "title": "Shower in style", "sub_title": "Soap cases from Rs 99", 
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 25 of 45
+===== PAGE 26 =====
+"theme": "LIGHT"
+    }
+  },
+  "campaign_targeting": {
+    "city_ids": [-1], "days_of_week": [0, 1, 2, 3, 4, 5, 6], "timeslots": [],
+    "is_extendable": false, "layout_targeting": [ { "id": "feed", "cpm": 400 
+} ]
+  }
+} ] }
+Example — SHELF_DIY text shelf
+{ "campaigns_data": [ {
+  "asset_type": "SHELF_DIY", "campaign_name": "Bathline text shelf",
+  "campaign_start": "11/12/2026", "campaign_end": "11/30/2026",
+  "preview_image_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.png",
+  "bidding_strategy": { "pacing_type": "DAILY", "total_budget": 30000 },
+  "campaign_data": { "brand_page_id": 44382, "asset_variation": "TEXT_BASED", 
+"title": "Bath time favourites" },
+  "campaign_targeting": { "city_ids": [1, 3], "layout_targeting": [ { "id": 
+"feed", "cpm": 450 } ] }
+} ] }
+Example — SHELF_DIY image shelf (campaign_data only)
+{
+  "brand_page_id": 44382,
+  "asset_variation": "IMAGE_BASED",
+  "header_bg_image_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.png",
+  "header_bg_image_with_cta_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.png",
+  "bg_color_light": "#FCE8D6",
+  "bg_color_dark": "#3A2A1E",
+  "theme": "LIGHT",
+  "creative_components": {
+    "bg_image_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.png",
+    "title": "Shower in style", "sub_title": "Soap cases from Rs 99",
+    "brand_logo": "https://cdn.blinkit.dev/banners/external/18818/<file>.png"
+  }
+}
+Example — STORY_DIY product story and collection story (campaign_data only)
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 26 of 45
+===== PAGE 27 =====
+{ "asset_variation": "PRODUCT", "pid": 750916, "story_title": "Fresh mints", 
+"pdp_theme": "SKYBLUE", "badge": "FEATURED" }
+{
+  "asset_variation": "LAYOUT",
+  "brand_page_id": 44382,
+  "story_page_header": "Bath time picks",
+  "key_image_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.jpg",
+  "overlay_brand_logo_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.png",
+  "brand_logo_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.png"
+}
+Example — BRAND_SPOTLIGHT_DIY with a dynamic cohort
+{ "campaigns_data": [ {
+  "asset_type": "BRAND_SPOTLIGHT_DIY", "campaign_name": "Bathline spotlight",
+  "campaign_start": "11/12/2026", "campaign_end": "11/30/2026",
+  "preview_image_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.png",
+  "bidding_strategy": { "pacing_type": "DAILY", "total_budget": 40000 },
+  "campaign_data": { "brand_page_id": 44382, "brand_name": "Bathline", 
+"brand_logo_url": "https://cdn.blinkit.dev/banners/external/18818/<file>.png" 
+},
+  "campaign_targeting": {
+    "city_ids": [-1],
+    "layout_targeting": [ { "id": "feed", "cpm": 600, 
+"dynamic_cohort_parameters": { "user_action": "BOUGHT", "period": 
+"PERIOD_3M", "brand_ids": [1587] } } ]
+  }
+} ] }
+Example — BANNER_LISTING (listing spotlight), new creative and reuse
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 27 of 45
+===== PAGE 28 =====
+{ "campaigns_data": [ {
+  "asset_type": "BANNER_LISTING", "campaign_name": "Bathline listing 
+spotlight",
+  "campaign_start": "11/12/2026", "campaign_end": "11/30/2026",
+  "bidding_strategy": { "pacing_type": "DAILY", "total_budget": 50000 },
+  "negative_keywords": ["soap dish"],
+  "campaign_data": { "brand_page_id": 44382, "image_url": 
+"https://cdn.blinkit.dev/banners/external/18818/<file>.jpg" },
+  "campaign_targeting": {
+    "city_ids": [-1], "days_of_week": [0, 1, 2, 3, 4, 5, 6], "timeslots": 
+["0600-1200", "1200-1800"],
+    "keyword_targeting": [ { "keyword": "soap case", "bids": [ { 
+"match_type": "EXACT", "cpm": 500, "max_boost": 10 }, { "match_type": 
+"SMART", "cpm": 400 } ] } ]
+  }
+} ] }
+To reuse an approved creative (no review, SCHEDULED at once), replace image_url  with
+"creative_components": { "creative_id": 7509 } . Creative ids are shared by Blinkit;
+the API does not list them.
+One request may mix types (e.g. a PRODUCT_LISTING and a STORY_DIY row); ids come
+back in request order.
+PATCH /campaigns — bulk update or restart
+Body: {"campaigns_data": [CampaignUpdateItem, ...]}  (1–10). Each item carries
+campaign_id  plus only the fields to change. Success: {"success": true, "data":
+[702410, 702414], "message": "Successfully Updated Campaigns"} .
+What can change
+campaign_start , campaign_name , asset_type  and
+bidding_strategy.pacing_type  cannot change: leave them out. Performance rows
+return 400  for campaign_start  even when unchanged; a different pacing type
+returns 400 Pacing Type of Campaign is not allowed to be changed .
+STOPPED and COMPLETED campaigns cannot be updated except by a RESTART. A
+visual row for such a campaign fails the whole request before any row is saved.
+While UNDER_REVIEW, every field can change; a changed creative stays under
+review.
+Once SCHEDULED, ACTIVE or ON_HOLD: budget, end date, cities, days, timeslots
+and targeting change at once, but changing a reviewed creative field returns 400
+Cannot edit live campaign when qc_fields are being updated .
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 28 of 45
+===== PAGE 29 =====
+Merge rules
+Objects are merged: {"bidding_strategy": {"total_budget": 7000}}  keeps the
+pacing type.
+A list you send replaces the stored list ( campaign_data.products , city_ids ,
+days_of_week , timeslots , negative_keywords , visual layout_targeting  and
+category_targeting ). []  clears days and timeslots (every day, all day).
+PRODUCT_LISTING, BRAND_BOOSTER, BANNER_LISTING: each sent keyword (and,
+for PL/BB, each category) is applied on its own. mode: "UPSERT"  (default) adds or
+replaces it — a sent keyword replaces all its bids; mode: "REMOVE"  removes it. Unsent
+targets stay.
+PRODUCT_RECOMMENDATION: each sent slot is set; {"mode": "REMOVE"}  removes
+it; unsent slots stay.
+PRODUCT_INJECTION_DIY: keyterm_products , when sent, replaces every keyterm;
+cpm  and city_ids  can change alone. Always send days_of_week  and timeslots
+(see Known limitations).
+Visual types other than BANNER_LISTING: layout_targeting  and
+category_targeting  replace the stored lists — send the full list.
+A campaign must keep at least one target, otherwise 400 .
+Examples
+Change Body
+Budget only {"campaigns_data": [{"campaign_id":
+702410, "bidding_strategy":
+{"total_budget": 7000}}]}
+Add/replace a keyword, remove one, re-bid
+a category
+{"campaigns_data": [{"campaign_id":
+702410, "campaign_targeting":
+{"keyword_targeting": [{"keyword":
+"soap holder", "bids": [{"match_type":
+"EXACT", "cpm": 400}]}, {"keyword":
+"bath soap case", "mode": "REMOVE"}],
+"category_targeting": [{"category_id":
+1014, "bidding_strategy": {"cpm":
+450}}]}}]}
+Recommendation: drop a slot, re-bid
+another
+{"campaigns_data": [{"campaign_id":
+702411, "campaign_targeting":
+{"retargeting": {"mode": "REMOVE"},
+"recommendation": {"bidding_strategy":
+{"cpm": 350}}}}]}
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 29 of 45
+===== PAGE 30 =====
+409 — work in progress
+{ "success": false, "message": "Operation on one or more of campaign(s) 
+[702410, 702414] is in progress, please try again.", "data": null }
+Change Body
+Restart a stopped/completed campaign {"campaigns_data": [{"campaign_id":
+702398, "campaign_request_type":
+"RESTART", "campaign_end":
+"12/31/2026"}]}
+Cities and schedule {"campaigns_data": [{"campaign_id":
+702410, "campaign_targeting":
+{"city_ids": [1, 2, 3], "days_of_week":
+[4, 5, 6], "timeslots": ["1800-
+2359"]}}]}
+Checkout spotlight CPM (with schedule) {"campaigns_data": [{"campaign_id":
+702412, "campaign_targeting": {"cpm":
+500, "days_of_week": [4, 5, 6],
+"timeslots": ["1800-2359"]}}]}
+Visual budget + layout CPM {"campaigns_data": [{"campaign_id":
+702414, "bidding_strategy":
+{"total_budget": 60000},
+"campaign_targeting":
+{"layout_targeting": [{"id": "feed",
+"cpm": 1100}]}}]}
+Listing spotlight negatives + keywords {"campaigns_data": [{"campaign_id":
+702418, "negative_keywords": ["pink
+salt"], "campaign_targeting":
+{"keyword_targeting": [{"keyword":
+"soap holder", "bids": [{"match_type":
+"EXACT", "cpm": 600}]}, {"keyword":
+"soap case", "mode": "REMOVE"}]}}]}
+Two campaigns at once {"campaigns_data": [{"campaign_id":
+702410, "bidding_strategy":
+{"total_budget": 6000}},
+{"campaign_id": 702414, "campaign_end":
+"12/15/2026"}]}
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 30 of 45
+===== PAGE 31 =====
+The whole request is rejected and nothing changes; retry after Retry-After  seconds.
+The same 409 comes back when one campaign id appears twice — waiting does not help
+then; remove the duplicate.
+POST /campaigns/stop — bulk stop
+Body: {"campaign_ids": [702410, 702414]}  (1–10 ids). Success echoes the ids:
+{"success": true, "data": [702410, 702414], "message": "Successfully Stopped
+campaigns"} .
+400 Campaign ids [<ids>] are not mapped to advertiser <id> or can not be
+stopped  — ids not yours or not stoppable; when none can be stopped: No Campaigns
+Available of ids - [<ids>] with following configs i.e types - <types> and
+status - <statuses> .
+UNDER_REVIEW and DRAFT campaigns cannot be stopped; stopping an already
+STOPPED campaign returns 400  and stops nothing.
+409  while background work runs on an ACTIVE, ON_HOLD or SCHEDULED
+campaign.
+Configuration, reports and assets
+GET /config
+Active cities (sorted by name) and the campaign types the write endpoints accept
+(sorted alphabetically). City ids feed campaign_targeting.city_ids ; all of India ( -1 ) is
+accepted there but not listed here. Errors: 401, 403, 405, 429, 500.
+{
+  "success": true,
+  "data": {
+    "cities": [ { "id": 5768, "name": "Abohar" }, { "id": 1906, "name": 
+"Agra" }, { "id": 959, "name": "Ahmedabad" } ],
+    "assets": [ "BANNER_DIY", "BANNER_LISTING", "BRAND_BOOSTER", 
+"BRAND_SPOTLIGHT_DIY", "PRODUCT_INJECTION_DIY", "PRODUCT_LISTING", 
+"PRODUCT_RECOMMENDATION", "SHELF_DIY", "STORY_DIY" ]
+  },
+  "message": null
+}
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 31 of 45
+===== PAGE 32 =====
+GET /campaigns/mtd-report
+Signed download link (Excel, expires in 3,600 s) for the month-to-date report. The report
+for a date is published the following day. 403 MTD reports are not enabled for this
+advertiser  when the feature is off.
+curl -X GET "$BASE/campaigns/mtd-report?report_date=11/01/2026" -H "x-api-
+key: $BLINKIT_API_KEY"
+{ "success": true, "data": 
+"https://reports.blinkit.com/search_mtd_reports/2026-11-
+02/18818_Search_Reports_2026-11-01.xlsx?X-Amz-Expires=3600&X-Amz-
+Signature=...", "message": "Reports fetched successfully" }
+No report for that date: {"success": true, "data": null, "message": "Reports not
+available"} .
+POST /assets
+Upload a creative image as multipart/form-data , field image . PNG, JPEG or WEBP, at
+most 5 MB and 6000 × 6000 px. Returns 201  with the CDN URL to use in campaign image
+fields (campaign fields allow at most 400 KB; see Conventions → Images).
+curl -X POST "$BASE/assets" -H "x-api-key: $BLINKIT_API_KEY" -F 
+"image=@banner.png"
+{ "success": true, "data": { "url": 
+"https://cdn.blinkit.dev/banners/external/18818/1793023435081__32073444a3a249
+c8834e8d8db62e1b52.png" } }
+400  messages: Send the image in the multipart form field 'image' , Image must
+be at most 5 MB , Image must be a valid PNG, JPEG or WEBP file , Image must be
+at most 6000x6000 pixels .
+Brand pages (collections)
+Collections are the landing pages that visual campaigns point to via
+campaign_data.brand_page_id .
+Query param Type Required Description
+report_date MM/DD/YYYY yes 08/29/2025 or later
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 32 of 45
+===== PAGE 33 =====
+GET /brand-pages
+Lists your collections (array of BrandPageSummary). Errors: 401, 403, 429, 500.
+{
+  "success": true,
+  "data": [
+    {
+      "id": 44382,
+      "collection_id": 188240,
+      "collection_uuid": "8a3f5c2e-4b7d-4e19-9c6a-2f1d0b7e5a43",
+      "collection_name": "Bathline soap cases",
+      "generated_display_name": "Bathline",
+      "number_of_products": 18,
+      "created_on": "2026-10-27 06:12:09.183521+00:00",
+      "created_by": "Ananya Rao",
+      "updated_on": "2026-10-27 06:12:09.183521+00:00",
+      "updated_by": null,
+      "collection_filters": [ { "brand_id": [1587], "l1_cat_id": [1014] } ],
+      "sort": "bestsellers",
+      "manual_boost_product_ids": [],
+      "is_dynamic": true,
+      "collection_products": []
+    }
+  ],
+  "message": null
+}
+POST /brand-pages
+Creates a collection. Send exactly one of product_ids  (a fixed list) or filters  (a
+dynamic collection with exactly one filter). Returns 201 .
+Request body: BrandPageCreateRequest
+Field Type Description
+display_name string Collection name; Blinkit generates one
+from your brands when empty
+sort string price_asc , price_desc ,
+bestsellers , newly_launched ,
+discount_asc , discount_desc ,
+popularity , relevance
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 33 of 45
+===== PAGE 34 =====
+# Dynamic collection
+curl -X POST "$BASE/brand-pages" -H "x-api-key: $BLINKIT_API_KEY" -H 
+"Content-Type: application/json" \
+  -d '{ "display_name": "Bathline soap cases", "sort": "bestsellers", 
+"filters": [ { "brand_id": [1587], "l1_cat_id": [1014] } ] }'
+# Fixed product list
+curl -X POST "$BASE/brand-pages" -H "x-api-key: $BLINKIT_API_KEY" -H 
+"Content-Type: application/json" \
+  -d '{ "display_name": "Bathline picks", "product_ids": [523812, 523815], 
+"critical_product_ids": [523812] }'
+{ "success": true, "data": { "brand_page_id": 44391, "collection_uuid": 
+"5d9b2a71-0c3e-4f8a-b6d4-7e1a9c3f5b20", "display_name": "Bathline soap 
+cases", "collection_name": "Bathline soap cases", "generated_display_name": 
+"Bathline" } }
+400 : Send exactly one of product_ids or filters , more than one filter, Brands
+not mapped to the advertiser: [<ids>] , No valid products found for
+advertiser .
+403 : advertiser not active, or the dashboard user behind your API client is not active:
+No active user <email> for advertiser <id> .
+GET /brand-pages/{brand_page_id}
+One collection (BrandPageDetail). 404 Brand page <id> not found  when it doesn't
+exist or isn't yours.
+Field Type Description
+product_ids integer[] Fixed product list from your catalogue
+(variant 1: ≥ 1 id, no filters)
+filters CollectionFilter[] Exactly 1 item (variant 2: leave
+product_ids  out or empty), e.g.
+{"brand_id": [1587], "l1_cat_id":
+[1014]} ; unknown keys are a 400
+critical_product_ids integer[] Products to keep at the top
+manual_boost_product_ids integer[] Products to boost in a dynamic
+collection
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 34 of 45
+===== PAGE 35 =====
+{
+  "success": true,
+  "data": {
+    "id": 44382,
+    "collection_uuid": "8a3f5c2e-4b7d-4e19-9c6a-2f1d0b7e5a43",
+    "collection_name": "Bathline soap cases",
+    "generated_display_name": "Bathline",
+    "number_of_products": 18,
+    "created_on": "2026-10-27 06:12:09.183521+00:00",
+    "created_by": "Ananya Rao",
+    "updated_on": "2026-10-27 06:12:09.183521+00:00",
+    "updated_by": null,
+    "sort": "bestsellers",
+    "is_dynamic": true,
+    "collection_filters": [ { "brand_id": [1587], "l1_cat_id": [1014] } ],
+    "manual_boost_product_ids": [],
+    "critical_product_ids": []
+  },
+  "message": null
+}
+Visual targeting and checkout spotlight
+GET /targeting/visual/attributes
+Layouts (with cohorts and base CPMs) and categories available for a visual campaign.
+This endpoint uses its own envelope: {"status": true, "message": "success",
+"data": ...} .
+Query param Type Required Description
+campaign_type string yes BANNER_DIY , SHELF_DIY , STORY_DIY  or
+BRAND_SPOTLIGHT_DIY
+brand_page_id integer no Collection the campaign will use
+product_id integer no Product (e.g. for a product story)
+timeslots string no Comma-separated visual timeslots, e.g. 0600-
+0900,0900-1200
+asset_variation string no The variation you will create, e.g. IMAGE_BASED
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 35 of 45
+===== PAGE 36 =====
+curl -X GET "$BASE/targeting/visual/attributes?
+campaign_type=BANNER_DIY&brand_page_id=44382" -H "x-api-key: 
+$BLINKIT_API_KEY"
+{
+  "status": true,
+  "message": "success",
+  "data": {
+    "layout_attributes": [
+      {
+        "id": "feed", "name": "Main feed", "cohorting_supported": true, 
+"base_cpm": 400,
+        "cohorts": [ { "base_cpm": 500, "id": "ads_female", "name": "Female 
+customers", "description": "Customers who mostly shop for women's products" } 
+]
+      },
+      { "id": "feed_beauty", "name": "Beauty feed", "cohorting_supported": 
+false, "base_cpm": 500, "cohorts": null }
+    ],
+    "category_attributes": [
+      {
+        "category_id": 1014, "category_name": "Bathroom Essentials", 
+"searches": 18450, "base_cpm": 500,
+        "entry_points": [ { "l0_category_display_name": "Home & Lifestyle", 
+"l1_category_display_name": "Bathroom Essentials", "l1_category_id": 1014 } ]
+      }
+    ]
+  }
+}
+POST /targeting/suggestions/budget
+Suggested DAILY and NONPACED budgets for a planned visual campaign. The success
+envelope omits message .
+Field Type Required Description
+asset_type string yes BANNER_DIY , SHELF_DIY ,
+STORY_DIY  or
+BRAND_SPOTLIGHT_DIY
+asset_variation string no e.g. IMAGE_BASED
+campaign_start MM/DD/YYYY yes
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 36 of 45
+===== PAGE 37 =====
+curl -X POST "$BASE/targeting/suggestions/budget" -H "x-api-key: 
+$BLINKIT_API_KEY" -H "Content-Type: application/json" \
+  -d '{ "asset_type": "BANNER_DIY", "asset_variation": "IMAGE_BASED", 
+"campaign_start": "11/10/2026", "campaign_end": "11/30/2026",
+        "infinite_campaign": false, "campaign_targeting": { "city_ids": [-1], 
+"layout_targeting": [ { "id": "feed", "cpm": 400 } ] } }'
+{
+  "success": true,
+  "data": {
+    "budget": {
+      "DAILY":    { "min": 100000, "max": 375000,  "suggested_budget": 250000 
+},
+      "NONPACED": { "min": 100000, "max": 5000000, "suggested_budget": 
+4620000 }
+    }
+  }
+}
+400  examples: {'campaign_end': ['campaign_end must not be before
+campaign_start']} , Invalid campaign_targeting: ... , Budget suggestions do not
+support retargeting; use a budget of at least 100000 . For some targeting errors
+message  is a list of strings.
+GET /targeting/visual/retargeting-options
+Link options for retargeting cohorts over a lookback period.
+Field Type Required Description
+campaign_end MM/DD/YYYY yes Not before
+campaign_start
+infinite_campaign boolean no
+campaign_targeting VisualCampaignTargeting yes Same shape as on create
+( city_ids ,
+layout_targeting , …)
+Query param Type Required Values
+period string yes PERIOD_3M , PERIOD_6M , PERIOD_12M
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 37 of 45
+===== PAGE 38 =====
+{ "success": true, "data": { "period": "PERIOD_3M", "lookback_days": 90, 
+"options": [ { "link_id": 3127, "link_name": "Diwali gifting landing" } ] }, 
+"message": null }
+GET /targeting/keyterms
+Keyterms (cart themes) for checkout spotlight (PRODUCT_INJECTION_DIY), paged 500
+per page, ordered by L0 category name then keyterm name. Query: page_number  (default
+1).
+{
+  "success": true,
+  "data": {
+    "keyterms": [
+      { "id": 12873, "name": "body wash", "l0_category": { "id": 1487, 
+"name": "Bath & Body" } },
+      { "id": 12901, "name": "soap case", "l0_category": { "id": 1487, 
+"name": "Bath & Body" } }
+    ],
+    "pagination": { "page_number": 1, "entities_per_page_number": 500, 
+"has_more_entities": true }
+  },
+  "message": null
+}
+POST /targeting/keyterms/relevance
+Checks whether each product is relevant to its keyterm before you create or update a
+checkout spotlight campaign. Body: keyterm_products  — 1–10 items of {keyterm_id,
+pids[]} ; unknown fields in an entry are a 400.
+curl -X POST "$BASE/targeting/keyterms/relevance" -H "x-api-key: 
+$BLINKIT_API_KEY" -H "Content-Type: application/json" \
+  -d '{ "keyterm_products": [ { "keyterm_id": 12873, "pids": [523812, 523815] 
+} ] }'
+{ "success": true, "data": { "is_valid": false, "invalid_pids": [], 
+"invalid_pairs": [ { "pid": 523815, "keyterm_id": 12873 } ] }, "message": 
+"Successfully validated relevance" }
+503  (with Retry-After: 5 ) when the relevance model or a product data service fails:
+Relevance check is not available at the moment, please retry after a few
+seconds .
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 38 of 45
+===== PAGE 39 =====
+Schemas reference
+Core schemas with their documented fields. Response object shapes not listed here
+follow the examples in each endpoint section.
+Shared types
+Envelopes
+Schema Shape Notes
+DateMMDDYYYY string MM/DD/YYYY , IST day
+CampaignId integer ≥ 1
+AssetType enum PRODUCT_LISTING ,
+PRODUCT_RECOMMENDATION ,
+PRODUCT_INJECTION_DIY ,
+BRAND_BOOSTER , BANNER_DIY ,
+SHELF_DIY , STORY_DIY ,
+BRAND_SPOTLIGHT_DIY ,
+BANNER_LISTING
+CampaignStatus enum DRAFT , UNDER_REVIEW , SCHEDULED ,
+ACTIVE , ON_HOLD , COMPLETED ,
+STOPPED , INVALID
+PacingType enum DAILY , NONPACED
+CityIds integer[] (≥ 1
+item) or string
+String form matches ^-?\d+(,\s*-?
+\d+)*$ ; -1  = all India
+DaysOfWeek integer[] 0 – 6 ; []  = every day
+PerformanceTimeslots /
+VisualTimeslots
+string[] HHMM-HHMM  IST, e.g. ["0600-0900",
+"1800-2100"] ; []  = all day
+ImageUrl string URL returned by POST /assets
+TargetingUpdateMode enum UPSERT  (default), REMOVE
+Schema Fields
+SuccessEnvelope success  (true, required), data  (any, nullable,
+required), message  (string, nullable)
+ErrorEnvelope success  (false), message  (string), data  (null)
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 39 of 45
+===== PAGE 40 =====
+Request schemas
+Schema Fields
+AbortEnvelope success  (false), message  (string)
+ErrorEnvelopeWithMessageList success  (false), message  (string[]), data  (object,
+nullable)
+ErrorEnvelopeWithErrorMap success  (false), message  (string), data  (map of
+row key → object | array | string)
+Pagination page_number  (echo), entities_per_page_number
+(fixed page size), has_more_entities  (boolean)
+Schema Fields
+SuggestedTargetingRequest product_ids  (int[], 1–50, req), city_ids  (int[]),
+campaign_type  ( PRODUCT_LISTING , req),
+page_number  (int, default 1)
+RecommendationBidsRequest product_ids  (int[], 1–50, req), city_ids  (int[]),
+campaign_type  ( PRODUCT_RECOMMENDATION , req),
+page_number  (ignored)
+CampaignsListRequest from_date , to_date , campaign_types  (≥ 1),
+status , page_number  — all required
+CampaignsBulkCreateRequest campaigns_data : CampaignCreateItem[] (1–10)
+CampaignsBulkUpdateRequest campaigns_data : CampaignUpdateItem[] (1–10)
+CampaignsBulkStopRequest campaign_ids : int[] (1–10)
+BrandPageCreateRequest display_name , sort , product_ids  | filters
+(exactly one), critical_product_ids ,
+manual_boost_product_ids
+SuggestedBudgetRequest asset_type , asset_variation , campaign_start ,
+campaign_end , infinite_campaign ,
+campaign_targeting
+KeytermProductsRelevanceRequest keyterm_products : {keyterm_id, pids[]} [] (1–
+10)
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 40 of 45
+===== PAGE 41 =====
+Response data schemas
+Schema Fields
+ConfigData cities : ConfigCity[] ( id , name ), assets :
+AssetType[]
+MTDReportData string (signed URL) or null
+KeywordSuggestionsData keywords : KeywordAttribute[], pagination
+KeywordBidRangesData keywords : KeywordAttribute[]
+KeywordAttribute keyword , bid_range: {exact_match:
+KeywordBidRangeExact, smart_match:
+KeywordBidRangeSmart} , keyword_searches
+KeywordBidRangeExact min , max , suggested_min , suggested_max ,
+min_for_boost
+KeywordBidRangeSmart min , max , suggested_min , suggested_max
+CategorySuggestionsData categories : CategoryAttribute[], pagination
+CategoryBidRangesData categories : CategoryAttribute[]
+CategoryAttribute category_id , category_name , bid_range
+(CategoryBidRange), searches
+CategoryBidRange min , max , suggested_min , suggested_max ,
+secondary_suggested_min ,
+secondary_suggested_max
+RecommendationBidsData map of slot → RecommendationBidSlot
+RecommendationBidSlot bid_range: {min, max, suggested_min,
+suggested_max} , cpm , brand_impressions
+AdvertiserProduct id , name , unit , brand_id
+AdvertiserBrand id , name , number_of_products , logo ,
+bestseller_product , newly_launched_product
+AssetUploadData url
+BrandPageCreated brand_page_id , collection_uuid ,
+display_name , collection_name ,
+generated_display_name
+BrandPageSummary /
+BrandPageDetail
+See Brand pages examples
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 41 of 45
+===== PAGE 42 =====
+CampaignListItem fields
+Schema Fields
+VisualAttributesData layout_attributes : LayoutAttribute[] ( id ,
+name , cohorting_supported , base_cpm ,
+cohorts ), category_attributes :
+VisualCategoryAttribute[] ( category_id ,
+category_name , searches , base_cpm ,
+entry_points )
+SuggestedBudgetData budget: {DAILY: BudgetSuggestion, NONPACED:
+BudgetSuggestion} ; BudgetSuggestion = min ,
+max , suggested_budget
+RetargetingOptionsData period , lookback_days , options[]: {link_id,
+link_name}
+KeytermsData keyterms[]: {id, name, l0_category: {id,
+name}} , pagination
+KeytermProductsRelevanceData is_valid , invalid_pids[] , invalid_pairs[]:
+{pid, keyterm_id}
+CampaignsListData campaigns : CampaignListItem[], pagination
+CampaignDetail CampaignListItem fields +
+targeting_level_details ,
+configured_targeting , and for visual types
+preview_image_url , campaign_data
+Field Type Notes
+campaign_id integer
+campaign_type AssetType
+campaign_name string
+campaign_status CampaignStatus
+campaign_budget number Per day (DAILY) or total
+(NONPACED)
+pacing_type PacingType
+campaign_start ,
+campaign_end
+MM/DD/YYYY 12/31/9999  if infinite
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 42 of 45
+===== PAGE 43 =====
+Analytics metrics (campaign-level and per-target rows): impressions_served  (per-
+target: impression_served ), clicks , ctr , reach , campaign_dau ,
+new_users_acquired , direct_atc , indirect_atc , direct_sales , indirect_sales ,
+total_sales , direct_quantities_sold , indirect_quantities_sold ,
+budget_consumed , direct_roas , indirect_roas , total_roas , recall , and campaign-
+level only most_viewed_position .
+Known limitations and integration checklist
+Blinkit lists these as defects of the current release, each with its workaround.
+Field Type Notes
+start_ts , end_ts string | null Timestamp with UTC offset
+targeted_pids int[]
+targeted_city_ids int[] [-1]  = all India
+days_of_week , timeslots arrays
+campaign_level_consumption object[] Aggregated row ( date_ist: "" )
+with the analytics metrics below
+Area Defect Workaround
+Checkout spotlight
+schedule
+On a
+PRODUCT_INJECTION_DIY
+PATCH, an omitted
+days_of_week  / timeslots
+list is cleared (every day / all
+day)
+Send both lists on every PATCH,
+even budget-only; copy them from
+GET /campaigns/{campaign_id}
+Collection story
+badge
+On a PATCH of a LAYOUT story,
+an omitted
+campaign_data.badge  falls
+back to FEATURED; on a live
+campaign the update can fail
+with Cannot edit live
+campaign when qc_fields are
+being updated  after saving
+FEATURED and the new end
+date
+Always send the badge; store it
+yourself (GET does not return it);
+resend with the original badge if
+this happens
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 43 of 45
+===== PAGE 44 =====
+Integration checklist
+Area Defect Workaround
+Recommendation
+products
+A campaign_data.products
+change can be partly saved
+when another row in the same
+PATCH fails
+Send product changes for
+PRODUCT_RECOMMENDATION as
+the only row of the PATCH
+Unknown write
+outcome
+After a 500, timeout or lost
+response, part of a write may
+be saved
+Check with search or detail before
+re-creating; auto-retry reads only
+Video banners BANNER_DIY VIDEO_BASED
+not available (including reuse
+of approved video creatives)
+Use image banners
+Creative reuse Reusing a product-story
+creative with a different pid  is
+not rejected, and the campaign
+then advertises the creative's
+product; creative ids are not
+listed by the API
+Reuse only with the original pid ;
+get ids from Blinkit
+Search types campaign_types: []  means
+every enabled type, including
+unsupported ones; a page
+holding one fails with 400
+Always list the types you want
+Stop UNDER_REVIEW campaigns
+cannot be stopped; stopping
+an already STOPPED campaign
+returns 400 and stops nothing
+Stop once SCHEDULED; check
+statuses and drop STOPPED ids
+before repeating
+Repeated ids A repeated id in a PATCH or
+stop fails the request (usually
+409, else 400); waiting does
+not help
+De-duplicate ids before sending
+Store the API key as a secret; send x-api-key  on every call.
+Call GET /config  and GET /advertiser/catalogue  / GET /advertiser/brands
+once, cache city, product and brand ids.
+Throttle to < 200 requests/min per method + path; honour Retry-After  on 429, 409
+and 503.
+Format every date as MM/DD/YYYY  in IST.
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 44 of 45
+===== PAGE 45 =====
+Source: Blinkit Brand Central API documentation page
+( https://brands.blinkit.com/dashboard/settings/api-docs ), from the scraped
+record dated 21 Nov 2026. Questions to Blinkit: brands@blinkit.com.
+Upload images via POST /assets  and keep campaign images ≤ 400 KB (200 KB story
+images, 1 MB preview).
+Treat 200  from POST /campaigns  as "saved", then poll GET /campaigns/{id}  until
+status leaves DRAFT / UNDER_REVIEW.
+On 400 from a bulk create, read data.campaign_ids  and do not re-create saved
+visual rows.
+Never auto-retry writes; verify state after any 5xx or timeout.
+Loop pages while has_more_entities  is true; treat 204 from search as end of list.
+Blinkit Ads API (Baelish External API v1.0.0) — Developer Reference
+Page 45 of 45

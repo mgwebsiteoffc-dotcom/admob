@@ -1,0 +1,107 @@
+<?php
+
+return [
+    'pages' => [
+        'blinkit-campaign-management' => [
+            'title' => 'Blinkit campaign management for quick-commerce brands',
+            'seo_title' => 'Blinkit Campaign Management Software for Brands | QcomOS',
+            'description' => 'Give your brand team a clearer way to review Blinkit campaign performance, manage supported actions and organize keyword and creative work with QcomOS AdPilot.',
+            'eyebrow' => 'Solution · Blinkit advertising',
+            'answer' => 'QcomOS AdPilot helps brand growth teams review Blinkit campaign performance and manage supported actions. Keep keyword ideas, bid guidance and creative work close to the decisions your team makes every day.',
+            'problem' => 'When campaign results, bid notes and creative tasks live in separate places, brand teams lose time piecing together what changed and what deserves attention. A consistent review makes it easier to move from performance questions to a considered next step.',
+            'workflow' => [
+                ['title' => 'Connect your Blinkit brand account', 'body' => 'An authorized team member links the advertiser account so QcomOS can show the campaign and catalogue information Blinkit makes available. Account credentials and permissions are handled during setup.'],
+                ['title' => 'See campaign performance in context', 'body' => 'Refresh your campaigns and catalogue, then review the status, budget, spend and sales information returned for your advertiser account.'],
+                ['title' => 'Plan the next campaign move', 'body' => 'Explore keyword suggestions and bid ranges, keep useful terms on a team watchlist, and prepare creative for supported campaign types.'],
+                ['title' => 'Make supported changes with confidence', 'body' => 'Create or adjust campaigns where your account allows it. Check Blinkit’s response and refresh campaign status to confirm the result before taking another action.'],
+            ],
+            'capabilities' => [
+                'Campaign reporting and refresh from Blinkit.',
+                'Campaign creation workflows for product-listing and banner-listing campaigns when enabled by Blinkit for the advertiser.',
+                'Keyword suggestions, manual watchlists, bid-range refresh and keyword targeting changes for supported listing campaigns.',
+                'Creative image upload and use with the supported BANNER_LISTING workflow.',
+                'See Blinkit’s response and keep changes that need verification visible before trying again.',
+            ],
+            'boundaries' => [
+                'Blinkit controls which campaign types and cities are enabled for each advertiser; QcomOS checks the live account configuration.',
+                'This page does not promise campaign approval, delivery, sales lift or a particular ROAS.',
+                'Other creative formats have different layout requirements and are not represented as create-ready in this workflow.',
+                'Campaign results depend on Blinkit reporting and may not update instantly.',
+            ],
+            'faqs' => [
+                ['q' => 'Which Blinkit campaigns can my team manage?', 'a' => 'Current creation workflows cover product-listing and banner-listing campaigns when Blinkit enables them for your advertiser account. Available actions can vary by account.'],
+                ['q' => 'Can AdPilot help with keyword planning?', 'a' => 'Yes. Your team can request keyword suggestions and bid ranges, save terms to a shared workspace watchlist and make supported targeting changes for eligible listing campaigns.'],
+                ['q' => 'Will AdPilot guarantee better sales or return on ad spend?', 'a' => 'No. AdPilot provides campaign context and supported management actions. Results depend on factors such as product availability, bids, creative, campaign settings and marketplace demand.'],
+            ],
+            'feature' => 'adpilot',
+            'feature_label' => 'Explore AdPilot',
+        ],
+        'quick-commerce-sales-analytics' => [
+            'title' => 'Quick-commerce sales analytics by product, city and date',
+            'seo_title' => 'Quick-Commerce Sales Analytics by Product & City | QcomOS',
+            'description' => 'Help your team understand which products and cities are driving quick-commerce sales. QcomOS SalesPilot turns your sales reports into clearer trends and period comparisons.',
+            'eyebrow' => 'Solution · Sales reporting',
+            'answer' => 'QcomOS SalesPilot helps brand and commerce teams see sales by product, city, category and date, compare periods, and bring a more focused view to trading reviews. It works with sales reports your team uploads.',
+            'problem' => 'A topline sales number rarely tells a brand team which products or cities are changing. Rebuilding spreadsheets for every weekly review takes time and can leave teams working from different versions of the story.',
+            'workflow' => [
+                ['title' => 'Bring in your sales report', 'body' => 'Upload a sales export with product, city, category, date, units and sales value. The in-app template helps your team match the report fields.'],
+                ['title' => 'Keep reporting periods consistent', 'body' => 'Choose whether to replace, add to or refresh saved report data, and confirm the reporting period before importing.'],
+                ['title' => 'Find the change that matters', 'body' => 'Filter by product, city, category or date range, then compare performance with the previous period.'],
+                ['title' => 'Take a focused view into your review', 'body' => 'Group results by date, month, product, city or category and download a report your team can use in its operating review.'],
+            ],
+            'capabilities' => [
+                'Sales value and unit reporting from user-uploaded CSV files.',
+                'Product, city, category and date filters.',
+                'Period comparison and daily trend views.',
+                'Downloadable grouped CSV reports.',
+                'Workspace-based access for the brand team.',
+            ],
+            'boundaries' => [
+                'Sales reports are uploaded by your team; SalesPilot does not refresh sales directly from a marketplace.',
+                'Report accuracy depends on the source export, column mapping, date range and sales-value definition.',
+                'Check duplicate rows and currency/value conventions before comparing periods.',
+            ],
+            'faqs' => [
+                ['q' => 'Where does SalesPilot get sales information?', 'a' => 'Your team uploads sales reports to SalesPilot. It does not currently provide a live sales connection to every marketplace, so the report source and period remain important.'],
+                ['q' => 'What do I need to start?', 'a' => 'A sales report with product or item name, city, category, date, quantity sold and sales value. The SalesPilot template in the app shows the accepted format.'],
+                ['q' => 'Can I see how products and cities change over time?', 'a' => 'Yes. Filter your report by city, product, category and dates, compare periods, and export a grouped report for your team.'],
+            ],
+            'feature' => 'salespilot',
+            'feature_label' => 'Explore SalesPilot',
+        ],
+        'quick-commerce-settlement-reconciliation' => [
+            'title' => 'Quick-commerce settlement reconciliation and exception tracking',
+            'seo_title' => 'Quick-Commerce Settlement Reconciliation | QcomOS',
+            'description' => 'Give finance and operations teams a clearer way to review quick-commerce payouts, investigate differences and keep follow-up moving with QcomOS ReconPilot.',
+            'eyebrow' => 'Solution · Finance operations',
+            'answer' => 'QcomOS ReconPilot helps finance and operations teams compare expected and received payouts, investigate differences, and keep exception follow-up visible. It starts with settlement files supplied by your team.',
+            'problem' => 'A payout total can look right while individual orders have short payments, fees or missing credits that need a closer look. When supporting details are spread across files and email, it is harder to prioritize exceptions and keep follow-up on track.',
+            'workflow' => [
+                ['title' => 'Bring in the payout details', 'body' => 'Upload a settlement report with expected payout and amount received, plus order references, SKUs, fees or notes where available.'],
+                ['title' => 'Prioritize differences for review', 'body' => 'ReconPilot compares expected and received amounts and flags lines that do not match, so your team can focus its investigation.'],
+                ['title' => 'Keep owners and follow-up visible', 'body' => 'Review the source line, add context, assign an owner and track progress in the workspace.'],
+                ['title' => 'Close the loop', 'body' => 'Record responses and any recovery against the original issue. If you need hands-on support, the QcomOS team can discuss a separately scoped managed service.'],
+            ],
+            'capabilities' => [
+                'CSV settlement imports with expected and actual payout values.',
+                'Line-level variance calculations and exception records.',
+                'Claim status, ownership and follow-up tracking.',
+                'Settlement and exception views for finance and operations.',
+                'An optional managed service that can be scoped around your source files and portal process.',
+            ],
+            'boundaries' => [
+                'ReconPilot starts from files supplied by your team; do not assume a direct settlement API connection.',
+                'A variance is a review item, not proof that a platform owes money. Confirm it against contracts, policies and source records.',
+                'Submitting a claim to a marketplace portal is not an automatic software action; managed-service responsibilities are confirmed in the engagement scope.',
+                'QcomOS does not guarantee that a platform will accept a claim or issue a recovery.',
+            ],
+            'faqs' => [
+                ['q' => 'What does ReconPilot help my team review?', 'a' => 'It compares expected payout with the amount received for each imported line and flags differences for your team to investigate.'],
+                ['q' => 'Does a flagged difference mean the marketplace owes us money?', 'a' => 'Not necessarily. A difference is a signal to investigate against order records, fees, returns, marketplace policy and contract terms before raising a claim.'],
+                ['q' => 'Will QcomOS submit a marketplace claim for us?', 'a' => 'ReconPilot helps record exceptions and track claim progress; it does not automatically file claims in marketplace portals. Any hands-on filing support is agreed separately as part of a managed-service scope.'],
+            ],
+            'feature' => 'reconpilot',
+            'feature_label' => 'Explore ReconPilot',
+        ],
+    ],
+];
