@@ -25,6 +25,18 @@ class MetaWhatsAppIntegrationTest extends TestCase
         ]);
     }
 
+    public function test_meta_whatsapp_migration_can_be_retried_after_a_partial_mysql_create(): void
+    {
+        $migration = require database_path('migrations/2026_12_02_000003_create_meta_whatsapp_tables.php');
+        $migration->up();
+
+        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasTable('meta_whatsapp_connections'));
+        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasTable('meta_whatsapp_daily_deliveries'));
+        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasTable('meta_whatsapp_inbound_events'));
+        $foreignKeys = collect(\Illuminate\Support\Facades\Schema::getForeignKeys('meta_whatsapp_daily_deliveries'))->pluck('name');
+        $this->assertContains('meta_wa_delivery_conn_fk', $foreignKeys);
+    }
+
     public function test_admin_connects_official_meta_waba_and_access_token_is_encrypted(): void
     {
         [$organization, $owner] = $this->tenant('Meta Brand', 'meta-brand');
