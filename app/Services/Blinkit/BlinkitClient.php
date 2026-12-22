@@ -71,7 +71,12 @@ class BlinkitClient
             ];
         } catch (BlinkitApiException $e) {
             if ($e->isUnauthorized()) {
-                return ['valid' => false, 'remote_name' => null, 'campaign_types' => []];
+                Log::channel('blinkit')->warning('credential probe unauthorized', [
+                    'base_host' => parse_url($this->baseUrl, PHP_URL_HOST),
+                    'path' => '/config',
+                    'status' => 401,
+                ]);
+                return ['valid' => false, 'http_status' => 401, 'remote_name' => null, 'campaign_types' => []];
             }
 
             throw $e;

@@ -120,12 +120,8 @@ class SettingsController extends Controller
             $validation = $client->validateKey();
 
             if (! $validation['valid']) {
-                $connection->markError('Blinkit access key could not be validated.');
-                $environmentHint = $data['environment'] === 'production'
-                    ? 'Confirm this is the live API key and the exact live address Blinkit issued for your brand.'
-                    : 'Confirm this is a sandbox/test API key; live keys do not work against the test server.';
-
-                return back()->withErrors(['api_key' => 'Blinkit returned 401 (unauthorized). '.$environmentHint]);
+                $connection->markError('Blinkit /config returned HTTP 401.');
+                return back()->withErrors(['api_key' => 'Blinkit returned 401 Unauthorized. The request used the documented x-api-key header. Ask Blinkit to verify that this credential is active for the selected environment and exact brand-issued API address. Do not send the key here.']);
             }
 
             $connection->forceFill([
