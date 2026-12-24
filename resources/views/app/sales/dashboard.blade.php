@@ -7,6 +7,7 @@
     <a class="btn sm" href="{{ route('app.products.index') }}">▦ Switch product</a>
     <a class="btn sm" href="{{ route('app.sales.inventory') }}">▣ Inventory</a>
     <a class="btn sm" href="{{ route('app.sales.channels') }}">▤ Marketplace reports</a>
+    <a class="btn sm" href="{{ route('app.sales.dashboard') }}#report-records">◷ Sales history</a>
     <a class="btn sm" href="{{ route('app.sales.whatsapp-automation') }}">☏ WhatsApp flows</a>
     <a class="btn sm" href="{{ route('app.sales.template') }}">⬇ Get template</a>
 @endsection
@@ -47,7 +48,7 @@
     <a href="#report-trends">Trends</a>
     <a href="#report-performance">Performance</a>
     <a href="#report-compare">Month compare</a>
-    <a href="#report-records">Imported rows</a>
+    <a href="#report-records">History</a>
   </nav>
   <div class="filters">
     <div class="f"><label>City</label><div id="msCity"></div></div>
@@ -188,10 +189,11 @@
 
   <section class="card report-anchor" id="report-records" style="margin-bottom:14px">
     <h2>
-      <span>All imported sales records <span class="note" id="rawRecordCount"></span></span>
+      <span>Historical sales records <span class="note" id="rawRecordCount"></span></span>
       <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <input type="search" id="rawSearch" placeholder="Search product, city, category…" aria-label="Search imported sales records">
-        <button class="btn" type="button" id="rawExport">Export filtered records</button>
+        <select id="historyOrder" aria-label="Sort historical sales records"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+        <input type="search" id="rawSearch" placeholder="Search product, city, category…" aria-label="Search historical sales records">
+        <button class="btn" type="button" id="rawExport">Export filtered history</button>
       </span>
     </h2>
     <div class="tw" style="max-height:520px"><table id="rawRecordsTable"></table></div>
@@ -199,7 +201,7 @@
       <span class="note" id="rawPageInfo"></span>
       <span style="display:flex;gap:8px"><button class="btn" type="button" id="rawPrev">← Previous</button><button class="btn" type="button" id="rawNext">Next →</button></span>
     </div>
-    <p class="note" style="margin:8px 0 0">Rows follow the city, product, category and date filters above. Use the saved-records backup button for a complete organization-level export.</p>
+    <p class="note" style="margin:8px 0 0">Browse all saved sales history, search records, choose oldest-first or newest-first, and use the report filters above. Use the saved-records backup button for a complete organization-level export.</p>
   </section>
   @else
     <section class="card" style="text-align:center;padding:42px 20px;margin-top:14px">
@@ -222,7 +224,7 @@ const fmt1=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:1,minim
 const inr=n=>'₹'+fmt(n);
 const SALES_DATA = {{ \Illuminate\Support\Js::from($records) }};
 let rows=[],S={exclC:new Set(),excl:new Set(),city:new Set(),item:new Set(),cat:new Set(),from:null,to:null,metric:'qty',sort:{k:'m',d:-1}};
-let charts={},ms={},minD,maxD,lastTable=[],rawPage=0;
+let charts={},ms={},minD,maxD,lastTable=[],rawPage=0,historyOrder='newest';
 const rawPageSize=100;
 function ymd(y,m,d){const t=Date.UTC(y,m-1,d),x=new Date(t);return x.getUTCFullYear()===y&&x.getUTCMonth()===m-1&&x.getUTCDate()===d?t:null}
 function parseDate(s){s=String(s||'').trim();let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return ymd(+m[3],+m[1],+m[2]);m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return ymd(+m[1],+m[2],+m[3]);return null}
@@ -301,6 +303,7 @@ $('metric').onclick=e=>{const m=e.target.dataset.m;if(!m)return;S.metric=m;
 $('grp').onchange=()=>{S.sort=$('grp').value==='month'?{k:'k',d:1}:{k:'m',d:-1};render()};
 $('q').oninput=render;
 $('rawSearch').oninput=()=>{rawPage=0;renderRawRecords(filtered())};
+$('historyOrder').onchange=e=>{historyOrder=e.target.value;rawPage=0;renderRawRecords(filtered())};
 $('rawPrev').onclick=()=>{rawPage=Math.max(0,rawPage-1);renderRawRecords(filtered())};
 $('rawNext').onclick=()=>{rawPage++;renderRawRecords(filtered())};
 
@@ -708,7 +711,7 @@ function filtered(){
 function renderRawRecords(data){
   const term=$('rawSearch').value.trim().toLocaleLowerCase();
   const matches=data.filter(r=>!term||[r.id,iso(r.t),r.item,r.city,r.cat].some(v=>String(v).toLocaleLowerCase().includes(term)))
-    .sort((a,b)=>b.t-a.t||b.id-a.id);
+    .sort((a,b)=>historyOrder==='oldest'?(a.t-b.t||a.id-b.id):(b.t-a.t||b.id-a.id));
   const pages=Math.max(1,Math.ceil(matches.length/rawPageSize));
   rawPage=Math.min(rawPage,pages-1);
   const first=rawPage*rawPageSize;
@@ -861,7 +864,7 @@ $('exp').onclick=()=>{
 $('rawExport').onclick=()=>{
   const term=$('rawSearch').value.trim().toLocaleLowerCase();
   const data=filtered().filter(r=>!term||[r.id,iso(r.t),r.item,r.city,r.cat].some(v=>String(v).toLocaleLowerCase().includes(term)))
-    .sort((a,b)=>b.t-a.t||b.id-a.id)
+    .sort((a,b)=>historyOrder==='oldest'?(a.t-b.t||a.id-b.id):(b.t-a.t||b.id-a.id))
     .map(r=>({'Record ID':r.id,Date:iso(r.t),Product:r.item,City:r.city,Category:r.cat,Units:r.qty,'Sales value':r.val}));
   csvDown(data,'sales_records_filtered.csv');
 };

@@ -65,7 +65,10 @@ class SalesDashboardPersistenceTest extends TestCase
             ->assertSee('sales rows')
             ->assertSee('Quick intelligence')
             ->assertSee('href="#report-performance"', false)
-            ->assertSee('id="cTableMix"', false);
+            ->assertSee('id="cTableMix"', false)
+            ->assertSee('Sales history')
+            ->assertSee('Historical sales records')
+            ->assertSee('id="historyOrder"', false);
     }
 
     public function test_sales_dashboard_never_displays_another_organizations_records(): void
