@@ -14,11 +14,13 @@
 @section('content')
 <style>
 #sales-dashboard-root{--bg:#f5f6f8;--card:#fff;--tx:#1d2330;--mu:#6b7385;--bd:#e2e5ec;--ac:#2f6fed;--ac2:#f59e0b;--ok:#16a34a;--bad:#dc2626;--fe:#be185d}
-@media(prefers-color-scheme:dark){#sales-dashboard-root{--bg:#12151c;--card:#1b2029;--tx:#e8ebf2;--mu:#98a1b5;--bd:#2c3340;--ac:#5b8cff;--ac2:#fbbf24;--bad:#f87171;--fe:#f472b6}}#sales-dashboard-root *{box-sizing:border-box}#sales-dashboard-root{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}#sales-dashboard-root .sales-owner-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--bd)}#sales-dashboard-root h1{font-size:18px;margin:0}#sales-dashboard-root .btn,#sales-dashboard-root select,#sales-dashboard-root input[type=date],#sales-dashboard-root input[type=text]{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 10px}#sales-dashboard-root .btn{cursor:pointer}#sales-dashboard-root .btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}#sales-dashboard-root #drop{margin:40px auto;max-width:560px;border:2px dashed var(--bd);border-radius:14px;padding:50px 20px;text-align:center;color:var(--mu);background:var(--card)}#sales-dashboard-root #drop.hover{border-color:var(--ac);color:var(--ac)}#sales-dashboard-root #app{display:block;padding:16px 20px;max-width:1500px;margin:auto}#sales-dashboard-root .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:14px}#sales-dashboard-root .f{display:flex;flex-direction:column;gap:4px;position:relative}#sales-dashboard-root .f label{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}#sales-dashboard-root .ms-panel{display:none;position:absolute;top:100%;left:0;z-index:20;width:260px;max-height:320px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}#sales-dashboard-root .ms-panel.open{display:block}#sales-dashboard-root .ms-panel label.o{display:flex;gap:8px;align-items:center;font-size:13px;text-transform:none;letter-spacing:0;color:var(--tx);padding:3px 2px}#sales-dashboard-root .ms-top{display:flex;gap:6px;margin-bottom:6px}#sales-dashboard-root .ms-top input{flex:1;min-width:0}#sales-dashboard-root .seg{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}#sales-dashboard-root .seg button{border:0;background:var(--card);color:var(--tx);padding:7px 14px;cursor:pointer;font:inherit}#sales-dashboard-root .seg button.on{background:var(--ac);color:#fff}#sales-dashboard-root .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}#sales-dashboard-root .kpi{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}#sales-dashboard-root .kpi .l{font-size:12px;color:var(--mu)}#sales-dashboard-root .kpi .v{font-size:22px;font-weight:650;margin-top:2px}#sales-dashboard-root .kpi .s{font-size:11px;color:var(--mu)}#sales-dashboard-root .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin-bottom:14px}#sales-dashboard-root .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;min-width:0}#sales-dashboard-root .card h2{font-size:14px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}#sales-dashboard-root .cv{position:relative;height:300px}#sales-dashboard-root .wide{grid-column:1/-1}#sales-dashboard-root .tw{overflow:auto;max-height:460px}#sales-dashboard-root table{border-collapse:collapse;width:100%;font-size:13px}#sales-dashboard-root th,#sales-dashboard-root td{padding:7px 10px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}#sales-dashboard-root th:first-child,#sales-dashboard-root td:first-child{text-align:left}#sales-dashboard-root th{position:sticky;top:0;background:var(--card);cursor:pointer;user-select:none;color:var(--mu);font-weight:600}#sales-dashboard-root tr:hover td{background:rgba(120,140,200,.08)}#sales-dashboard-root .bar{display:inline-block;height:6px;background:var(--ac);border-radius:3px;vertical-align:middle;margin-left:6px;opacity:.7}#sales-dashboard-root .note{font-size:12px;color:var(--mu)}#sales-dashboard-root .chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--bd);border-radius:999px;padding:3px 10px;cursor:pointer;font-size:12px;font-weight:400}#sales-dashboard-root #cmpTbl th,#sales-dashboard-root #wkTbl th{cursor:default}#sales-dashboard-root .skuGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(390px,1fr));gap:6px 10px;max-height:300px;overflow:auto;padding-right:2px}#sales-dashboard-root .sku{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:8px;padding:5px 8px;font-size:12.5px;background:linear-gradient(90deg,rgba(47,111,237,.20) var(--w),transparent var(--w))}#sales-dashboard-root .sku .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sales-dashboard-root .sku .p{font-variant-numeric:tabular-nums;color:var(--mu);white-space:nowrap}#sales-dashboard-root .sku .x{border:0;background:transparent;color:var(--mu);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}#sales-dashboard-root .sku .x:hover{color:var(--bad)}#sales-dashboard-root .sku .st{color:var(--mu);font-size:11px;margin-left:5px}#sales-dashboard-root .gr{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}#sales-dashboard-root .gr.g{color:var(--ok);background:rgba(22,163,74,.14)}#sales-dashboard-root .gr.r{color:var(--bad);background:rgba(220,38,38,.14)}#sales-dashboard-root .gr.n{color:var(--mu);background:rgba(120,130,150,.15)}#sales-dashboard-root .gr.s{outline:1px solid currentColor}#sales-dashboard-root .sgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;font-size:12.5px}#sales-dashboard-root .sgbar input{width:92px;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:5px 8px}#sales-dashboard-root .up{color:var(--ok);font-weight:600}#sales-dashboard-root .dn{color:var(--bad);font-weight:600}#sales-dashboard-root .sku.off{opacity:.55;background:none}#sales-dashboard-root .sku.off .n{text-decoration:line-through}#sales-dashboard-root .sku.off .x:hover{color:var(--ok)}#sales-dashboard-root .lk{color:var(--ac);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}#sales-dashboard-root .lk:hover{text-decoration:underline}#sales-dashboard-root .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px 18px}#sales-dashboard-root .stgrid label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}#sales-dashboard-root .stgrid input{width:140px;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:4px 8px}#sales-dashboard-root tr.tot td{font-weight:650;background:rgba(120,140,200,.07)}#sales-dashboard-root #cmpTbl td.up,#sales-dashboard-root #wkTbl td.up{color:var(--ok)}#sales-dashboard-root #cmpTbl td.dn,#sales-dashboard-root #wkTbl td.dn{color:var(--bad)}#sales-dashboard-root #cmpTbl tr.sum td{font-weight:650;background:rgba(120,140,200,.07)}#sales-dashboard-root #cmpTbl td.d{color:var(--mu);font-size:12px}#sales-dashboard-root .mini{width:100%;font-size:12.5px}#sales-dashboard-root .mini td{padding:4px 8px}#sales-dashboard-root .mini .st{color:var(--mu);font-size:11px;margin-left:5px}#sales-dashboard-root #whyTbl tr.sub>td{text-align:left;white-space:normal;background:rgba(120,140,200,.06);padding:10px 12px}#sales-dashboard-root #whyTbl tr.sub:hover>td{background:rgba(120,140,200,.06)}#sales-dashboard-root .subgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}#sales-dashboard-root .subscroll{max-height:250px;overflow:auto}#sales-dashboard-root .subh{margin-bottom:4px;font-size:12.5px}#sales-dashboard-root .wy-up{color:var(--ok);font-weight:600}#sales-dashboard-root .wy-dn{color:var(--bad);font-weight:600}#sales-dashboard-root #whyTbl td.up{color:var(--ok);font-weight:600}#sales-dashboard-root #whyTbl td.dn{color:var(--bad);font-weight:600}#sales-dashboard-root .wd{font-size:10.5px;color:var(--mu);margin-right:4px;text-transform:uppercase;letter-spacing:.03em}#sales-dashboard-root #cmpTbl td.we,#sales-dashboard-root #wkTbl td.we{background:rgba(245,158,11,.11)}#sales-dashboard-root #cmpTbl td.fx{background:rgba(236,72,153,.13)}#sales-dashboard-root #cmpTbl .fe{font-size:10.5px;color:var(--fe);white-space:normal;max-width:170px;margin-left:auto;text-align:right;line-height:1.25;font-weight:500}
+@media(prefers-color-scheme:dark){#sales-dashboard-root{--bg:#12151c;--card:#1b2029;--tx:#e8ebf2;--mu:#98a1b5;--bd:#2c3340;--ac:#5b8cff;--ac2:#fbbf24;--bad:#f87171;--fe:#f472b6}}#sales-dashboard-root *{box-sizing:border-box}#sales-dashboard-root{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}#sales-dashboard-root .sales-owner-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--bd)}#sales-dashboard-root h1{font-size:18px;margin:0}#sales-dashboard-root .btn,#sales-dashboard-root select,#sales-dashboard-root input[type=date],#sales-dashboard-root input[type=text]{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 10px}#sales-dashboard-root .btn{cursor:pointer}#sales-dashboard-root .btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}#sales-dashboard-root #drop{margin:40px auto;max-width:560px;border:2px dashed var(--bd);border-radius:14px;padding:50px 20px;text-align:center;color:var(--mu);background:var(--card)}#sales-dashboard-root #drop.hover{border-color:var(--ac);color:var(--ac)}#sales-dashboard-root #app{display:block;padding:16px 20px;max-width:1500px;margin:auto}#sales-dashboard-root .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:14px}#sales-dashboard-root .f{display:flex;flex-direction:column;gap:4px;position:relative}#sales-dashboard-root .f label{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}#sales-dashboard-root .ms-panel{display:none;position:absolute;top:100%;left:0;z-index:20;width:260px;max-height:320px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}#sales-dashboard-root .ms-panel.open{display:block}#sales-dashboard-root .ms-panel label.o{display:flex;gap:8px;align-items:center;font-size:13px;text-transform:none;letter-spacing:0;color:var(--tx);padding:3px 2px}#sales-dashboard-root .ms-top{display:flex;gap:6px;margin-bottom:6px}#sales-dashboard-root .ms-top input{flex:1;min-width:0}#sales-dashboard-root .seg{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}#sales-dashboard-root .seg button{border:0;background:var(--card);color:var(--tx);padding:7px 14px;cursor:pointer;font:inherit}#sales-dashboard-root .seg button.on{background:var(--ac);color:#fff}#sales-dashboard-root .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}#sales-dashboard-root .kpi{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}#sales-dashboard-root .kpi .l{font-size:12px;color:var(--mu)}#sales-dashboard-root .kpi .v{font-size:22px;font-weight:650;margin-top:2px}#sales-dashboard-root .kpi .s{font-size:11px;color:var(--mu)}#sales-dashboard-root .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin-bottom:14px}#sales-dashboard-root .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;min-width:0}#sales-dashboard-root .report-nav{position:sticky;top:0;z-index:18;display:flex;gap:6px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:7px;margin:0 0 14px;box-shadow:0 4px 14px rgba(0,0,0,.06)}#sales-dashboard-root .report-nav a{flex:0 0 auto;text-decoration:none;color:var(--mu);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:650}#sales-dashboard-root .report-nav a:hover,#sales-dashboard-root .report-nav a.active{background:rgba(47,111,237,.12);color:var(--ac)}#sales-dashboard-root .report-split{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,1fr);gap:14px;align-items:start;margin-bottom:14px}#sales-dashboard-root .report-split>.card{margin-bottom:0}#sales-dashboard-root .report-insight{position:sticky;top:58px}#sales-dashboard-root .report-insight .cv{height:230px;margin:2px 0 12px}#sales-dashboard-root .smart-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}#sales-dashboard-root .smart-kpi{border:1px solid var(--bd);border-radius:9px;padding:9px;min-width:0}#sales-dashboard-root .smart-kpi .l{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}#sales-dashboard-root .smart-kpi .v{font-size:16px;font-weight:700;margin-top:3px;overflow-wrap:anywhere}#sales-dashboard-root .smart-kpi .s{font-size:10px;color:var(--mu);margin-top:2px}#sales-dashboard-root .smart-takeaway{margin-top:10px;border-radius:9px;padding:10px;background:rgba(47,111,237,.08);font-size:12px;line-height:1.5}#sales-dashboard-root .report-anchor{scroll-margin-top:68px}#sales-dashboard-root .card h2{font-size:14px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}#sales-dashboard-root .cv{position:relative;height:300px}#sales-dashboard-root .wide{grid-column:1/-1}#sales-dashboard-root .tw{overflow:auto;max-height:460px}#sales-dashboard-root table{border-collapse:collapse;width:100%;font-size:13px}#sales-dashboard-root th,#sales-dashboard-root td{padding:7px 10px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}#sales-dashboard-root th:first-child,#sales-dashboard-root td:first-child{text-align:left}#sales-dashboard-root th{position:sticky;top:0;background:var(--card);cursor:pointer;user-select:none;color:var(--mu);font-weight:600}#sales-dashboard-root tr:hover td{background:rgba(120,140,200,.08)}#sales-dashboard-root .bar{display:inline-block;height:6px;background:var(--ac);border-radius:3px;vertical-align:middle;margin-left:6px;opacity:.7}#sales-dashboard-root .note{font-size:12px;color:var(--mu)}#sales-dashboard-root .chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--bd);border-radius:999px;padding:3px 10px;cursor:pointer;font-size:12px;font-weight:400}#sales-dashboard-root #cmpTbl th,#sales-dashboard-root #wkTbl th{cursor:default}#sales-dashboard-root .skuGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(390px,1fr));gap:6px 10px;max-height:300px;overflow:auto;padding-right:2px}#sales-dashboard-root .sku{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:8px;padding:5px 8px;font-size:12.5px;background:linear-gradient(90deg,rgba(47,111,237,.20) var(--w),transparent var(--w))}#sales-dashboard-root .sku .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sales-dashboard-root .sku .p{font-variant-numeric:tabular-nums;color:var(--mu);white-space:nowrap}#sales-dashboard-root .sku .x{border:0;background:transparent;color:var(--mu);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}#sales-dashboard-root .sku .x:hover{color:var(--bad)}#sales-dashboard-root .sku .st{color:var(--mu);font-size:11px;margin-left:5px}#sales-dashboard-root .gr{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}#sales-dashboard-root .gr.g{color:var(--ok);background:rgba(22,163,74,.14)}#sales-dashboard-root .gr.r{color:var(--bad);background:rgba(220,38,38,.14)}#sales-dashboard-root .gr.n{color:var(--mu);background:rgba(120,130,150,.15)}#sales-dashboard-root .gr.s{outline:1px solid currentColor}#sales-dashboard-root .sgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;font-size:12.5px}#sales-dashboard-root .sgbar input{width:92px;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:5px 8px}#sales-dashboard-root .up{color:var(--ok);font-weight:600}#sales-dashboard-root .dn{color:var(--bad);font-weight:600}#sales-dashboard-root .sku.off{opacity:.55;background:none}#sales-dashboard-root .sku.off .n{text-decoration:line-through}#sales-dashboard-root .sku.off .x:hover{color:var(--ok)}#sales-dashboard-root .lk{color:var(--ac);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}#sales-dashboard-root .lk:hover{text-decoration:underline}#sales-dashboard-root .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px 18px}#sales-dashboard-root .stgrid label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}#sales-dashboard-root .stgrid input{width:140px;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:4px 8px}#sales-dashboard-root tr.tot td{font-weight:650;background:rgba(120,140,200,.07)}#sales-dashboard-root #cmpTbl td.up,#sales-dashboard-root #wkTbl td.up{color:var(--ok)}#sales-dashboard-root #cmpTbl td.dn,#sales-dashboard-root #wkTbl td.dn{color:var(--bad)}#sales-dashboard-root #cmpTbl tr.sum td{font-weight:650;background:rgba(120,140,200,.07)}#sales-dashboard-root #cmpTbl td.d{color:var(--mu);font-size:12px}#sales-dashboard-root .mini{width:100%;font-size:12.5px}#sales-dashboard-root .mini td{padding:4px 8px}#sales-dashboard-root .mini .st{color:var(--mu);font-size:11px;margin-left:5px}#sales-dashboard-root #whyTbl tr.sub>td{text-align:left;white-space:normal;background:rgba(120,140,200,.06);padding:10px 12px}#sales-dashboard-root #whyTbl tr.sub:hover>td{background:rgba(120,140,200,.06)}#sales-dashboard-root .subgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}#sales-dashboard-root .subscroll{max-height:250px;overflow:auto}#sales-dashboard-root .subh{margin-bottom:4px;font-size:12.5px}#sales-dashboard-root .wy-up{color:var(--ok);font-weight:600}#sales-dashboard-root .wy-dn{color:var(--bad);font-weight:600}#sales-dashboard-root #whyTbl td.up{color:var(--ok);font-weight:600}#sales-dashboard-root #whyTbl td.dn{color:var(--bad);font-weight:600}#sales-dashboard-root .wd{font-size:10.5px;color:var(--mu);margin-right:4px;text-transform:uppercase;letter-spacing:.03em}#sales-dashboard-root #cmpTbl td.we,#sales-dashboard-root #wkTbl td.we{background:rgba(245,158,11,.11)}#sales-dashboard-root #cmpTbl td.fx{background:rgba(236,72,153,.13)}#sales-dashboard-root #cmpTbl .fe{font-size:10.5px;color:var(--fe);white-space:normal;max-width:170px;margin-left:auto;text-align:right;line-height:1.25;font-weight:500}
 
 @media(max-width:760px){
   #sales-dashboard-root #app{padding:10px}
   #sales-dashboard-root .grid{grid-template-columns:minmax(0,1fr)}
+  #sales-dashboard-root .report-split{grid-template-columns:minmax(0,1fr)}
+  #sales-dashboard-root .report-insight{position:static}
   #sales-dashboard-root .skuGrid{grid-template-columns:minmax(0,1fr)}
   #sales-dashboard-root .filters{padding:10px}
   #sales-dashboard-root .databar{align-items:stretch}
@@ -40,6 +42,13 @@
     <a class="btn" href="{{ route('app.sales.template') }}">Download template</a>
   </section>
   @if($recordCount > 0)
+  <nav class="report-nav" aria-label="Sales report sections">
+    <a href="#report-overview" class="active">Overview</a>
+    <a href="#report-trends">Trends</a>
+    <a href="#report-performance">Performance</a>
+    <a href="#report-compare">Month compare</a>
+    <a href="#report-records">Imported rows</a>
+  </nav>
   <div class="filters">
     <div class="f"><label>City</label><div id="msCity"></div></div>
     <div class="f"><label>Product</label><div id="msItem"></div></div>
@@ -51,7 +60,7 @@
     <button class="btn" id="reset">Reset</button>
   </div>
 
-  <div class="kpis" id="kpis"></div>
+  <div id="report-overview" class="report-anchor"><div class="kpis" id="kpis"></div></div>
 
   <div class="card" style="margin-bottom:14px">
     <h2><span>SKU contribution <span class="note">(top → low · ✕ se SKU hatao, har view bina us SKU ke dikhega · ↺ se wapas)</span></span>
@@ -85,7 +94,7 @@
     <div class="note" style="margin-top:8px">Contribution % selected date range + Product + Category filter + hidden SKU ke hisaab se, saari cities me se (City filter yaha nahi lagta, taaki poori list dikhe). Compare months / day SKU panel ke saath synced hain. Hidden city har view se bahar ho jati hai, aur trend me grey dotted "All" line me dikhti rehti hai.</div>
   </div>
 
-  <div class="grid">
+  <div class="grid report-anchor" id="report-trends">
     <div class="card wide"><h2><span>Date-wise trend & DRR <span class="note">(bars = daily, line = 7-day avg, dashed = running DRR)</span> <span class="note" id="trendEx" style="color:var(--bad)"></span></span></h2><div class="cv"><canvas id="cTrend"></canvas></div></div>
     <div class="card"><h2><span>Top cities <span class="note">(bar par click → product-wise)</span></span></h2><div class="cv"><canvas id="cCity"></canvas></div></div>
     <div class="card"><h2><span>Top products</span></h2><div class="cv"><canvas id="cItem"></canvas></div></div>
@@ -109,7 +118,7 @@
     <div class="note" id="drillNote" style="margin-top:8px"></div>
   </div>
 
-  <div class="card" style="margin-bottom:14px">
+  <div class="card report-anchor" id="report-compare" style="margin-bottom:14px">
     <h2><span>Day-by-day month comparison <span class="note">(same day-of-month · City / Product / Category filters + Qty/Value toggle apply · date range & month filter apply nahi hota)</span></span>
       <span style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <span id="cmpMonths" style="display:flex;gap:6px;flex-wrap:wrap"></span>
@@ -149,26 +158,35 @@
     </div>
   </div>
 
-  <div class="card" style="margin-bottom:14px">
-    <h2><span>Performance table</span>
-      <span style="display:flex;gap:8px;flex-wrap:wrap">
-        <select id="grp">
-          <option value="city">By City</option>
-          <option value="item">By Product</option>
-          <option value="cityitem">By City × Product</option>
-          <option value="cat">By Category</option>
-          <option value="month">By Month</option>
-          <option value="date">By Date</option>
-        </select>
-        <input type="text" id="q" placeholder="Search…">
-        <button class="btn" id="exp">Export CSV</button>
-      </span>
-    </h2>
-    <div class="tw"><table id="tbl"></table></div>
-    <div class="note" style="margin-top:8px">DRR = total ÷ number of days that have uploaded data in the selected range (jis din ka data upload nahi hua wo din count nahi hota). By Month me har month ka DRR uske apne days se nikalta hai. "Value" = sum of the <code>mrp</code> column (sales value).</div>
+  <div class="report-split report-anchor" id="report-performance">
+    <section class="card">
+      <h2><span>Dynamic performance table</span>
+        <span style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="grp" aria-label="Group sales report by">
+            <option value="city">By City</option>
+            <option value="item">By Product</option>
+            <option value="cityitem">By City × Product</option>
+            <option value="cat">By Category</option>
+            <option value="month">By Month</option>
+            <option value="date">By Date</option>
+          </select>
+          <input type="text" id="q" placeholder="Search…" aria-label="Search performance table">
+          <button class="btn" id="exp">Export CSV</button>
+        </span>
+      </h2>
+      <div class="tw"><table id="tbl"></table></div>
+      <div class="note" style="margin-top:8px">DRR = total ÷ days with uploaded data in the selected range. By Month uses each month’s own data days. Value is the sum of uploaded sales value (the template’s <code>mrp</code> column).</div>
+    </section>
+    <aside class="card report-insight" aria-label="Dynamic sales insights">
+      <h2><span>Quick intelligence</span><span class="note" id="smartGroupLabel">Current selection</span></h2>
+      <div class="note" id="smartPeriod">Updates with report filters, grouping and metric.</div>
+      <div class="cv"><canvas id="cTableMix" aria-label="Top groups in the selected report"></canvas></div>
+      <div class="smart-kpis" id="smartKpis"></div>
+      <div class="smart-takeaway" id="smartTakeaway" role="status"></div>
+    </aside>
   </div>
 
-  <section class="card" style="margin-bottom:14px">
+  <section class="card report-anchor" id="report-records" style="margin-bottom:14px">
     <h2>
       <span>All imported sales records <span class="note" id="rawRecordCount"></span></span>
       <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -707,6 +725,45 @@ function agg(data,keyf){
   data.forEach(r=>{const k=keyf(r);let o=m.get(k);if(!o){o={k,qty:0,val:0};m.set(k,o)}o.qty+=r.qty;o.val+=r.val});
   return [...m.values()];
 }
+function renderSmartReport(groups,M,ML,groupLabel,days,calendarDays,currentData,grouping,keyLabel){
+  const search=grouping==='date'?'':$('q').value.trim().toLocaleLowerCase();
+  const dimensionValue=r=>grouping==='city'?r.city:grouping==='item'?r.item:grouping==='cat'?r.cat:grouping==='cityitem'?r.city+' | '+r.item:grouping==='month'?iso(r.t).slice(0,7):String(r.t);
+  const facetMatch=r=>!S.excl.has(r.item)&&!S.exclC.has(r.city)
+    &&(!S.city.size||S.city.has(r.city))&&(!S.item.size||S.item.has(r.item))&&(!S.cat.size||S.cat.has(r.cat));
+  const currentGroups=[...groups].sort((x,y)=>y[M]-x[M]);
+  const total=currentGroups.reduce((sum,row)=>sum+row[M],0);
+  const top=currentGroups.slice(0,5);
+  const top3=currentGroups.slice(0,3).reduce((sum,row)=>sum+row[M],0);
+  const topShare=total?top3/total*100:0;
+  const fullLabels=top.map(keyLabel);
+  const displayLabels=fullLabels.map(label=>String(label).length>24?String(label).slice(0,23)+'…':label);
+  draw('cTableMix',{type:'bar',data:{labels:displayLabels,datasets:[{label:ML,data:top.map(row=>row[M]),backgroundColor:'rgba(47,111,237,.72)',borderRadius:5}]},options:hopt(fullLabels,M)});
+  $('smartGroupLabel').textContent=groupLabel+' · '+ML;
+  const priorEnd=S.from-864e5,rangeLength=Math.max(1,Math.round((S.to-S.from)/864e5)+1),priorStart=priorEnd-(rangeLength-1)*864e5;
+  const priorRows=rows.filter(r=>r.t>=priorStart&&r.t<=priorEnd&&facetMatch(r)&&(!search||String(dimensionValue(r)).toLocaleLowerCase().includes(search)));
+  const priorTotal=priorRows.reduce((sum,row)=>sum+row[M==='qty'?'qty':'val'],0);
+  const currentDays=new Set(currentData.filter(r=>!search||String(dimensionValue(r)).toLocaleLowerCase().includes(search)).map(r=>r.t)).size;
+  let change=null,changeText='No earlier matching data';
+  if(priorRows.length){
+    if(priorTotal>0){change=(total-priorTotal)/priorTotal*100;changeText=(change>0?'+':'')+change.toFixed(1)+'%'}
+    else if(total>0)changeText='New · no baseline';
+    else {change=0;changeText='0.0%'}
+  }
+  const best=top[0];
+  const metrics=[
+    ['Top group',best?String(keyLabel(best)):'—',best?ML+': '+(M==='val'?inr(best[M]):fmt(best[M])):'No rows in view'],
+    ['Top 3 share',best?topShare.toFixed(1)+'%':'—','of visible '+ML.toLowerCase()],
+    ['Change vs prior',changeText,'previous '+rangeLength+' calendar days'],
+    ['Data coverage',currentDays+'/'+calendarDays+' days','days with matching rows']
+  ];
+  $('smartKpis').innerHTML=metrics.map(([label,value,sub])=>`<div class="smart-kpi"><div class="l">${label}</div><div class="v ${label==='Change vs prior'&&change!==null?(change>0?'up':change<0?'dn':''):''}">${esc(value)}</div><div class="s">${esc(sub)}</div></div>`).join('');
+  $('smartPeriod').textContent=`Top groups use the selected ${ML.toLowerCase()} metric. Comparison uses the immediately preceding ${rangeLength}-day window and the same city, product, category and table search.`;
+  $('smartTakeaway').textContent=!best
+    ?'No matching groups yet. Broaden the filters or upload data for another date range.'
+    :topShare>=70
+      ?`Concentrated mix: the top three ${groupLabel.toLowerCase()} groups contribute ${topShare.toFixed(1)}% of the visible ${ML.toLowerCase()}. Check whether this concentration is intentional.`
+      :`Distributed mix: the top three ${groupLabel.toLowerCase()} groups contribute ${topShare.toFixed(1)}% of the visible ${ML.toLowerCase()}. Use the table sort and filters to find emerging contributors.`;
+}
 function render(){
   const d=filtered(),M=S.metric,ML=M==='qty'?'Qty':'Value';
   const ld=loadedDays.filter(t=>t>=S.from&&t<=S.to);
@@ -773,6 +830,7 @@ function render(){
   $('tbl').innerHTML='<thead><tr>'+cols.map(([k,l])=>`<th data-k="${k}">${l}${sk===k?(sd<0?' ▼':' ▲'):''}</th>`).join('')+'</tr></thead><tbody>'+
     a.slice(0,1000).map(o=>`<tr><td>${kcell(o)}</td><td>${fmt(o.qty)}</td><td>${inr(o.val)}</td><td>${fmt1(o.dq)}</td><td>${inr(o.dv)}</td><td>₹${fmt1(o.asp)}</td><td>${(o.m/tot*100).toFixed(1)}%<span class="bar" style="width:${Math.round(o.m/mx*60)}px"></span></td></tr>`).join('')+'</tbody>';
   $('tbl').querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;S.sort={k,d:S.sort.k===k?-S.sort.d:-1};render()});
+  renderSmartReport(a,M,ML,colName,days,cal,d,g,kd);
   renderContrib('item',M,ML);renderContrib('city',M,ML);renderState(d,days,M,ML);renderDrill(days,M,ML);
   renderCmp();renderWhy();renderRawRecords(d);
 }
@@ -808,6 +866,17 @@ $('rawExport').onclick=()=>{
   csvDown(data,'sales_records_filtered.csv');
 };
 
+const reportNavLinks=[...document.querySelectorAll('.report-nav a')];
+reportNavLinks.forEach(link=>link.addEventListener('click',()=>{
+  reportNavLinks.forEach(item=>item.classList.toggle('active',item===link));
+}));
+if('IntersectionObserver' in window){
+  const reportObserver=new IntersectionObserver(entries=>{
+    const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];
+    if(visible)reportNavLinks.forEach(link=>link.classList.toggle('active',link.getAttribute('href')==='#'+visible.target.id));
+  },{rootMargin:'-12% 0px -72% 0px',threshold:0});
+  ['report-overview','report-trends','report-performance','report-compare','report-records'].forEach(id=>{const section=$(id);if(section)reportObserver.observe(section)});
+}
 if(rows.length){init(false)};
 </script>
 @endif
